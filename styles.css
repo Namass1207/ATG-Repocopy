@@ -197,7 +197,7 @@ header.top img{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 2px var
 .ench-node img{width:100%;height:100%;object-fit:cover}
 .ench-node__tier{position:absolute;bottom:-1px;background:rgba(20,20,20,.9);color:var(--yellow);font-size:9px;font-weight:900;padding:0 4px;border-radius:4px}
 
-.arcana-preview{display:flex;align-items:center;gap:14px;flex:1;cursor:pointer}
+.arcana-preview{display:flex;align-items:center;gap:11px;flex:1;cursor:pointer;flex-wrap:wrap}
 .arcana-level-badge{width:46px;height:46px;border-radius:50%;border:2.5px solid var(--yellow);background:#151515;display:grid;place-items:center;flex-shrink:0}
 .arcana-level-badge__num{font-size:18px;font-weight:900;color:var(--yellow)}
 .arcana-color-pill{display:flex;flex-direction:column;align-items:center;gap:2px}

@@ -554,6 +554,17 @@ function renderEnchantmentsCard() {
   wrap.onclick = () => openEnchantmentSubView();
 }
 
+function getDistinctArcanaItems(summary) {
+  const list = [];
+  for (const c of ARCANA_COLORS) {
+    const items = [...summary.byColor[c.key].items].sort((a, b) => b.count - a.count);
+    for (const entry of items) {
+      list.push({ color: c, arc: entry.arc, count: entry.count });
+    }
+  }
+  return list;
+}
+
 function renderArcanasCard() {
   const preset = getCurrentPreset();
   const summary = computeArcanaSummary(preset.arcanas);
@@ -567,17 +578,37 @@ function renderArcanasCard() {
   badge.innerHTML = `<span class="arcana-level-badge__num">${summary.totalLevel}</span>`;
   wrap.appendChild(badge);
 
-  for (const c of ARCANA_COLORS) {
-    const b = summary.byColor[c.key];
-    const pill = document.createElement("div");
-    pill.className = "arcana-color-pill";
-    pill.innerHTML = `
-      <div class="arcana-color-circle" style="--ring-color: ${c.ring}">
-        ${b.sampleIcon ? `<img src="./${b.sampleIcon}" alt="${c.short}" />` : `<span style="color:${c.ring};font-size:0.75rem">${c.short}</span>`}
-      </div>
-      <span class="arcana-color-count">${b.maxLevel ? ARCANA_LEVEL_ROMAN[b.maxLevel] + " " : ""}x${b.count}</span>
-    `;
-    wrap.appendChild(pill);
+  const distinct = getDistinctArcanaItems(summary);
+  if (distinct.length) {
+    for (const { color, arc, count } of distinct) {
+      const lvlNum = ARCANA_LEVEL_NUM[arc.level] || 3;
+      const pill = document.createElement("div");
+      pill.className = "arcana-color-pill";
+      pill.innerHTML = `
+        <div class="arcana-color-circle" style="--ring-color: ${color.ring}">
+          <img src="./${arc.icon}" alt="${escapeHtml(arc.name)}" />
+        </div>
+        <span class="arcana-color-count">${ARCANA_LEVEL_ROMAN[lvlNum]} x${count}</span>
+      `;
+      pill.addEventListener("mouseenter", (e) =>
+        showTooltip(e, `${arc.name} (x${count})`, arc.stats || [arc.level])
+      );
+      pill.addEventListener("mousemove", moveTooltip);
+      pill.addEventListener("mouseleave", hideTooltip);
+      wrap.appendChild(pill);
+    }
+  } else {
+    for (const c of ARCANA_COLORS) {
+      const pill = document.createElement("div");
+      pill.className = "arcana-color-pill";
+      pill.innerHTML = `
+        <div class="arcana-color-circle" style="--ring-color: ${c.ring}">
+          <span style="color:${c.ring};font-size:0.75rem">${c.short}</span>
+        </div>
+        <span class="arcana-color-count">x0</span>
+      `;
+      wrap.appendChild(pill);
+    }
   }
   wrap.onclick = () => openArcanaSubView();
 
@@ -1938,14 +1969,31 @@ async function renderBuildCardCanvas() {
   ctx.textAlign = "center";
   ctx.fillText(String(arcSummary.totalLevel), rx + 52, 459);
 
-  for (let i = 0; i < ARCANA_COLORS.length; i++) {
-    const c = ARCANA_COLORS[i];
-    const b = arcSummary.byColor[c.key];
-    const cx = rx + 126 + i * 70;
-    await drawCircleImg(cx, 446, 19, b.sampleIcon, c.ring);
-    ctx.fillStyle = "#f4f0e6";
-    ctx.font = "700 11.5px BVP, sans-serif";
-    ctx.fillText(`x${b.count}`, cx, 479);
+  const distinctArcanas = getDistinctArcanaItems(arcSummary);
+  if (distinctArcanas.length) {
+    const maxShow = Math.min(distinctArcanas.length, 9);
+    const availW = rw - 110;
+    const stepX = Math.min(64, Math.floor(availW / maxShow));
+    const radius = maxShow > 6 ? 16 : 19;
+    for (let i = 0; i < maxShow; i++) {
+      const { color, arc, count } = distinctArcanas[i];
+      const cx = rx + 114 + i * stepX;
+      await drawCircleImg(cx, 446, radius, arc.icon, color.ring);
+      ctx.fillStyle = "#f4f0e6";
+      ctx.font = "700 11px BVP, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`x${count}`, cx, 479);
+    }
+  } else {
+    for (let i = 0; i < ARCANA_COLORS.length; i++) {
+      const c = ARCANA_COLORS[i];
+      const cx = rx + 126 + i * 70;
+      await drawCircleImg(cx, 446, 19, null, c.ring);
+      ctx.fillStyle = "#f4f0e6";
+      ctx.font = "700 11.5px BVP, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("x0", cx, 479);
+    }
   }
   ctx.textAlign = "left";
 
