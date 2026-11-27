@@ -1,13 +1,28 @@
-/* ATG Build Studio — Liên Quân Mobile Preparation & Build Tool */
+/* ATG Build Studio — AoV Tactics & Guides (facebook.com/aovtacticsguides)
+ * Animated Preparation & Loadout Builder powered by ATG-Repository
+ */
 
 const STORAGE_KEY_PRESETS = "atg_aov_presets_v1";
 const STORAGE_KEY_SAVED = "atg_aov_saved_builds_v1";
+const ATG_BRAND = {
+  short: "ATG",
+  full: "AoV Tactics & Guides",
+  url: "https://www.facebook.com/aovtacticsguides",
+  handle: "fb.com/aovtacticsguides",
+};
 
 const FACTION_COLORS = {
   "Rừng nguyên sinh": "#22c55e",
   "Thành khởi nguyên": "#38bdf8",
   "Tháp quang minh": "#f59e0b",
   "Vực hỗn mang": "#ef4444",
+};
+
+const FACTION_ICONS = {
+  "Rừng nguyên sinh": "🌿",
+  "Thành khởi nguyên": "⚙️",
+  "Tháp quang minh": "☀️",
+  "Vực hỗn mang": "🔥",
 };
 
 const ROLE_ICONS = {
@@ -25,32 +40,102 @@ const ARCANA_COLORS = [
   { key: "Ngọc Xanh", short: "Xanh", ring: "#14b8a6" },
 ];
 
-const ARCANA_LEVEL_NUM = {
-  "Cấp I": 1,
-  "Cấp II": 2,
-  "Cấp III": 3,
-};
+const ARCANA_LEVEL_NUM = { "Cấp I": 1, "Cấp II": 2, "Cấp III": 3 };
+const ARCANA_LEVEL_ROMAN = { 1: "I", 2: "II", 3: "III" };
 
 const state = {
-  data: {
-    heroes: [],
-    equipments: [],
-    arcanas: [],
-    enchantments: [],
-    talents: [],
-  },
-  maps: {
-    heroes: {},
-    equipments: {},
-    arcanas: {},
-    enchantments: {},
-    talents: {},
-  },
+  data: { heroes: [], equipments: [], arcanas: [], enchantments: [], talents: [] },
+  maps: { heroes: {}, equipments: {}, arcanas: {}, enchantments: {}, talents: {} },
   heroSlug: "trieu-van",
-  activePresetIdx: 0, // 0..4
-  presetsByHero: {}, // { [heroSlug]: [preset0..4] }
-  savedBuilds: [], // [{ id, savedAt, heroSlug, presetName, build }]
+  activePresetIdx: 0,
+  presetsByHero: {},
+  savedBuilds: [],
+  soundEnabled: true,
+  currentSubView: null,
 };
+
+/* ==================== SUBTLE GAME UI SOUND (WEB AUDIO) ==================== */
+let audioCtx = null;
+function playSfx(type = "click") {
+  if (!state.soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === "equip") {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.09);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    } else if (type === "remove") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(190, now + 0.09);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    } else if (type === "open") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.11);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    } else {
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(780, now);
+      osc.frequency.exponentialRampToValueAtTime(480, now + 0.045);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    }
+  } catch {}
+}
+
+/* ==================== FLYING ITEM ANIMATION ==================== */
+function flyIconToTarget(fromEl, toEl, imgSrc, onLand) {
+  if (!fromEl || !toEl || !imgSrc) {
+    if (onLand) onLand();
+    return;
+  }
+  const fromRect = fromEl.getBoundingClientRect();
+  const toRect = toEl.getBoundingClientRect();
+
+  const clone = document.createElement("div");
+  clone.className = "flying-item-clone";
+  clone.style.left = `${fromRect.left}px`;
+  clone.style.top = `${fromRect.top}px`;
+  clone.style.width = `${fromRect.width}px`;
+  clone.style.height = `${fromRect.height}px`;
+  clone.innerHTML = `<img src="${imgSrc}" alt="" />`;
+  document.body.appendChild(clone);
+
+  // Force reflow then fly to target
+  clone.getBoundingClientRect();
+  requestAnimationFrame(() => {
+    clone.style.left = `${toRect.left}px`;
+    clone.style.top = `${toRect.top}px`;
+    clone.style.width = `${toRect.width}px`;
+    clone.style.height = `${toRect.height}px`;
+    clone.style.transform = "scale(1.05)";
+  });
+
+  setTimeout(() => {
+    clone.remove();
+    if (onLand) onLand();
+  }, 370);
+}
 
 /* ==================== HELPERS ==================== */
 function makeEmptyPreset(index) {
@@ -59,11 +144,11 @@ function makeEmptyPreset(index) {
     equipments: [null, null, null, null, null, null],
     enchantments: {
       mainFaction: "Rừng nguyên sinh",
-      main: [null, null, null], // tier 1, 2, 3
+      main: [null, null, null],
       subFaction: "Thành khởi nguyên",
-      sub: [null, null], // tier 1, 2
+      sub: [null, null],
     },
-    arcanas: {}, // { [slug]: count }
+    arcanas: {},
     talent: null,
   };
 }
@@ -95,7 +180,6 @@ function makeDefaultTrieuVanPreset() {
     sub: [pickEnch(subFac, 1, 0), pickEnch(subFac, 2, 0)],
   };
 
-  // Pick 10 Red III, 10 Purple III, 10 Green III
   for (const c of ARCANA_COLORS) {
     const firstIII = state.data.arcanas.find((a) => a.color === c.key && a.level === "Cấp III");
     if (firstIII) p.arcanas[firstIII.slug] = 10;
@@ -108,9 +192,7 @@ function makeDefaultTrieuVanPreset() {
 function getPresetsForHero(slug) {
   if (!state.presetsByHero[slug]) {
     state.presetsByHero[slug] = [0, 1, 2, 3, 4].map((i) => makeEmptyPreset(i));
-    if (slug === "trieu-van") {
-      state.presetsByHero[slug][0] = makeDefaultTrieuVanPreset();
-    }
+    if (slug === "trieu-van") state.presetsByHero[slug][0] = makeDefaultTrieuVanPreset();
   }
   return state.presetsByHero[slug];
 }
@@ -120,19 +202,11 @@ function getCurrentPreset() {
 }
 
 function persistPresets() {
-  try {
-    localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(state.presetsByHero));
-  } catch (e) {
-    console.warn("Failed to save presets:", e);
-  }
+  try { localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(state.presetsByHero)); } catch {}
 }
 
 function persistSavedBuilds() {
-  try {
-    localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(state.savedBuilds));
-  } catch (e) {
-    console.warn("Failed to save builds:", e);
-  }
+  try { localStorage.setItem(STORAGE_KEY_SAVED, JSON.stringify(state.savedBuilds)); } catch {}
 }
 
 function showToast(msg) {
@@ -140,7 +214,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.remove("hidden");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+  showToast._t = setTimeout(() => el.classList.add("hidden"), 2500);
 }
 
 function showTooltip(e, title, lines) {
@@ -174,7 +248,6 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
-/* ==================== ARCANA STATS SUMMARY ==================== */
 function computeArcanaSummary(arcanasMap) {
   let totalLevel = 0;
   let totalCount = 0;
@@ -212,16 +285,23 @@ function computeArcanaSummary(arcanasMap) {
   return { totalLevel, totalCount, byColor, statTotals };
 }
 
-/* ==================== RENDERING ==================== */
-function renderAll() {
+/* ==================== MAIN VIEW RENDERING ==================== */
+function renderAll(animateHero = false, animateCards = false) {
   renderHeroRail();
-  renderHeroStage();
+  renderHeroStage(animateHero);
   renderPresetTabs();
   renderEquipmentsCard();
   renderEnchantmentsCard();
   renderArcanasCard();
   renderTalentCard();
   document.getElementById("savedBadge").textContent = state.savedBuilds.length;
+
+  if (animateCards) {
+    const panel = document.getElementById("loadoutPanel");
+    panel.classList.remove("loadout-shimmer");
+    void panel.offsetWidth;
+    panel.classList.add("loadout-shimmer");
+  }
 }
 
 function renderHeroRail() {
@@ -233,9 +313,11 @@ function renderHeroRail() {
     btn.title = `${hero.name} (${hero.roles.join(", ")})`;
     btn.innerHTML = `<img src="./${hero.avatar}" alt="${escapeHtml(hero.name)}" loading="lazy" />`;
     btn.addEventListener("click", () => {
+      if (state.heroSlug === hero.slug) return;
+      playSfx("click");
       state.heroSlug = hero.slug;
       state.activePresetIdx = 0;
-      renderAll();
+      renderAll(true, true);
     });
     list.appendChild(btn);
   }
@@ -243,11 +325,17 @@ function renderHeroRail() {
   if (activeEl) activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-function renderHeroStage() {
+function renderHeroStage(animate = false) {
   const hero = state.maps.heroes[state.heroSlug] || state.data.heroes[0];
   if (!hero) return;
   document.getElementById("heroSplashBg").src = `./${hero.splash}`;
-  document.getElementById("heroSplashMain").src = `./${hero.splash}`;
+  const mainImg = document.getElementById("heroSplashMain");
+  mainImg.src = `./${hero.splash}`;
+  if (animate) {
+    mainImg.classList.remove("hero-anim-enter");
+    void mainImg.offsetWidth;
+    mainImg.classList.add("hero-anim-enter");
+  }
   document.getElementById("heroNameDisplay").textContent = hero.name;
   document.getElementById("heroRoleDisplay").textContent = hero.roles.join(" / ") || "Tướng";
   document.getElementById("heroRoleIcon").textContent = ROLE_ICONS[hero.roles[0]] || "⚔";
@@ -267,8 +355,10 @@ function renderPresetTabs() {
       btn.title = `${idx + 1} — ${p.name}`;
     }
     btn.addEventListener("click", () => {
+      if (state.activePresetIdx === idx) return;
+      playSfx("click");
       state.activePresetIdx = idx;
-      renderAll();
+      renderAll(false, true);
     });
     container.appendChild(btn);
   });
@@ -293,6 +383,7 @@ function renderEquipmentsCard() {
       `;
       slot.querySelector(".equip-slot__remove").addEventListener("click", (e) => {
         e.stopPropagation();
+        playSfx("remove");
         preset.equipments[idx] = null;
         persistPresets();
         hideTooltip();
@@ -306,7 +397,7 @@ function renderEquipmentsCard() {
     } else {
       slot.textContent = "+";
     }
-    slot.addEventListener("click", () => openEquipmentModal(idx));
+    slot.addEventListener("click", () => openEquipmentSubView(idx));
     slotsEl.appendChild(slot);
   });
 
@@ -323,7 +414,6 @@ function renderEnchantmentsCard() {
   const subColor = FACTION_COLORS[ench.subFaction] || "#38bdf8";
   document.getElementById("enchFactionLabel").textContent = `${ench.mainFaction} + ${ench.subFaction}`;
 
-  // Main group (3 nodes connected)
   const mainGroup = document.createElement("div");
   mainGroup.className = "ench-group";
   mainGroup.style.setProperty("--ench-color", mainColor);
@@ -351,7 +441,6 @@ function renderEnchantmentsCard() {
     mainGroup.appendChild(node);
   });
 
-  // Sub group (2 nodes)
   const subGroup = document.createElement("div");
   subGroup.className = "ench-group";
   subGroup.style.setProperty("--ench-color", subColor);
@@ -374,7 +463,7 @@ function renderEnchantmentsCard() {
 
   wrap.appendChild(mainGroup);
   wrap.appendChild(subGroup);
-  wrap.onclick = () => openEnchantmentModal();
+  wrap.onclick = () => openEnchantmentSubView();
 }
 
 function renderArcanasCard() {
@@ -390,7 +479,6 @@ function renderArcanasCard() {
   badge.innerHTML = `<span class="arcana-level-badge__num">${summary.totalLevel}</span>`;
   wrap.appendChild(badge);
 
-  const romans = { 1: "I", 2: "II", 3: "III" };
   for (const c of ARCANA_COLORS) {
     const b = summary.byColor[c.key];
     const pill = document.createElement("div");
@@ -399,11 +487,11 @@ function renderArcanasCard() {
       <div class="arcana-color-circle" style="--ring-color: ${c.ring}">
         ${b.sampleIcon ? `<img src="./${b.sampleIcon}" alt="${c.short}" />` : `<span style="color:${c.ring};font-size:0.75rem">${c.short}</span>`}
       </div>
-      <span class="arcana-color-count">${b.maxLevel ? romans[b.maxLevel] + " " : ""}x${b.count}</span>
+      <span class="arcana-color-count">${b.maxLevel ? ARCANA_LEVEL_ROMAN[b.maxLevel] + " " : ""}x${b.count}</span>
     `;
     wrap.appendChild(pill);
   }
-  wrap.onclick = () => openArcanaModal();
+  wrap.onclick = () => openArcanaSubView();
 }
 
 function renderTalentCard() {
@@ -426,14 +514,716 @@ function renderTalentCard() {
 
   wrap.appendChild(circle);
   wrap.appendChild(desc);
-  wrap.onclick = () => openTalentModal();
+  wrap.onclick = () => openTalentSubView();
 }
 
-/* ==================== MODAL SYSTEM ==================== */
+/* ==================== FULL-SCREEN SUBVIEW ENGINE ==================== */
+function openSubView(title, extraHtml, renderFn) {
+  playSfx("open");
+  hideTooltip();
+  state.currentSubView = title;
+  const hero = state.maps.heroes[state.heroSlug];
+  const preset = getCurrentPreset();
+
+  document.getElementById("subViewTitle").textContent = title;
+  document.getElementById("subViewHeroBadge").innerHTML = hero
+    ? `<img src="./${hero.avatar}" alt="${escapeHtml(hero.name)}" />
+       <div class="subview-hero-badge__text">
+         <span class="subview-hero-badge__name">${escapeHtml(hero.name)}</span>
+         <span class="subview-hero-badge__preset">${escapeHtml(preset.name)}</span>
+       </div>`
+    : "";
+  document.getElementById("subViewHeaderExtra").innerHTML = extraHtml;
+
+  const body = document.getElementById("subViewBody");
+  body.innerHTML = "";
+  renderFn(body);
+
+  document.getElementById("mainView").classList.add("view-screen--dimmed");
+  const sv = document.getElementById("subView");
+  sv.classList.remove("hidden", "subview--closing");
+}
+
+function closeSubView() {
+  const sv = document.getElementById("subView");
+  if (sv.classList.contains("hidden")) return;
+  playSfx("click");
+  sv.classList.add("subview--closing");
+  document.getElementById("mainView").classList.remove("view-screen--dimmed");
+  setTimeout(() => {
+    sv.classList.add("hidden");
+    sv.classList.remove("subview--closing");
+    state.currentSubView = null;
+    renderAll(false, true);
+  }, 190);
+}
+
+/* ==================== SUBVIEW 1: TRANG BỊ (Flying Icon Animation) ==================== */
+function openEquipmentSubView(initialSlotIdx = null) {
+  const preset = getCurrentPreset();
+  const categories = ["Công", "Phép", "Thủ", "Tốc độ", "Đi rừng", "Trợ thủ"];
+  let activeCat = "Công";
+  let query = "";
+  let activeSlot = initialSlotIdx !== null ? initialSlotIdx : preset.equipments.findIndex((x) => !x);
+  if (activeSlot < 0) activeSlot = 0;
+  let inspectedItem = preset.equipments[activeSlot]
+    ? state.maps.equipments[preset.equipments[activeSlot]]
+    : state.data.equipments.find((x) => x.category === activeCat && x.level === "Cấp 3");
+
+  openSubView(
+    "Trang bị",
+    `<input type="text" id="svEquipSearch" class="search-input" style="max-width:240px" placeholder="Tìm nhanh trang bị..." />`,
+    (body) => {
+      body.innerHTML = `
+        <div class="sv-equip-top">
+          <div class="sv-equip-slots" id="svEquipSlots"></div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span id="svEquipGold" style="color:#ffe08a;font-weight:700;font-size:0.95rem">0 vàng</span>
+            <button class="btn-secondary" id="svEquipClearAll" style="height:36px;padding:0 14px;font-size:0.8rem">Xóa hết</button>
+          </div>
+        </div>
+        <div class="sv-equip-main">
+          <nav class="sv-cat-sidebar" id="svCatSidebar"></nav>
+          <div class="sv-equip-columns" id="svEquipColumns"></div>
+          <aside class="sv-detail-panel" id="svEquipDetail"></aside>
+        </div>
+      `;
+
+      function drawTopSlots(landedIdx = -1) {
+        const wrap = document.getElementById("svEquipSlots");
+        wrap.innerHTML = "";
+        let totalGold = 0;
+        preset.equipments.forEach((slug, idx) => {
+          const it = slug ? state.maps.equipments[slug] : null;
+          if (it?.price) totalGold += it.price;
+          const slot = document.createElement("div");
+          slot.className = `sv-equip-slot${idx === activeSlot ? " active" : ""}${idx === landedIdx ? " slot-landed" : ""}`;
+          slot.dataset.slotIdx = idx;
+          if (it) {
+            slot.innerHTML = `<img src="./${it.icon}" alt="${escapeHtml(it.name)}" /><button class="sv-equip-slot__x" title="Gỡ">✕</button>`;
+            slot.querySelector(".sv-equip-slot__x").addEventListener("click", (e) => {
+              e.stopPropagation();
+              playSfx("remove");
+              preset.equipments[idx] = null;
+              activeSlot = idx;
+              persistPresets();
+              drawTopSlots();
+            });
+          } else {
+            slot.innerHTML = `<span style="color:rgba(147,167,209,0.45);font-size:1.3rem">+</span>`;
+          }
+          slot.addEventListener("click", () => {
+            playSfx("click");
+            activeSlot = idx;
+            if (it) { inspectedItem = it; drawDetail(); }
+            drawTopSlots();
+          });
+          wrap.appendChild(slot);
+        });
+        document.getElementById("svEquipGold").textContent = `${totalGold.toLocaleString("vi-VN")} vàng`;
+      }
+
+      function drawSidebar() {
+        const nav = document.getElementById("svCatSidebar");
+        nav.innerHTML = "";
+        categories.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.className = `sv-cat-btn${cat === activeCat ? " active" : ""}`;
+          btn.textContent = cat;
+          btn.addEventListener("click", () => {
+            playSfx("click");
+            activeCat = cat;
+            drawSidebar();
+            drawColumns();
+          });
+          nav.appendChild(btn);
+        });
+      }
+
+      function drawDetail() {
+        const panel = document.getElementById("svEquipDetail");
+        if (!inspectedItem) {
+          panel.innerHTML = `<p style="color:#93a7d1">Chọn một trang bị để xem chỉ số chi tiết.</p>`;
+          return;
+        }
+        panel.innerHTML = `
+          <div class="sv-detail-panel__head">
+            <img src="./${inspectedItem.icon}" alt="${escapeHtml(inspectedItem.name)}" />
+            <div>
+              <div class="sv-detail-panel__title">${escapeHtml(inspectedItem.name)}</div>
+              <div class="sv-detail-panel__sub">${escapeHtml(inspectedItem.category)} • ${escapeHtml(inspectedItem.level)} • ${inspectedItem.price || 0} vàng</div>
+            </div>
+          </div>
+          <div class="sv-detail-panel__effects">
+            ${(inspectedItem.effects || []).map((ef) => `<p>${escapeHtml(ef)}</p>`).join("")}
+          </div>
+        `;
+      }
+
+      function drawColumns() {
+        const cols = document.getElementById("svEquipColumns");
+        cols.innerHTML = "";
+        const q = query.toLowerCase();
+        const filtered = state.data.equipments.filter((it) => {
+          if (q) return `${it.name} ${(it.effects || []).join(" ")}`.toLowerCase().includes(q);
+          return it.category === activeCat;
+        });
+
+        ["Cấp 1", "Cấp 2", "Cấp 3"].forEach((tier) => {
+          const col = document.createElement("div");
+          col.className = "sv-tier-col";
+          col.innerHTML = `<div class="sv-tier-col__title">${tier}</div>`;
+          filtered
+            .filter((it) => it.level === tier)
+            .forEach((it) => {
+              const tile = document.createElement("div");
+              tile.className = `sv-item-tile${inspectedItem?.slug === it.slug ? " selected" : ""}`;
+              tile.innerHTML = `
+                <img src="./${it.icon}" alt="${escapeHtml(it.name)}" loading="lazy" />
+                <div>
+                  <div class="sv-item-tile__name">${escapeHtml(it.name)}</div>
+                  <div class="sv-item-tile__price">${it.price || 0} vàng</div>
+                </div>
+              `;
+              tile.addEventListener("mouseenter", () => {
+                inspectedItem = it;
+                drawDetail();
+              });
+              tile.addEventListener("click", () => {
+                inspectedItem = it;
+                drawDetail();
+                const targetIdx = activeSlot;
+                const targetEl = document.querySelector(`.sv-equip-slot[data-slot-idx="${targetIdx}"]`);
+                const imgEl = tile.querySelector("img");
+                playSfx("equip");
+
+                flyIconToTarget(imgEl, targetEl, `./${it.icon}`, () => {
+                  preset.equipments[targetIdx] = it.slug;
+                  persistPresets();
+                  const nextEmpty = preset.equipments.findIndex((x, i) => i > targetIdx && !x);
+                  if (nextEmpty !== -1) activeSlot = nextEmpty;
+                  else if (targetIdx < 5) activeSlot = targetIdx + 1;
+                  drawTopSlots(targetIdx);
+                });
+              });
+              col.appendChild(tile);
+            });
+          cols.appendChild(col);
+        });
+      }
+
+      drawTopSlots();
+      drawSidebar();
+      drawColumns();
+      drawDetail();
+
+      document.getElementById("svEquipSearch").addEventListener("input", (e) => {
+        query = e.target.value.trim();
+        drawColumns();
+      });
+      document.getElementById("svEquipClearAll").addEventListener("click", () => {
+        playSfx("remove");
+        preset.equipments = [null, null, null, null, null, null];
+        activeSlot = 0;
+        persistPresets();
+        drawTopSlots();
+      });
+    }
+  );
+}
+
+/* ==================== SUBVIEW 2: PHÙ HIỆU (Radial Arc Fan-Out Animation) ==================== */
+function openEnchantmentSubView() {
+  const preset = getCurrentPreset();
+  const ench = preset.enchantments;
+  const factions = Object.keys(FACTION_COLORS);
+  let openFan = null; // { kind: 'mainFac'|'subFac'|'mainTier'|'subTier', idx: number }
+  let inspected = ench.main[2] ? state.maps.enchantments[ench.main[2]] : state.data.enchantments[0];
+
+  openSubView("Phù hiệu", `<span style="font-size:0.82rem;color:#93a7d1">Nhấn vào biểu tượng thế lực hoặc từng cấp để bung vòng chọn</span>`, (body) => {
+    body.innerHTML = `
+      <div class="sv-ench-layout">
+        <div class="sv-ench-canvas" id="svEnchCanvas"></div>
+        <aside class="sv-detail-panel" id="svEnchDetail"></aside>
+      </div>
+    `;
+
+    function drawDetail() {
+      const panel = document.getElementById("svEnchDetail");
+      if (!inspected) return;
+      panel.innerHTML = `
+        <div class="sv-detail-panel__head">
+          ${inspected.icon ? `<img src="./${inspected.icon}" style="border-radius:50%" />` : ""}
+          <div>
+            <div class="sv-detail-panel__title">${escapeHtml(inspected.name)}</div>
+            <div class="sv-detail-panel__sub">${escapeHtml(inspected.faction)} • Cấp ${inspected.tier} (${escapeHtml(inspected.type || "")})</div>
+          </div>
+        </div>
+        <div class="sv-detail-panel__effects"><p>${escapeHtml(inspected.description)}</p></div>
+      `;
+    }
+
+    function buildFanRing(options, activeVal, onSelect, radius = 92, startDeg = -70, endDeg = 70) {
+      const ring = document.createElement("div");
+      ring.className = "ench-fan-ring";
+      const step = options.length > 1 ? (endDeg - startDeg) / (options.length - 1) : 0;
+      options.forEach((opt, i) => {
+        const deg = startDeg + step * i;
+        const rad = (deg * Math.PI) / 180;
+        const tx = Math.round(Math.cos(rad) * radius);
+        const ty = Math.round(Math.sin(rad) * radius);
+
+        const btn = document.createElement("button");
+        btn.className = `ench-fan-opt${opt.value === activeVal ? " active" : ""}`;
+        btn.style.setProperty("--tx", `${tx}px`);
+        btn.style.setProperty("--ty", `${ty}px`);
+        btn.style.setProperty("--delay", `${i * 45}ms`);
+        btn.innerHTML = opt.icon
+          ? `<img src="./${opt.icon}" alt="${escapeHtml(opt.label)}" /><span class="ench-fan-opt__label">${escapeHtml(opt.label)}</span>`
+          : `<span style="font-size:1.4rem">${opt.emoji}</span><span class="ench-fan-opt__label">${escapeHtml(opt.label)}</span>`;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          playSfx("equip");
+          onSelect(opt.value);
+          openFan = null;
+          persistPresets();
+          drawCanvas();
+          drawDetail();
+        });
+        ring.appendChild(btn);
+      });
+      return ring;
+    }
+
+    function drawCanvas() {
+      const canvas = document.getElementById("svEnchCanvas");
+      canvas.innerHTML = "";
+      const mainCol = FACTION_COLORS[ench.mainFaction] || "#22c55e";
+      const subCol = FACTION_COLORS[ench.subFaction] || "#38bdf8";
+
+      // Row 1: Main Faction -> Tier 1 -> Tier 2 -> Tier 3
+      const row1 = document.createElement("div");
+      row1.className = "ench-tree-row";
+      row1.style.setProperty("--ench-color", mainCol);
+      row1.innerHTML = `<div class="ench-tree-connector" style="width:390px"></div>`;
+
+      // Main faction emblem
+      const mainFacAnchor = document.createElement("div");
+      mainFacAnchor.className = "ench-anchor";
+      const mainFacOrb = document.createElement("button");
+      mainFacOrb.className = "ench-orb ench-orb--faction";
+      mainFacOrb.innerHTML = `<span>${FACTION_ICONS[ench.mainFaction]}</span><span class="ench-orb__badge">${escapeHtml(ench.mainFaction)}</span>`;
+      mainFacOrb.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playSfx("click");
+        openFan = openFan?.kind === "mainFac" ? null : { kind: "mainFac" };
+        drawCanvas();
+      });
+      mainFacAnchor.appendChild(mainFacOrb);
+      if (openFan?.kind === "mainFac") {
+        mainFacAnchor.appendChild(
+          buildFanRing(
+            factions.map((f) => ({ value: f, label: f, emoji: FACTION_ICONS[f] })),
+            ench.mainFaction,
+            (val) => {
+              ench.mainFaction = val;
+              ench.main = [1, 2, 3].map((t) => state.data.enchantments.find((x) => x.faction === val && x.tier === t)?.slug || null);
+              if (ench.subFaction === val) {
+                ench.subFaction = factions.find((f) => f !== val);
+                ench.sub = [1, 2].map((t) => state.data.enchantments.find((x) => x.faction === ench.subFaction && x.tier === t)?.slug || null);
+              }
+              inspected = state.maps.enchantments[ench.main[2]];
+            },
+            108,
+            -85,
+            85
+          )
+        );
+      }
+      row1.appendChild(mainFacAnchor);
+
+      // Main Tiers 1..3
+      [1, 2, 3].forEach((tier, idx) => {
+        const anchor = document.createElement("div");
+        anchor.className = "ench-anchor";
+        const current = ench.main[idx] ? state.maps.enchantments[ench.main[idx]] : null;
+        const orb = document.createElement("button");
+        orb.className = `ench-orb${tier === 3 ? " ench-orb--core" : ""}`;
+        orb.innerHTML = current
+          ? `<img src="./${current.icon}" alt="${escapeHtml(current.name)}" /><span class="ench-orb__badge">${["I", "II", "III"][idx]}</span>`
+          : `<span>${["I", "II", "III"][idx]}</span>`;
+        orb.addEventListener("click", (e) => {
+          e.stopPropagation();
+          playSfx("click");
+          if (current) { inspected = current; drawDetail(); }
+          openFan = openFan?.kind === "mainTier" && openFan.idx === idx ? null : { kind: "mainTier", idx };
+          drawCanvas();
+        });
+        anchor.appendChild(orb);
+
+        if (openFan?.kind === "mainTier" && openFan.idx === idx) {
+          const opts = state.data.enchantments.filter((x) => x.faction === ench.mainFaction && x.tier === tier);
+          anchor.appendChild(
+            buildFanRing(
+              opts.map((o) => ({ value: o.slug, label: o.name, icon: o.icon })),
+              ench.main[idx],
+              (val) => {
+                ench.main[idx] = val;
+                inspected = state.maps.enchantments[val];
+              },
+              96,
+              -125,
+              -55
+            )
+          );
+        }
+        row1.appendChild(anchor);
+      });
+
+      // Row 2: Sub Faction -> Tier 1 -> Tier 2
+      const row2 = document.createElement("div");
+      row2.className = "ench-tree-row";
+      row2.style.setProperty("--ench-color", subCol);
+      row2.innerHTML = `<div class="ench-tree-connector" style="width:265px"></div>`;
+
+      const subFactions = factions.filter((f) => f !== ench.mainFaction);
+      const subFacAnchor = document.createElement("div");
+      subFacAnchor.className = "ench-anchor";
+      const subFacOrb = document.createElement("button");
+      subFacOrb.className = "ench-orb ench-orb--faction";
+      subFacOrb.innerHTML = `<span>${FACTION_ICONS[ench.subFaction]}</span><span class="ench-orb__badge">${escapeHtml(ench.subFaction)}</span>`;
+      subFacOrb.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playSfx("click");
+        openFan = openFan?.kind === "subFac" ? null : { kind: "subFac" };
+        drawCanvas();
+      });
+      subFacAnchor.appendChild(subFacOrb);
+      if (openFan?.kind === "subFac") {
+        subFacAnchor.appendChild(
+          buildFanRing(
+            subFactions.map((f) => ({ value: f, label: f, emoji: FACTION_ICONS[f] })),
+            ench.subFaction,
+            (val) => {
+              ench.subFaction = val;
+              ench.sub = [1, 2].map((t) => state.data.enchantments.find((x) => x.faction === val && x.tier === t)?.slug || null);
+              inspected = state.maps.enchantments[ench.sub[0]];
+            },
+            102,
+            -70,
+            70
+          )
+        );
+      }
+      row2.appendChild(subFacAnchor);
+
+      [1, 2].forEach((tier, idx) => {
+        const anchor = document.createElement("div");
+        anchor.className = "ench-anchor";
+        const current = ench.sub[idx] ? state.maps.enchantments[ench.sub[idx]] : null;
+        const orb = document.createElement("button");
+        orb.className = "ench-orb";
+        orb.innerHTML = current
+          ? `<img src="./${current.icon}" alt="${escapeHtml(current.name)}" /><span class="ench-orb__badge">${["I", "II"][idx]}</span>`
+          : `<span>${["I", "II"][idx]}</span>`;
+        orb.addEventListener("click", (e) => {
+          e.stopPropagation();
+          playSfx("click");
+          if (current) { inspected = current; drawDetail(); }
+          openFan = openFan?.kind === "subTier" && openFan.idx === idx ? null : { kind: "subTier", idx };
+          drawCanvas();
+        });
+        anchor.appendChild(orb);
+
+        if (openFan?.kind === "subTier" && openFan.idx === idx) {
+          const opts = state.data.enchantments.filter((x) => x.faction === ench.subFaction && x.tier === tier);
+          anchor.appendChild(
+            buildFanRing(
+              opts.map((o) => ({ value: o.slug, label: o.name, icon: o.icon })),
+              ench.sub[idx],
+              (val) => {
+                ench.sub[idx] = val;
+                inspected = state.maps.enchantments[val];
+              },
+              94,
+              55,
+              125
+            )
+          );
+        }
+        row2.appendChild(anchor);
+      });
+
+      canvas.appendChild(row1);
+      canvas.appendChild(row2);
+      canvas.onclick = () => {
+        if (openFan) { openFan = null; drawCanvas(); }
+      };
+    }
+
+    drawCanvas();
+    drawDetail();
+  });
+}
+
+/* ==================== SUBVIEW 3: NGỌC (30-Slot Circular Mandala Wheel) ==================== */
+function openArcanaSubView() {
+  const preset = getCurrentPreset();
+  let activeColor = "Ngọc Đỏ";
+  let activeLevel = "Cấp III";
+
+  openSubView("Ngọc", `<button class="btn-secondary" id="svClearArcanaBtn" style="height:36px;padding:0 14px;font-size:0.8rem">Bỏ chọn tất cả</button>`, (body) => {
+    body.innerHTML = `
+      <div class="sv-arcana-layout">
+        <div class="arcana-wheel-wrap" id="arcanaWheel"></div>
+        <div class="sv-arcana-right">
+          <div class="arcana-stats-box" id="svArcanaStats"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <div class="filter-pills" id="svArcColorTabs"></div>
+            <div class="filter-pills" id="svArcLvlTabs"></div>
+          </div>
+          <div class="item-grid" id="svArcanaList" style="flex:1"></div>
+        </div>
+      </div>
+    `;
+
+    function colorUsed(colorKey) {
+      return Object.entries(preset.arcanas).reduce((sum, [slug, cnt]) => {
+        const a = state.maps.arcanas[slug];
+        return a && a.color === colorKey ? sum + cnt : sum;
+      }, 0);
+    }
+
+    function expandColorSlots(colorKey) {
+      const slots = [];
+      for (const [slug, cnt] of Object.entries(preset.arcanas)) {
+        const a = state.maps.arcanas[slug];
+        if (a && a.color === colorKey) {
+          for (let i = 0; i < cnt && slots.length < 10; i++) slots.push(a);
+        }
+      }
+      while (slots.length < 10) slots.push(null);
+      return slots;
+    }
+
+    function drawWheel() {
+      const wheel = document.getElementById("arcanaWheel");
+      const summary = computeArcanaSummary(preset.arcanas);
+      wheel.innerHTML = `
+        <div class="arcana-wheel-center">
+          <span class="arcana-wheel-center__num">${summary.totalLevel}</span>
+          <span class="arcana-wheel-center__sub">${summary.totalCount}/30 viên</span>
+        </div>
+      `;
+
+      // Arrange 30 slots in 2 concentric rings (outer 18 + inner 12) divided into 3 color sectors (120 deg each)
+      const cx = 215;
+      const cy = 215;
+      const sectorStart = { "Ngọc Đỏ": -150, "Ngọc Tím": -30, "Ngọc Xanh": 90 };
+
+      let globalIdx = 0;
+      for (const c of ARCANA_COLORS) {
+        const slots = expandColorSlots(c.key);
+        const baseDeg = sectorStart[c.key];
+        // Outer ring: 6 gems, Inner ring: 4 gems
+        const ringLayout = [
+          { r: 174, count: 6, offset: 0 },
+          { r: 122, count: 4, offset: 6 },
+        ];
+        for (const rl of ringLayout) {
+          const span = 104;
+          const step = span / (rl.count - 1);
+          const start = baseDeg + (120 - span) / 2;
+          for (let i = 0; i < rl.count; i++) {
+            const arc = slots[rl.offset + i];
+            const deg = start + step * i;
+            const rad = (deg * Math.PI) / 180;
+            const x = cx + Math.cos(rad) * rl.r;
+            const y = cy + Math.sin(rad) * rl.r;
+
+            const gem = document.createElement("button");
+            gem.className = "arcana-gem-slot";
+            gem.style.left = `${x}px`;
+            gem.style.top = `${y}px`;
+            gem.style.setProperty("--ring-color", c.ring);
+            gem.style.setProperty("--delay", `${globalIdx * 14}ms`);
+            if (arc) {
+              const lvlNum = ARCANA_LEVEL_NUM[arc.level] || 3;
+              gem.title = `${arc.name} (${(arc.stats || []).join(", ")})`;
+              gem.innerHTML = `<img src="./${arc.icon}" alt="" /><span class="arcana-gem-slot__lvl">${ARCANA_LEVEL_ROMAN[lvlNum]}</span>`;
+            } else {
+              gem.title = `Ô ${c.key} trống — nhấn để chọn`;
+              gem.innerHTML = `<span style="color:${c.ring};opacity:0.45">+</span>`;
+            }
+            gem.addEventListener("click", () => {
+              playSfx("click");
+              activeColor = c.key;
+              drawTabs();
+              drawList();
+            });
+            wheel.appendChild(gem);
+            globalIdx++;
+          }
+        }
+      }
+    }
+
+    function drawStats() {
+      const box = document.getElementById("svArcanaStats");
+      const summary = computeArcanaSummary(preset.arcanas);
+      const entries = Object.entries(summary.statTotals);
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="color:#ffe08a;font-size:0.9rem">Thuộc tính ngọc</strong>
+          <span style="font-size:0.78rem;color:#93a7d1">${ARCANA_COLORS.map((c) => `${c.short}: ${summary.byColor[c.key].count}/10`).join(" • ")}</span>
+        </div>
+        <div class="arcana-stats-grid">
+          ${
+            entries.length
+              ? entries
+                  .map(([k, v]) => `<div class="arcana-stat-row"><span>${escapeHtml(k)}</span><strong>+${Number.isInteger(v) ? v : v.toFixed(1)}</strong></div>`)
+                  .join("")
+              : `<span style="font-size:0.8rem;color:#93a7d1">Chọn ngọc bên dưới để xem tổng thuộc tính</span>`
+          }
+        </div>
+      `;
+    }
+
+    function drawTabs() {
+      document.getElementById("svArcColorTabs").innerHTML = ARCANA_COLORS.map(
+        (c) => `<button class="filter-pill${c.key === activeColor ? " active" : ""}" data-col="${c.key}">${c.key}</button>`
+      ).join("");
+      document.getElementById("svArcLvlTabs").innerHTML = ["Cấp III", "Cấp II", "Cấp I"]
+        .map((l) => `<button class="filter-pill${l === activeLevel ? " active" : ""}" data-lvl="${l}">${l}</button>`)
+        .join("");
+
+      document.querySelectorAll("#svArcColorTabs button").forEach((b) =>
+        b.addEventListener("click", () => { playSfx("click"); activeColor = b.dataset.col; drawTabs(); drawList(); })
+      );
+      document.querySelectorAll("#svArcLvlTabs button").forEach((b) =>
+        b.addEventListener("click", () => { playSfx("click"); activeLevel = b.dataset.lvl; drawTabs(); drawList(); })
+      );
+    }
+
+    function drawList() {
+      const list = document.getElementById("svArcanaList");
+      list.innerHTML = "";
+      state.data.arcanas
+        .filter((a) => a.color === activeColor && a.level === activeLevel)
+        .forEach((a) => {
+          const qty = preset.arcanas[a.slug] || 0;
+          const row = document.createElement("div");
+          row.className = "arcana-row";
+          row.innerHTML = `
+            <img src="./${a.icon}" alt="${escapeHtml(a.name)}" loading="lazy" />
+            <div class="arcana-row__info">
+              <div class="item-row__name">${escapeHtml(a.name)}</div>
+              <div class="item-row__desc">${escapeHtml((a.stats || []).join(" • ") || a.level)}</div>
+            </div>
+            <div class="arcana-row__controls">
+              <button class="qty-btn" data-act="sub">-1</button>
+              <span class="qty-val">${qty}</span>
+              <button class="qty-btn" data-act="add">+1</button>
+              <button class="qty-btn" data-act="fill">x10</button>
+            </div>
+          `;
+          row.querySelector('[data-act="sub"]').addEventListener("click", () => {
+            if (qty > 0) {
+              playSfx("remove");
+              preset.arcanas[a.slug] = qty - 1;
+              if (preset.arcanas[a.slug] <= 0) delete preset.arcanas[a.slug];
+              persistPresets();
+              drawWheel(); drawStats(); drawList();
+            }
+          });
+          row.querySelector('[data-act="add"]').addEventListener("click", () => {
+            if (colorUsed(a.color) >= 10) { showToast(`Đã đủ 10 viên ${a.color}`); return; }
+            playSfx("equip");
+            preset.arcanas[a.slug] = qty + 1;
+            persistPresets();
+            drawWheel(); drawStats(); drawList();
+          });
+          row.querySelector('[data-act="fill"]').addEventListener("click", () => {
+            playSfx("equip");
+            for (const slug of Object.keys(preset.arcanas)) {
+              if (state.maps.arcanas[slug]?.color === a.color) delete preset.arcanas[slug];
+            }
+            preset.arcanas[a.slug] = 10;
+            persistPresets();
+            drawWheel(); drawStats(); drawList();
+          });
+          list.appendChild(row);
+        });
+    }
+
+    drawWheel();
+    drawStats();
+    drawTabs();
+    drawList();
+
+    document.getElementById("svClearArcanaBtn").addEventListener("click", () => {
+      playSfx("remove");
+      preset.arcanas = {};
+      persistPresets();
+      drawWheel(); drawStats(); drawList();
+    });
+  });
+}
+
+/* ==================== SUBVIEW 4: PHÉP PHỤ TRỢ (Video 0:37) ==================== */
+function openTalentSubView() {
+  const preset = getCurrentPreset();
+  openSubView("Phép phụ trợ", "", (body) => {
+    body.innerHTML = `
+      <div class="sv-talent-layout">
+        <div class="sv-talent-grid" id="svTalentGrid"></div>
+        <div class="sv-talent-showcase" id="svTalentShowcase"></div>
+      </div>
+    `;
+
+    function draw() {
+      const grid = document.getElementById("svTalentGrid");
+      grid.innerHTML = "";
+      for (const t of state.data.talents) {
+        const btn = document.createElement("button");
+        btn.className = `sv-talent-btn${preset.talent === t.slug ? " active" : ""}`;
+        btn.innerHTML = `
+          <div class="sv-talent-btn__orb"><img src="./${t.icon}" alt="${escapeHtml(t.name)}" /></div>
+          <span style="font-size:0.82rem">${escapeHtml(t.name)}</span>
+        `;
+        btn.addEventListener("click", () => {
+          playSfx("equip");
+          preset.talent = t.slug;
+          persistPresets();
+          draw();
+        });
+        grid.appendChild(btn);
+      }
+
+      const cur = preset.talent ? state.maps.talents[preset.talent] : state.data.talents[0];
+      const sc = document.getElementById("svTalentShowcase");
+      sc.innerHTML = cur
+        ? `
+          <div style="display:flex;align-items:center;gap:18px">
+            <img src="./${cur.icon}" alt="${escapeHtml(cur.name)}" style="width:84px;height:84px;border-radius:50%;border:3px solid #ffe08a;box-shadow:0 0 24px rgba(255,224,138,0.45)" />
+            <div>
+              <h3 style="font-size:1.5rem;color:#ffe08a">${escapeHtml(cur.name)}</h3>
+              <span style="font-size:0.84rem;color:#4ade80;font-weight:600">Đang sử dụng</span>
+            </div>
+          </div>
+          <p style="font-size:0.96rem;color:#dbeafe;line-height:1.65">${escapeHtml(cur.description)}</p>
+        `
+        : "";
+    }
+    draw();
+  });
+}
+
+/* ==================== MODALS (Hero Picker, Skills, Saved Builds, Arcana Stats) ==================== */
 function openModal(title, toolbarHtml, bodyEl, footerHtml = "") {
+  playSfx("open");
   document.getElementById("modalTitle").textContent = title;
-  const tb = document.getElementById("modalToolbar");
-  tb.innerHTML = toolbarHtml;
+  document.getElementById("modalToolbar").innerHTML = toolbarHtml;
   const body = document.getElementById("modalBody");
   body.innerHTML = "";
   if (typeof bodyEl === "string") body.innerHTML = bodyEl;
@@ -447,519 +1237,90 @@ function closeModal() {
   hideTooltip();
 }
 
-/* 1. Hero Picker Modal */
 function openHeroModal() {
   const roles = ["Tất cả", "Đấu sĩ", "Pháp sư", "Sát thủ", "Xạ thủ", "Đỡ đòn", "Trợ thủ"];
   let selectedRole = "Tất cả";
   let query = "";
 
   const toolbar = `
-    <input type="text" id="heroSearch" class="search-input" placeholder="Tìm tên tướng (VD: Triệu Vân, Airi, Nakroth...)" />
+    <input type="text" id="heroSearch" class="search-input" placeholder="Tìm tên tướng (VD: Triệu Vân, Airi, Tulen...)" />
     <div class="filter-pills" id="heroRoleFilters">
       ${roles.map((r) => `<button class="filter-pill${r === selectedRole ? " active" : ""}" data-role="${r}">${r}</button>`).join("")}
     </div>
   `;
-
   const grid = document.createElement("div");
   grid.className = "hero-grid";
 
   function draw() {
     grid.innerHTML = "";
     const q = query.toLowerCase();
-    const list = state.data.heroes.filter((h) => {
-      const matchRole = selectedRole === "Tất cả" || h.roles.includes(selectedRole);
-      const matchQ = !q || h.name.toLowerCase().includes(q) || h.slug.includes(q);
-      return matchRole && matchQ;
-    });
-    for (const h of list) {
-      const card = document.createElement("div");
-      card.className = `hero-card${h.slug === state.heroSlug ? " active" : ""}`;
-      card.innerHTML = `
-        <img src="./${h.avatar}" alt="${escapeHtml(h.name)}" loading="lazy" />
-        <span class="hero-card__name">${escapeHtml(h.name)}</span>
-      `;
-      card.addEventListener("click", () => {
-        state.heroSlug = h.slug;
-        state.activePresetIdx = 0;
-        closeModal();
-        renderAll();
+    state.data.heroes
+      .filter((h) => (selectedRole === "Tất cả" || h.roles.includes(selectedRole)) && (!q || h.name.toLowerCase().includes(q) || h.slug.includes(q)))
+      .forEach((h) => {
+        const card = document.createElement("div");
+        card.className = `hero-card${h.slug === state.heroSlug ? " active" : ""}`;
+        card.innerHTML = `<img src="./${h.avatar}" alt="${escapeHtml(h.name)}" loading="lazy" /><span class="hero-card__name">${escapeHtml(h.name)}</span>`;
+        card.addEventListener("click", () => {
+          playSfx("equip");
+          state.heroSlug = h.slug;
+          state.activePresetIdx = 0;
+          closeModal();
+          renderAll(true, true);
+        });
+        grid.appendChild(card);
       });
-      grid.appendChild(card);
-    }
   }
-
   openModal(`Chọn Tướng (${state.data.heroes.length})`, toolbar, grid);
   draw();
-
-  document.getElementById("heroSearch").addEventListener("input", (e) => {
-    query = e.target.value.trim();
-    draw();
-  });
-  document.querySelectorAll("#heroRoleFilters .filter-pill").forEach((btn) => {
+  document.getElementById("heroSearch").addEventListener("input", (e) => { query = e.target.value.trim(); draw(); });
+  document.querySelectorAll("#heroRoleFilters .filter-pill").forEach((btn) =>
     btn.addEventListener("click", () => {
+      playSfx("click");
       document.querySelectorAll("#heroRoleFilters .filter-pill").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       selectedRole = btn.dataset.role;
       draw();
-    });
-  });
+    })
+  );
 }
 
-/* Hero Skills Info Modal */
 function openHeroInfoModal() {
   const hero = state.maps.heroes[state.heroSlug];
   if (!hero) return;
   const wrap = document.createElement("div");
-  wrap.style.display = "flex";
-  wrap.style.flexDirection = "column";
-  wrap.style.gap = "12px";
-
+  wrap.style.cssText = "display:flex;flex-direction:column;gap:12px";
   for (const sk of hero.skills || []) {
     const row = document.createElement("div");
     row.className = "item-row";
     row.style.cursor = "default";
-    row.innerHTML = `
-      ${sk.icon_url ? `<img src="${sk.icon_url}" alt="${escapeHtml(sk.name)}" />` : ""}
+    row.innerHTML = `${sk.icon_url ? `<img src="${sk.icon_url}" alt="${escapeHtml(sk.name)}" />` : ""}
       <div class="item-row__info">
         <div class="item-row__top"><span class="item-row__name">${escapeHtml(sk.name)}</span></div>
         <div class="item-row__desc">${escapeHtml(sk.description)}</div>
-      </div>
-    `;
+      </div>`;
     wrap.appendChild(row);
   }
   openModal(`Kỹ năng — ${hero.name} (${hero.roles.join(" / ")})`, "", wrap);
 }
 
-/* 2. Equipment Picker Modal */
-function openEquipmentModal(targetSlotIdx = null) {
-  const preset = getCurrentPreset();
-  const categories = ["Tất cả", "Công", "Phép", "Thủ", "Tốc độ", "Đi rừng", "Trợ thủ"];
-  const levels = ["Tất cả", "Cấp 3", "Cấp 2", "Cấp 1"];
-  let activeSlot = targetSlotIdx !== null ? targetSlotIdx : preset.equipments.findIndex((x) => !x);
-  if (activeSlot < 0) activeSlot = 0;
-
-  let cat = "Tất cả";
-  let lvl = "Cấp 3";
-  let query = "";
-
-  const toolbar = `
-    <input type="text" id="equipSearch" class="search-input" placeholder="Tìm tên trang bị hoặc chỉ số..." />
-    <div class="filter-pills" id="equipCatFilters">
-      ${categories.map((c) => `<button class="filter-pill${c === cat ? " active" : ""}" data-cat="${c}">${c}</button>`).join("")}
-    </div>
-    <div class="filter-pills" id="equipLvlFilters">
-      ${levels.map((l) => `<button class="filter-pill${l === lvl ? " active" : ""}" data-lvl="${l}">${l}</button>`).join("")}
-    </div>
-  `;
-
-  const grid = document.createElement("div");
-  grid.className = "item-grid";
-
-  function drawFooter() {
-    const footer = document.getElementById("modalFooter");
-    footer.innerHTML = `
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="font-size:0.82rem;color:#93a7d1">Đang chọn ô:</span>
-        ${preset.equipments
-          .map((slug, i) => {
-            const it = slug ? state.maps.equipments[slug] : null;
-            return `<button class="filter-pill${i === activeSlot ? " active" : ""}" data-slot="${i}">
-              Ô ${i + 1}${it ? `: ${escapeHtml(it.name)}` : ""}
-            </button>`;
-          })
-          .join("")}
-      </div>
-      <button class="btn-gold" id="btnDoneEquip">Xong</button>
-    `;
-    footer.querySelectorAll("[data-slot]").forEach((b) => {
-      b.addEventListener("click", () => {
-        activeSlot = Number(b.dataset.slot);
-        drawFooter();
-      });
-    });
-    document.getElementById("btnDoneEquip").addEventListener("click", closeModal);
-  }
-
-  function draw() {
-    grid.innerHTML = "";
-    const q = query.toLowerCase();
-    const list = state.data.equipments.filter((it) => {
-      if (cat !== "Tất cả" && it.category !== cat) return false;
-      if (lvl !== "Tất cả" && it.level !== lvl) return false;
-      if (q) {
-        const hay = `${it.name} ${(it.effects || []).join(" ")}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-    for (const it of list) {
-      const row = document.createElement("div");
-      row.className = "item-row";
-      row.innerHTML = `
-        <img src="./${it.icon}" alt="${escapeHtml(it.name)}" loading="lazy" />
-        <div class="item-row__info">
-          <div class="item-row__top">
-            <span class="item-row__name">${escapeHtml(it.name)}</span>
-            <span class="item-row__price">${it.price || 0} vàng</span>
-          </div>
-          <div class="item-row__desc">${escapeHtml((it.effects || [])[0] || "")}</div>
-        </div>
-      `;
-      row.addEventListener("click", () => {
-        preset.equipments[activeSlot] = it.slug;
-        persistPresets();
-        renderEquipmentsCard();
-        // Auto-advance to next empty slot
-        const nextEmpty = preset.equipments.findIndex((x, i) => i > activeSlot && !x);
-        if (nextEmpty !== -1) activeSlot = nextEmpty;
-        else if (activeSlot < 5) activeSlot += 1;
-        drawFooter();
-        showToast(`Đã gắn ${it.name}`);
-      });
-      grid.appendChild(row);
-    }
-  }
-
-  openModal("Chọn Trang Bị", toolbar, grid, "");
-  draw();
-  drawFooter();
-
-  document.getElementById("equipSearch").addEventListener("input", (e) => {
-    query = e.target.value.trim();
-    draw();
-  });
-  document.querySelectorAll("#equipCatFilters .filter-pill").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.querySelectorAll("#equipCatFilters .filter-pill").forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-      cat = b.dataset.cat;
-      draw();
-    });
-  });
-  document.querySelectorAll("#equipLvlFilters .filter-pill").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.querySelectorAll("#equipLvlFilters .filter-pill").forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-      lvl = b.dataset.lvl;
-      draw();
-    });
-  });
-}
-
-/* 3. Enchantment Picker Modal */
-function openEnchantmentModal() {
-  const preset = getCurrentPreset();
-  const ench = preset.enchantments;
-  const factions = Object.keys(FACTION_COLORS);
-
-  const container = document.createElement("div");
-  container.className = "ench-picker-layout";
-
-  function draw() {
-    container.innerHTML = "";
-
-    // Main faction column
-    const mainCol = document.createElement("div");
-    mainCol.className = "ench-section";
-    mainCol.innerHTML = `
-      <h3>Nhánh Chính (3 Cấp)</h3>
-      <div class="filter-pills">
-        ${factions
-          .map(
-            (f) =>
-              `<button class="filter-pill${f === ench.mainFaction ? " active" : ""}" data-main-fac="${f}">${f}</button>`
-          )
-          .join("")}
-      </div>
-    `;
-    [1, 2, 3].forEach((tier, idx) => {
-      const opts = state.data.enchantments.filter((e) => e.faction === ench.mainFaction && e.tier === tier);
-      const block = document.createElement("div");
-      block.className = "ench-tier-block";
-      block.innerHTML = `<div class="ench-tier-label">Cấp ${tier}</div><div class="ench-options"></div>`;
-      const optWrap = block.querySelector(".ench-options");
-      opts.forEach((o) => {
-        const card = document.createElement("div");
-        card.className = `ench-opt${ench.main[idx] === o.slug ? " active" : ""}`;
-        card.title = o.description;
-        card.innerHTML = `<img src="./${o.icon}" alt="${escapeHtml(o.name)}" /><span>${escapeHtml(o.name)}</span>`;
-        card.addEventListener("click", () => {
-          ench.main[idx] = o.slug;
-          persistPresets();
-          renderEnchantmentsCard();
-          draw();
-        });
-        optWrap.appendChild(card);
-      });
-      mainCol.appendChild(block);
-    });
-
-    // Sub faction column
-    const subCol = document.createElement("div");
-    subCol.className = "ench-section";
-    const subFactions = factions.filter((f) => f !== ench.mainFaction);
-    if (!subFactions.includes(ench.subFaction)) ench.subFaction = subFactions[0];
-
-    subCol.innerHTML = `
-      <h3>Nhánh Phụ (2 Cấp)</h3>
-      <div class="filter-pills">
-        ${subFactions
-          .map(
-            (f) =>
-              `<button class="filter-pill${f === ench.subFaction ? " active" : ""}" data-sub-fac="${f}">${f}</button>`
-          )
-          .join("")}
-      </div>
-    `;
-    [1, 2].forEach((tier, idx) => {
-      const opts = state.data.enchantments.filter((e) => e.faction === ench.subFaction && e.tier === tier);
-      const block = document.createElement("div");
-      block.className = "ench-tier-block";
-      block.innerHTML = `<div class="ench-tier-label">Cấp ${tier}</div><div class="ench-options"></div>`;
-      const optWrap = block.querySelector(".ench-options");
-      opts.forEach((o) => {
-        const card = document.createElement("div");
-        card.className = `ench-opt${ench.sub[idx] === o.slug ? " active" : ""}`;
-        card.title = o.description;
-        card.innerHTML = `<img src="./${o.icon}" alt="${escapeHtml(o.name)}" /><span>${escapeHtml(o.name)}</span>`;
-        card.addEventListener("click", () => {
-          ench.sub[idx] = o.slug;
-          persistPresets();
-          renderEnchantmentsCard();
-          draw();
-        });
-        optWrap.appendChild(card);
-      });
-      subCol.appendChild(block);
-    });
-
-    container.appendChild(mainCol);
-    container.appendChild(subCol);
-
-    container.querySelectorAll("[data-main-fac]").forEach((b) => {
-      b.addEventListener("click", () => {
-        ench.mainFaction = b.dataset.mainFac;
-        ench.main = [1, 2, 3].map(
-          (t) => state.data.enchantments.find((e) => e.faction === ench.mainFaction && e.tier === t)?.slug || null
-        );
-        if (ench.subFaction === ench.mainFaction) {
-          ench.subFaction = factions.find((f) => f !== ench.mainFaction);
-          ench.sub = [1, 2].map(
-            (t) => state.data.enchantments.find((e) => e.faction === ench.subFaction && e.tier === t)?.slug || null
-          );
-        }
-        persistPresets();
-        renderEnchantmentsCard();
-        draw();
-      });
-    });
-
-    container.querySelectorAll("[data-sub-fac]").forEach((b) => {
-      b.addEventListener("click", () => {
-        ench.subFaction = b.dataset.subFac;
-        ench.sub = [1, 2].map(
-          (t) => state.data.enchantments.find((e) => e.faction === ench.subFaction && e.tier === t)?.slug || null
-        );
-        persistPresets();
-        renderEnchantmentsCard();
-        draw();
-      });
-    });
-  }
-
-  openModal("Chọn Phù Hiệu", "", container, `<span></span><button class="btn-gold" id="btnEnchDone">Xong</button>`);
-  draw();
-  document.getElementById("btnEnchDone").addEventListener("click", closeModal);
-}
-
-/* 4. Arcana Picker Modal */
-function openArcanaModal() {
-  const preset = getCurrentPreset();
-  let activeColor = "Ngọc Đỏ";
-  let activeLevel = "Cấp III";
-
-  const toolbar = `
-    <div class="filter-pills" id="arcColorFilters">
-      ${ARCANA_COLORS.map((c) => `<button class="filter-pill${c.key === activeColor ? " active" : ""}" data-col="${c.key}">${c.key}</button>`).join("")}
-    </div>
-    <div class="filter-pills" id="arcLvlFilters">
-      ${["Cấp III", "Cấp II", "Cấp I"].map((l) => `<button class="filter-pill${l === activeLevel ? " active" : ""}" data-lvl="${l}">${l}</button>`).join("")}
-    </div>
-  `;
-
-  const listWrap = document.createElement("div");
-  listWrap.className = "item-grid";
-
-  function colorUsed(colorKey) {
-    return Object.entries(preset.arcanas).reduce((sum, [slug, cnt]) => {
-      const a = state.maps.arcanas[slug];
-      return a && a.color === colorKey ? sum + cnt : sum;
-    }, 0);
-  }
-
-  function updateFooter() {
-    const summary = computeArcanaSummary(preset.arcanas);
-    const footer = document.getElementById("modalFooter");
-    footer.innerHTML = `
-      <span style="font-size:0.86rem;color:#cfe0ff">
-        Tổng cấp ngọc: <strong style="color:#ffe08a">${summary.totalLevel}</strong>
-        (${ARCANA_COLORS.map((c) => `${c.short}: ${summary.byColor[c.key].count}/10`).join(" • ")})
-      </span>
-      <div style="display:flex;gap:8px">
-        <button class="btn-secondary" id="btnClearArcanas">Xóa hết ngọc</button>
-        <button class="btn-gold" id="btnArcDone">Xong</button>
-      </div>
-    `;
-    document.getElementById("btnClearArcanas").addEventListener("click", () => {
-      preset.arcanas = {};
-      persistPresets();
-      renderArcanasCard();
-      draw();
-      updateFooter();
-    });
-    document.getElementById("btnArcDone").addEventListener("click", closeModal);
-  }
-
-  function draw() {
-    listWrap.innerHTML = "";
-    const items = state.data.arcanas.filter((a) => a.color === activeColor && a.level === activeLevel);
-    for (const a of items) {
-      const qty = preset.arcanas[a.slug] || 0;
-      const row = document.createElement("div");
-      row.className = "arcana-row";
-      row.innerHTML = `
-        <img src="./${a.icon}" alt="${escapeHtml(a.name)}" loading="lazy" />
-        <div class="arcana-row__info">
-          <div class="item-row__name">${escapeHtml(a.name)}</div>
-          <div class="item-row__desc">${escapeHtml((a.stats || []).join(" • ") || a.level)}</div>
-        </div>
-        <div class="arcana-row__controls">
-          <button class="qty-btn" data-act="sub">-1</button>
-          <span class="qty-val">${qty}</span>
-          <button class="qty-btn" data-act="add">+1</button>
-          <button class="qty-btn" data-act="fill">x10</button>
-        </div>
-      `;
-      row.querySelector('[data-act="sub"]').addEventListener("click", () => {
-        if (qty > 0) {
-          preset.arcanas[a.slug] = qty - 1;
-          if (preset.arcanas[a.slug] <= 0) delete preset.arcanas[a.slug];
-          persistPresets();
-          renderArcanasCard();
-          draw();
-          updateFooter();
-        }
-      });
-      row.querySelector('[data-act="add"]').addEventListener("click", () => {
-        if (colorUsed(a.color) >= 10) {
-          showToast(`Đã đủ 10 viên ${a.color}`);
-          return;
-        }
-        preset.arcanas[a.slug] = qty + 1;
-        persistPresets();
-        renderArcanasCard();
-        draw();
-        updateFooter();
-      });
-      row.querySelector('[data-act="fill"]').addEventListener("click", () => {
-        // Clear same color then fill 10
-        for (const slug of Object.keys(preset.arcanas)) {
-          if (state.maps.arcanas[slug]?.color === a.color) delete preset.arcanas[slug];
-        }
-        preset.arcanas[a.slug] = 10;
-        persistPresets();
-        renderArcanasCard();
-        draw();
-        updateFooter();
-      });
-      listWrap.appendChild(row);
-    }
-  }
-
-  openModal("Chọn Bảng Ngọc (tối đa 10 viên mỗi màu)", toolbar, listWrap, "");
-  draw();
-  updateFooter();
-
-  document.querySelectorAll("#arcColorFilters .filter-pill").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.querySelectorAll("#arcColorFilters .filter-pill").forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-      activeColor = b.dataset.col;
-      draw();
-    });
-  });
-  document.querySelectorAll("#arcLvlFilters .filter-pill").forEach((b) => {
-    b.addEventListener("click", () => {
-      document.querySelectorAll("#arcLvlFilters .filter-pill").forEach((x) => x.classList.remove("active"));
-      b.classList.add("active");
-      activeLevel = b.dataset.lvl;
-      draw();
-    });
-  });
-}
-
-/* Arcana Stats Preview Modal */
 function openArcanaStatsModal() {
-  const preset = getCurrentPreset();
-  const summary = computeArcanaSummary(preset.arcanas);
+  const summary = computeArcanaSummary(getCurrentPreset().arcanas);
   const wrap = document.createElement("div");
   const lines = Object.entries(summary.statTotals);
-  if (!lines.length) {
-    wrap.innerHTML = `<p style="color:#93a7d1">Chưa có ngọc nào hoặc các viên ngọc đã chọn không có chỉ số chi tiết.</p>`;
-  } else {
-    wrap.innerHTML = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
-        ${lines
-          .map(
-            ([k, v]) => `
-          <div class="item-row" style="cursor:default;justify-content:space-between;align-items:center">
-            <span style="font-size:0.86rem;color:#cfe0ff">${escapeHtml(k)}</span>
-            <strong style="color:#ffe08a">+${Number.isInteger(v) ? v : v.toFixed(1)}</strong>
-          </div>`
-          )
-          .join("")}
-      </div>
-    `;
-  }
+  wrap.innerHTML = lines.length
+    ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+        ${lines.map(([k, v]) => `<div class="item-row" style="cursor:default;justify-content:space-between;align-items:center"><span style="font-size:0.86rem;color:#cfe0ff">${escapeHtml(k)}</span><strong style="color:#ffe08a">+${Number.isInteger(v) ? v : v.toFixed(1)}</strong></div>`).join("")}
+      </div>`
+    : `<p style="color:#93a7d1">Chưa có chỉ số ngọc.</p>`;
   openModal(`Tổng chỉ số Ngọc (Cấp ${summary.totalLevel})`, "", wrap);
 }
 
-/* 5. Talent Picker Modal */
-function openTalentModal() {
-  const preset = getCurrentPreset();
-  const grid = document.createElement("div");
-  grid.className = "item-grid";
-
-  for (const t of state.data.talents) {
-    const row = document.createElement("div");
-    row.className = "item-row";
-    if (preset.talent === t.slug) row.style.borderColor = "#ffe08a";
-    row.innerHTML = `
-      <img src="./${t.icon}" alt="${escapeHtml(t.name)}" style="border-radius:50%" />
-      <div class="item-row__info">
-        <div class="item-row__top"><span class="item-row__name">${escapeHtml(t.name)}</span></div>
-        <div class="item-row__desc">${escapeHtml(t.description)}</div>
-      </div>
-    `;
-    row.addEventListener("click", () => {
-      preset.talent = t.slug;
-      persistPresets();
-      renderTalentCard();
-      closeModal();
-      showToast(`Đã chọn phụ trợ ${t.name}`);
-    });
-    grid.appendChild(row);
-  }
-  openModal("Chọn Phép Bổ Trợ", "", grid);
-}
-
-/* 6. Saved Builds Modal */
 function openSavedBuildsModal() {
   const wrap = document.createElement("div");
   function draw() {
     wrap.innerHTML = "";
     if (!state.savedBuilds.length) {
-      wrap.innerHTML = `<p style="color:#93a7d1;text-align:center;padding:24px">Chưa có phương án nào được lưu. Bấm nút <strong>Lưu</strong> để lưu bộ trang bị hiện tại.</p>`;
+      wrap.innerHTML = `<p style="color:#93a7d1;text-align:center;padding:24px">Chưa có phương án nào được lưu.</p>`;
       return;
     }
     state.savedBuilds.forEach((entry, idx) => {
@@ -968,7 +1329,7 @@ function openSavedBuildsModal() {
       card.className = "saved-card";
       card.innerHTML = `
         <div class="saved-card__left">
-          ${hero ? `<img class="saved-card__avatar" src="./${hero.avatar}" alt="${escapeHtml(hero.name)}" />` : ""}
+          ${hero ? `<img class="saved-card__avatar" src="./${hero.avatar}" />` : ""}
           <div>
             <div style="font-weight:700;color:#fff">${escapeHtml(hero?.name || entry.heroSlug)} — <span style="color:#ffe08a">${escapeHtml(entry.build.name)}</span></div>
             <div style="font-size:0.76rem;color:#93a7d1">Lưu lúc: ${new Date(entry.savedAt).toLocaleString("vi-VN")}</div>
@@ -980,14 +1341,16 @@ function openSavedBuildsModal() {
         </div>
       `;
       card.querySelector("[data-load]").addEventListener("click", () => {
+        playSfx("equip");
         state.heroSlug = entry.heroSlug;
         getPresetsForHero(entry.heroSlug)[state.activePresetIdx] = structuredClone(entry.build);
         persistPresets();
-        renderAll();
+        renderAll(true, true);
         closeModal();
-        showToast(`Đã tải phương án ${entry.build.name}`);
+        showToast(`Đã áp dụng phương án ${entry.build.name}`);
       });
       card.querySelector("[data-del]").addEventListener("click", () => {
+        playSfx("remove");
         state.savedBuilds.splice(idx, 1);
         persistSavedBuilds();
         renderAll();
@@ -1000,17 +1363,17 @@ function openSavedBuildsModal() {
   draw();
 }
 
-/* ==================== EXPORT / COPY / CANVAS PNG ==================== */
+/* ==================== EXPORT / COPY / CANVAS PNG (WITH ATG WATERMARK) ==================== */
 function buildExportObject() {
   const hero = state.maps.heroes[state.heroSlug];
-  const preset = getCurrentPreset();
   return {
-    app: "ATG-Repository",
+    app: ATG_BRAND.full,
+    fanpage: ATG_BRAND.url,
     version: "1.0",
     exportedAt: new Date().toISOString(),
     heroSlug: state.heroSlug,
     heroName: hero?.name || state.heroSlug,
-    build: structuredClone(preset),
+    build: structuredClone(getCurrentPreset()),
   };
 }
 
@@ -1033,6 +1396,7 @@ function buildTextSummary() {
     `✨ Phù hiệu: ${p.enchantments.mainFaction} (${mainEnch}) + ${p.enchantments.subFaction} (${subEnch})`,
     `💎 Ngọc (Cấp ${arcSummary.totalLevel}): ${arcList || "Chưa chọn"}`,
     `⚡ Phụ trợ: ${talent}`,
+    `— Tạo bởi ${ATG_BRAND.full} (${ATG_BRAND.handle})`,
   ].join("\n");
 }
 
@@ -1055,9 +1419,7 @@ function tryLoadFromHash() {
       state.activePresetIdx = 0;
       showToast(`Đã tải phương án chia sẻ cho ${state.maps.heroes[obj.h].name}`);
     }
-  } catch (e) {
-    console.warn("Invalid share hash:", e);
-  }
+  } catch {}
 }
 
 function loadImg(src) {
@@ -1091,7 +1453,6 @@ async function renderBuildCardCanvas() {
   const hero = state.maps.heroes[state.heroSlug];
   const preset = getCurrentPreset();
 
-  // Background gradient
   const bg = ctx.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, "#0a132c");
   bg.addColorStop(0.5, "#111f47");
@@ -1099,7 +1460,6 @@ async function renderBuildCardCanvas() {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // Hero splash on left half
   if (hero?.splash) {
     const splash = await loadImg(`./${hero.splash}`);
     if (splash) {
@@ -1124,13 +1484,18 @@ async function renderBuildCardCanvas() {
     }
   }
 
-  // Header
+  // Header + ATG Brand Watermark
   ctx.fillStyle = "#ffe08a";
   ctx.font = "700 32px 'Be Vietnam Pro', sans-serif";
   ctx.fillText("Chuẩn bị", 40, 56);
   ctx.fillStyle = "#93a7d1";
-  ctx.font = "500 18px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText(`ATG Build Studio  •  ${preset.name}`, 195, 54);
+  ctx.font = "600 18px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText(`ATG — ${ATG_BRAND.full}  •  ${preset.name}`, 195, 54);
+  ctx.fillStyle = "#f0cc6e";
+  ctx.textAlign = "right";
+  ctx.font = "600 15px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText(ATG_BRAND.handle, W - 36, 52);
+  ctx.textAlign = "left";
 
   // Hero nameplate
   ctx.fillStyle = "rgba(12, 22, 54, 0.9)";
@@ -1145,7 +1510,6 @@ async function renderBuildCardCanvas() {
   ctx.fillText(`${hero?.name || state.heroSlug}  •  ${(hero?.roles || []).join("/")}`, 316, 638);
   ctx.textAlign = "left";
 
-  // Helper to draw right-side cards
   const rx = 626;
   const rw = 618;
   function cardBox(y, h, label, meta) {
@@ -1166,7 +1530,6 @@ async function renderBuildCardCanvas() {
     }
   }
 
-  // Card 1: Equipments
   const totalGold = preset.equipments.reduce((s, sl) => s + (state.maps.equipments[sl]?.price || 0), 0);
   cardBox(86, 142, "Trang bị", `${totalGold.toLocaleString("vi-VN")} vàng`);
   for (let i = 0; i < 6; i++) {
@@ -1192,7 +1555,6 @@ async function renderBuildCardCanvas() {
     ctx.stroke();
   }
 
-  // Card 2: Enchantments
   const ench = preset.enchantments;
   cardBox(244, 134, "Phù hiệu", `${ench.mainFaction} + ${ench.subFaction}`);
   const mainCol = FACTION_COLORS[ench.mainFaction] || "#22c55e";
@@ -1227,25 +1589,17 @@ async function renderBuildCardCanvas() {
   ctx.lineTo(rx + 250, 326);
   ctx.stroke();
 
-  const mainPos = [
-    [rx + 60, 326, 28],
-    [rx + 150, 326, 28],
-    [rx + 250, 326, 36],
-  ];
+  const mainPos = [[rx + 60, 326, 28], [rx + 150, 326, 28], [rx + 250, 326, 36]];
   for (let i = 0; i < 3; i++) {
     const it = ench.main[i] ? state.maps.enchantments[ench.main[i]] : null;
     await drawCircleImg(mainPos[i][0], mainPos[i][1], mainPos[i][2], it?.icon, mainCol);
   }
-  const subPos = [
-    [rx + 365, 326, 24],
-    [rx + 435, 326, 24],
-  ];
+  const subPos = [[rx + 365, 326, 24], [rx + 435, 326, 24]];
   for (let i = 0; i < 2; i++) {
     const it = ench.sub[i] ? state.maps.enchantments[ench.sub[i]] : null;
     await drawCircleImg(subPos[i][0], subPos[i][1], subPos[i][2], it?.icon, subCol);
   }
 
-  // Card 3: Arcanas
   const arcSummary = computeArcanaSummary(preset.arcanas);
   cardBox(394, 134, "Ngọc", `${arcSummary.totalCount}/30 viên`);
   ctx.beginPath();
@@ -1271,7 +1625,6 @@ async function renderBuildCardCanvas() {
   }
   ctx.textAlign = "left";
 
-  // Card 4: Talent
   const talent = preset.talent ? state.maps.talents[preset.talent] : null;
   cardBox(544, 128, "Phụ trợ", talent?.name || "Chưa chọn");
   await drawCircleImg(rx + 62, 622, 30, talent?.icon, "#5eead4");
@@ -1285,19 +1638,19 @@ async function renderBuildCardCanvas() {
   return canvas;
 }
 
-/* ==================== WIRE UP EVENTS ==================== */
+/* ==================== EVENTS ==================== */
 function bindEvents() {
-  // Card chevrons
   document.querySelectorAll(".card-chevron").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.open;
-      if (target === "equipments") openEquipmentModal();
-      else if (target === "enchantments") openEnchantmentModal();
-      else if (target === "arcanas") openArcanaModal();
-      else if (target === "talents") openTalentModal();
+      if (target === "equipments") openEquipmentSubView();
+      else if (target === "enchantments") openEnchantmentSubView();
+      else if (target === "arcanas") openArcanaSubView();
+      else if (target === "talents") openTalentSubView();
     });
   });
 
+  document.getElementById("btnSubViewBack").addEventListener("click", closeSubView);
   document.getElementById("btnOpenHeroModal").addEventListener("click", openHeroModal);
   document.getElementById("btnHeroInfo").addEventListener("click", openHeroInfoModal);
   document.getElementById("btnViewArcanaStats").addEventListener("click", (e) => {
@@ -1305,11 +1658,19 @@ function bindEvents() {
     openArcanaStatsModal();
   });
 
+  document.getElementById("btnSoundToggle").addEventListener("click", (e) => {
+    state.soundEnabled = !state.soundEnabled;
+    e.currentTarget.textContent = state.soundEnabled ? "🔊" : "🔇";
+    if (state.soundEnabled) playSfx("click");
+    showToast(state.soundEnabled ? "Đã bật âm thanh UI" : "Đã tắt âm thanh UI");
+  });
+
   document.getElementById("btnResetBuild").addEventListener("click", () => {
     if (confirm("Đặt lại phương án hiện tại về trống?")) {
+      playSfx("remove");
       getPresetsForHero(state.heroSlug)[state.activePresetIdx] = makeEmptyPreset(state.activePresetIdx);
       persistPresets();
-      renderAll();
+      renderAll(false, true);
       showToast("Đã đặt lại phương án");
     }
   });
@@ -1318,6 +1679,7 @@ function bindEvents() {
     const p = getCurrentPreset();
     const next = prompt("Nhập tên phương án mới:", p.name);
     if (next && next.trim()) {
+      playSfx("click");
       p.name = next.trim().slice(0, 24);
       persistPresets();
       renderPresetTabs();
@@ -1325,8 +1687,8 @@ function bindEvents() {
     }
   });
 
-  // Save build
   document.getElementById("btnSaveBuild").addEventListener("click", () => {
+    playSfx("equip");
     const p = getCurrentPreset();
     state.savedBuilds.unshift({
       id: Date.now(),
@@ -1342,16 +1704,17 @@ function bindEvents() {
 
   document.getElementById("btnSavedList").addEventListener("click", openSavedBuildsModal);
 
-  // Dropdown toggles
   const copyDd = document.getElementById("copyDropdown");
   const dlDd = document.getElementById("downloadDropdown");
   document.getElementById("btnCopyMenu").addEventListener("click", (e) => {
     e.stopPropagation();
+    playSfx("click");
     dlDd.classList.add("hidden");
     copyDd.classList.toggle("hidden");
   });
   document.getElementById("btnDownloadMenu").addEventListener("click", (e) => {
     e.stopPropagation();
+    playSfx("click");
     copyDd.classList.add("hidden");
     dlDd.classList.toggle("hidden");
   });
@@ -1360,31 +1723,32 @@ function bindEvents() {
     dlDd.classList.add("hidden");
   });
 
-  // Copy actions
   document.getElementById("btnCopyText").addEventListener("click", async () => {
+    playSfx("equip");
     await navigator.clipboard.writeText(buildTextSummary());
     showToast("Đã copy văn bản phương án vào bộ nhớ tạm!");
   });
 
   document.getElementById("btnCopyLink").addEventListener("click", async () => {
+    playSfx("equip");
     await navigator.clipboard.writeText(encodeShareLink());
     showToast("Đã copy link chia sẻ phương án!");
   });
 
   document.getElementById("btnCopyImage").addEventListener("click", async () => {
     try {
+      playSfx("equip");
       const canvas = await renderBuildCardCanvas();
       const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       showToast("Đã copy ảnh PNG phương án vào bộ nhớ tạm!");
-    } catch (err) {
-      console.error(err);
+    } catch {
       showToast("Trình duyệt không hỗ trợ copy ảnh trực tiếp — hãy dùng Tải ảnh PNG.");
     }
   });
 
-  // Download actions
   document.getElementById("btnDownloadPng").addEventListener("click", async () => {
+    playSfx("equip");
     const canvas = await renderBuildCardCanvas();
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
@@ -1394,6 +1758,7 @@ function bindEvents() {
   });
 
   document.getElementById("btnDownloadJson").addEventListener("click", () => {
+    playSfx("equip");
     const blob = new Blob([JSON.stringify(buildExportObject(), null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -1413,10 +1778,11 @@ function bindEvents() {
     try {
       const obj = JSON.parse(await file.text());
       if (obj.heroSlug && state.maps.heroes[obj.heroSlug] && obj.build) {
+        playSfx("equip");
         state.heroSlug = obj.heroSlug;
         getPresetsForHero(obj.heroSlug)[state.activePresetIdx] = obj.build;
         persistPresets();
-        renderAll();
+        renderAll(true, true);
         showToast(`Đã nhập phương án cho ${state.maps.heroes[obj.heroSlug].name}`);
       } else {
         showToast("File JSON không đúng định dạng ATG Build!");
@@ -1427,13 +1793,15 @@ function bindEvents() {
     e.target.value = "";
   });
 
-  // Modal close
   document.getElementById("btnCloseModal").addEventListener("click", closeModal);
   document.getElementById("modalBackdrop").addEventListener("click", (e) => {
     if (e.target.id === "modalBackdrop") closeModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
+    if (e.key === "Escape") {
+      if (!document.getElementById("modalBackdrop").classList.contains("hidden")) closeModal();
+      else if (state.currentSubView) closeSubView();
+    }
   });
 }
 
@@ -1466,10 +1834,10 @@ async function init() {
 
     tryLoadFromHash();
     bindEvents();
-    renderAll();
+    renderAll(true, true);
   } catch (err) {
     console.error("Failed to initialize ATG Build Studio:", err);
-    document.body.innerHTML = `<div style="padding:40px;color:#fff;font-family:sans-serif">Không tải được dữ liệu JSON. Hãy chạy qua HTTP server (ví dụ: <code>python -m http.server 8080</code>) hoặc GitHub Pages.</div>`;
+    document.body.innerHTML = `<div style="padding:40px;color:#fff;font-family:sans-serif">Không tải được dữ liệu JSON. Hãy chạy qua HTTP server hoặc GitHub Pages.</div>`;
   }
 }
 
