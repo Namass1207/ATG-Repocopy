@@ -20,10 +20,10 @@ const FACTION_COLORS = {
 };
 
 const FACTION_ICONS = {
-  "Rừng nguyên sinh": "🌿",
-  "Thành khởi nguyên": "⚙️",
-  "Tháp quang minh": "☀️",
-  "Vực hỗn mang": "🔥",
+  "Rừng nguyên sinh": "enchantments/factions/rung-nguyen-sinh.webp",
+  "Thành khởi nguyên": "enchantments/factions/thanh-khoi-nguyen.webp",
+  "Tháp quang minh": "enchantments/factions/thap-quang-minh.webp",
+  "Vực hỗn mang": "enchantments/factions/vuc-hon-mang.webp",
 };
 
 const ROLE_ICONS = {
@@ -276,15 +276,24 @@ function computeArcanaSummary(arcanasMap) {
     for (const line of arc.stats || []) {
       const m = line.match(/^(.+?)\s*\+([\d.]+)(%?)$/);
       if (m) {
-        const key = m[1].trim() + (m[3] ? " (%)" : "");
+        const label = m[1].trim();
+        const isPct = m[3] === "%";
         const val = parseFloat(m[2]) * count;
-        statTotals[key] = (statTotals[key] || 0) + val;
+        if (!statTotals[label]) statTotals[label] = { value: 0, isPct };
+        statTotals[label].value += val;
       } else {
-        statTotals[line] = (statTotals[line] || 0) + count;
+        if (!statTotals[line]) statTotals[line] = { value: 0, isPct: false, raw: true };
+        statTotals[line].value += count;
       }
     }
   }
   return { totalLevel, totalCount, byColor, statTotals };
+}
+
+function formatStatVal(entry) {
+  if (typeof entry === "number") return `+${Number.isInteger(entry) ? entry : entry.toFixed(1)}`;
+  const num = Number.isInteger(entry.value) ? entry.value : Number(entry.value.toFixed(1));
+  return entry.isPct ? `+${num}%` : `+${num}`;
 }
 
 /* ==================== MAIN VIEW RENDERING ==================== */
@@ -552,7 +561,7 @@ function renderArcanasCard() {
     const entries = Object.entries(summary.statTotals);
     if (entries.length) {
       statsEl.innerHTML = entries
-        .map(([k, v]) => `<span class="arcana-stat-chip">${escapeHtml(k)}<b>+${Number.isInteger(v) ? v : v.toFixed(1)}</b></span>`)
+        .map(([k, v]) => `<span class="arcana-stat-chip">${escapeHtml(k)}<b>${formatStatVal(v)}</b></span>`)
         .join("");
     } else {
       statsEl.innerHTML = "";
@@ -930,6 +939,7 @@ function openEnchantmentSubView() {
     function drawCanvas() {
       const canvas = document.getElementById("svEnchCanvas");
       canvas.innerHTML = "";
+      canvas.classList.toggle("sv-ench-canvas--fan-open", !!openFan);
       const mainCol = FACTION_COLORS[ench.mainFaction] || "#22c55e";
       const subCol = FACTION_COLORS[ench.subFaction] || "#38bdf8";
 
@@ -944,10 +954,10 @@ function openEnchantmentSubView() {
 
       // Main faction emblem
       const mainFacAnchor = document.createElement("div");
-      mainFacAnchor.className = "ench-anchor";
+      mainFacAnchor.className = `ench-anchor${openFan?.kind === "mainFac" ? " ench-anchor--open" : ""}`;
       const mainFacOrb = document.createElement("button");
       mainFacOrb.className = "ench-orb ench-orb--faction";
-      mainFacOrb.innerHTML = `<span>${FACTION_ICONS[ench.mainFaction]}</span><span class="ench-orb__badge">Thế lực</span><span class="ench-orb__name">${escapeHtml(ench.mainFaction)}</span>`;
+      mainFacOrb.innerHTML = `<img src="./${FACTION_ICONS[ench.mainFaction]}" alt="${escapeHtml(ench.mainFaction)}" /><span class="ench-orb__badge">Thế lực</span><span class="ench-orb__name">${escapeHtml(ench.mainFaction)}</span>`;
       mainFacOrb.addEventListener("click", (e) => {
         e.stopPropagation();
         playSfx("click");
@@ -958,7 +968,7 @@ function openEnchantmentSubView() {
       if (openFan?.kind === "mainFac") {
         mainFacAnchor.appendChild(
           buildFanRing(
-            factions.map((f) => ({ value: f, label: f, emoji: FACTION_ICONS[f] })),
+            factions.map((f) => ({ value: f, label: f, icon: FACTION_ICONS[f] })),
             ench.mainFaction,
             (val) => {
               ench.mainFaction = val;
@@ -969,9 +979,9 @@ function openEnchantmentSubView() {
               }
               inspected = state.maps.enchantments[ench.main[2]];
             },
-            116,
-            -85,
-            85
+            132,
+            115,
+            245
           )
         );
       }
@@ -979,8 +989,9 @@ function openEnchantmentSubView() {
 
       // Main Tiers 1..3
       [1, 2, 3].forEach((tier, idx) => {
+        const isOpen = openFan?.kind === "mainTier" && openFan.idx === idx;
         const anchor = document.createElement("div");
-        anchor.className = "ench-anchor";
+        anchor.className = `ench-anchor${isOpen ? " ench-anchor--open" : ""}`;
         const current = ench.main[idx] ? state.maps.enchantments[ench.main[idx]] : null;
         const orb = document.createElement("button");
         orb.className = `ench-orb${tier === 3 ? " ench-orb--core" : ""}`;
@@ -991,12 +1002,12 @@ function openEnchantmentSubView() {
           e.stopPropagation();
           playSfx("click");
           if (current) { inspected = current; drawDetail(); }
-          openFan = openFan?.kind === "mainTier" && openFan.idx === idx ? null : { kind: "mainTier", idx };
+          openFan = isOpen ? null : { kind: "mainTier", idx };
           drawCanvas();
         });
         anchor.appendChild(orb);
 
-        if (openFan?.kind === "mainTier" && openFan.idx === idx) {
+        if (isOpen) {
           const opts = state.data.enchantments.filter((x) => x.faction === ench.mainFaction && x.tier === tier);
           anchor.appendChild(
             buildFanRing(
@@ -1006,9 +1017,9 @@ function openEnchantmentSubView() {
                 ench.main[idx] = val;
                 inspected = state.maps.enchantments[val];
               },
-              106,
-              -125,
-              -55
+              116,
+              -145,
+              -35
             )
           );
         }
@@ -1027,10 +1038,10 @@ function openEnchantmentSubView() {
 
       const subFactions = factions.filter((f) => f !== ench.mainFaction);
       const subFacAnchor = document.createElement("div");
-      subFacAnchor.className = "ench-anchor";
+      subFacAnchor.className = `ench-anchor${openFan?.kind === "subFac" ? " ench-anchor--open" : ""}`;
       const subFacOrb = document.createElement("button");
       subFacOrb.className = "ench-orb ench-orb--faction";
-      subFacOrb.innerHTML = `<span>${FACTION_ICONS[ench.subFaction]}</span><span class="ench-orb__badge">Thế lực</span><span class="ench-orb__name">${escapeHtml(ench.subFaction)}</span>`;
+      subFacOrb.innerHTML = `<img src="./${FACTION_ICONS[ench.subFaction]}" alt="${escapeHtml(ench.subFaction)}" /><span class="ench-orb__badge">Thế lực</span><span class="ench-orb__name">${escapeHtml(ench.subFaction)}</span>`;
       subFacOrb.addEventListener("click", (e) => {
         e.stopPropagation();
         playSfx("click");
@@ -1041,24 +1052,25 @@ function openEnchantmentSubView() {
       if (openFan?.kind === "subFac") {
         subFacAnchor.appendChild(
           buildFanRing(
-            subFactions.map((f) => ({ value: f, label: f, emoji: FACTION_ICONS[f] })),
+            subFactions.map((f) => ({ value: f, label: f, icon: FACTION_ICONS[f] })),
             ench.subFaction,
             (val) => {
               ench.subFaction = val;
               ench.sub = [1, 2].map((t) => state.data.enchantments.find((x) => x.faction === val && x.tier === t)?.slug || null);
               inspected = state.maps.enchantments[ench.sub[0]];
             },
-            108,
-            -70,
-            70
+            124,
+            125,
+            235
           )
         );
       }
       row2.appendChild(subFacAnchor);
 
       [1, 2].forEach((tier, idx) => {
+        const isOpen = openFan?.kind === "subTier" && openFan.idx === idx;
         const anchor = document.createElement("div");
-        anchor.className = "ench-anchor";
+        anchor.className = `ench-anchor${isOpen ? " ench-anchor--open" : ""}`;
         const current = ench.sub[idx] ? state.maps.enchantments[ench.sub[idx]] : null;
         const orb = document.createElement("button");
         orb.className = "ench-orb";
@@ -1069,12 +1081,12 @@ function openEnchantmentSubView() {
           e.stopPropagation();
           playSfx("click");
           if (current) { inspected = current; drawDetail(); }
-          openFan = openFan?.kind === "subTier" && openFan.idx === idx ? null : { kind: "subTier", idx };
+          openFan = isOpen ? null : { kind: "subTier", idx };
           drawCanvas();
         });
         anchor.appendChild(orb);
 
-        if (openFan?.kind === "subTier" && openFan.idx === idx) {
+        if (isOpen) {
           const opts = state.data.enchantments.filter((x) => x.faction === ench.subFaction && x.tier === tier);
           anchor.appendChild(
             buildFanRing(
@@ -1084,9 +1096,9 @@ function openEnchantmentSubView() {
                 ench.sub[idx] = val;
                 inspected = state.maps.enchantments[val];
               },
-              104,
-              55,
-              125
+              114,
+              35,
+              145
             )
           );
         }
@@ -1272,7 +1284,7 @@ function openArcanaSubView() {
           ${
             entries.length
               ? entries
-                  .map(([k, v]) => `<div class="arcana-stat-row"><span>${escapeHtml(k)}</span><strong>+${Number.isInteger(v) ? v : v.toFixed(1)}</strong></div>`)
+                  .map(([k, v]) => `<div class="arcana-stat-row"><span>${escapeHtml(k)}</span><strong>${formatStatVal(v)}</strong></div>`)
                   .join("")
               : `<span style="font-size:0.8rem;color:#93a7d1">Chọn ngọc bên dưới để xem tổng thuộc tính</span>`
           }
@@ -1504,7 +1516,7 @@ function openArcanaStatsModal() {
   const lines = Object.entries(summary.statTotals);
   wrap.innerHTML = lines.length
     ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
-        ${lines.map(([k, v]) => `<div class="item-row" style="cursor:default;justify-content:space-between;align-items:center"><span style="font-size:0.86rem;color:#cfe0ff">${escapeHtml(k)}</span><strong style="color:#ffe08a">+${Number.isInteger(v) ? v : v.toFixed(1)}</strong></div>`).join("")}
+        ${lines.map(([k, v]) => `<div class="item-row" style="cursor:default;justify-content:space-between;align-items:center"><span style="font-size:0.86rem;color:#cfe0ff">${escapeHtml(k)}</span><strong style="color:#ffe08a">${formatStatVal(v)}</strong></div>`).join("")}
       </div>`
     : `<p style="color:#93a7d1">Chưa có chỉ số ngọc.</p>`;
   openModal(`Tổng chỉ số Ngọc (Cấp ${summary.totalLevel})`, "", wrap);
@@ -1638,6 +1650,9 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
 }
 
 async function renderBuildCardCanvas() {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch {}
+  }
   const W = 1280;
   const H = 720;
   const canvas = document.createElement("canvas");
@@ -1738,14 +1753,14 @@ async function renderBuildCardCanvas() {
   }
 
   // Hero nameplate
-  ctx.fillStyle = "rgba(13, 13, 15, 0.92)";
+  ctx.fillStyle = "rgba(20, 20, 20, 0.92)";
   drawRoundedRect(ctx, 148, 582, 340, 46, 23);
   ctx.fill();
-  ctx.strokeStyle = "#f5d55b";
+  ctx.strokeStyle = "#FFE15A";
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 20px 'Be Vietnam Pro', sans-serif";
+  ctx.fillStyle = "#f4f0e6";
+  ctx.font = "900 20px BVP, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(`${hero?.name || state.heroSlug}  •  ${(hero?.roles || []).join("/")}`, 318, 612);
   ctx.textAlign = "left";
@@ -1753,19 +1768,20 @@ async function renderBuildCardCanvas() {
   const rx = 616;
   const rw = 620;
   function cardBox(y, h, label, meta) {
-    ctx.fillStyle = "#1b1b1f";
+    ctx.fillStyle = "#1f1f1f";
     drawRoundedRect(ctx, rx, y, rw, h, 12);
     ctx.fill();
-    ctx.strokeStyle = "#2a2a30";
+    ctx.strokeStyle = "#343434";
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = "#9a9aa6";
-    ctx.font = "800 14px 'Be Vietnam Pro', sans-serif";
-    ctx.fillText(label, rx + 18, y + 26);
+    ctx.fillStyle = "#D8C7A0";
+    ctx.font = "900 13px BVP, sans-serif";
+    ctx.fillText(label, rx + 18, y + 25);
     if (meta) {
-      ctx.fillStyle = "#f5d55b";
+      ctx.fillStyle = "#FFE15A";
+      ctx.font = "700 13px BVP, sans-serif";
       ctx.textAlign = "right";
-      ctx.fillText(meta, rx + rw - 18, y + 26);
+      ctx.fillText(meta, rx + rw - 18, y + 25);
       ctx.textAlign = "left";
     }
   }
@@ -1865,44 +1881,75 @@ async function renderBuildCardCanvas() {
   }
   ctx.textAlign = "left";
 
-  // Draw Arcana stat summary directly on PNG!
+  // Draw Arcana stat pills cleanly on PNG (matching UI chips!)
   const arcEntries = Object.entries(arcSummary.statTotals);
   if (arcEntries.length) {
-    const statText = arcEntries
-      .map(([k, v]) => `${k} +${Number.isInteger(v) ? v : v.toFixed(1)}`)
-      .join("  •  ");
-    ctx.fillStyle = "#D8C7A0";
-    ctx.font = "700 12px BVP, sans-serif";
-    // Wrap into max 2 lines inside the card
-    const maxW = rw - 36;
-    const words = statText.split("  •  ");
-    let line1 = "", line2 = "";
-    for (const part of words) {
-      const test = line1 ? `${line1} • ${part}` : part;
-      if (ctx.measureText(test).width <= maxW) line1 = test;
-      else line2 = line2 ? `${line2} • ${part}` : part;
+    let chipX = rx + 18;
+    let chipY = 504;
+    const maxRight = rx + rw - 18;
+    const chipH = 22;
+    let rowCount = 0;
+
+    for (const [label, entry] of arcEntries) {
+      const valStr = formatStatVal(entry);
+      ctx.font = "700 11.5px BVP, sans-serif";
+      const lw = ctx.measureText(label).width;
+      ctx.font = "900 11.5px BVP, sans-serif";
+      const vw = ctx.measureText(valStr).width;
+      const chipW = lw + vw + 20;
+
+      if (chipX + chipW > maxRight && chipX > rx + 18) {
+        rowCount++;
+        if (rowCount >= 2) break;
+        chipX = rx + 18;
+        chipY += chipH + 5;
+      }
+
+      ctx.fillStyle = "#151515";
+      drawRoundedRect(ctx, chipX, chipY, chipW, chipH, 6);
+      ctx.fill();
+      ctx.strokeStyle = "#343434";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = "#f4f0e6";
+      ctx.font = "700 11.5px BVP, sans-serif";
+      ctx.fillText(label, chipX + 8, chipY + 15);
+      ctx.fillStyle = "#FFE15A";
+      ctx.font = "900 11.5px BVP, sans-serif";
+      ctx.fillText(valStr, chipX + 12 + lw, chipY + 15);
+
+      chipX += chipW + 6;
     }
-    ctx.fillText(line1, rx + 18, 514);
-    if (line2) ctx.fillText(line2.length > 76 ? line2.slice(0, 76) + "…" : line2, rx + 18, 529);
   }
 
   const talent = preset.talent ? state.maps.talents[preset.talent] : null;
-  cardBox(548, 96, "PHỤ TRỢ", talent?.name || "Chưa chọn");
-  await drawCircleImg(rx + 56, 608, 24, talent?.icon, "#FFE15A");
+  cardBox(554, 92, "PHỤ TRỢ", talent?.name || "Chưa chọn");
+  await drawCircleImg(rx + 56, 610, 23, talent?.icon, "#FFE15A");
   if (talent?.description) {
     ctx.fillStyle = "#a39d90";
-    ctx.font = "500 13.5px BVP, sans-serif";
+    ctx.font = "500 13px BVP, sans-serif";
     const desc = talent.description.length > 82 ? talent.description.slice(0, 82) + "…" : talent.description;
-    ctx.fillText(desc, rx + 98, 613);
+    ctx.fillText(desc, rx + 96, 615);
   }
 
-  // Footer Bar (matching Tier List Maker)
-  ctx.fillStyle = "#f5d55b";
-  ctx.font = "600 14px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText("fb.com/aovtacticsguides · TikTok @aov.tactics.guides", 44, H - 36);
-  ctx.fillStyle = "#9a9aa6";
+  // Footer Bar (matching Tier List Maker with real logo & BVP font)
+  ctx.fillStyle = "#111111";
+  ctx.fillRect(18, H - 56, W - 36, 38);
+  if (atgLogo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(44, H - 37, 11, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(atgLogo, 33, H - 48, 22, 22);
+    ctx.restore();
+  }
+  ctx.fillStyle = "#D8C7A0";
+  ctx.font = "700 13px BVP, sans-serif";
+  ctx.fillText("fb.com/aovtacticsguides · TikTok @aov.tactics.guides", 64, H - 32);
+  ctx.fillStyle = "#a39d90";
   ctx.textAlign = "right";
-  ctx.fillText(`Tạo ngày ${todayStr}`, W - 44, H - 36);
+  ctx.fillText(`Tạo ngày ${todayStr}`, W - 38, H - 32);
   ctx.textAlign = "left";
 
   return canvas;

@@ -344,12 +344,17 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
 }
 .ench-tree-row{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:76px}
 .ench-tree-connector{position:absolute;left:42px;right:42px;top:50%;transform:translateY(-50%);height:4px;background:var(--ench-color);box-shadow:0 0 14px var(--ench-color);z-index:1;border-radius:2px}
-.ench-anchor{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center}
+.ench-anchor{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;transition:opacity .18s}
+.ench-anchor--open{z-index:80!important}
+.sv-ench-canvas--fan-open .ench-anchor:not(.ench-anchor--open){opacity:.32}
+.sv-ench-canvas--fan-open .ench-section-title{opacity:.35}
 .ench-orb{position:relative;width:82px;height:82px;border-radius:50%;border:2.5px solid var(--ench-color,var(--yellow));background:#151515;display:grid;place-items:center;cursor:pointer;transition:transform .18s;box-shadow:0 0 18px color-mix(in srgb,var(--ench-color,#FFE15A) 35%,transparent)}
 .ench-orb:hover{transform:scale(1.1)}
 .ench-orb--core{width:108px;height:108px;border-width:3.5px;animation:coreAuraPulse 2.4s ease-in-out infinite}
-.ench-orb--faction{width:86px;height:86px;border-style:double;border-width:4px;font-size:30px}
+.ench-orb--faction{width:86px;height:86px;border-style:double;border-width:4px}
+.ench-orb--faction img{width:76%;height:76%;object-fit:contain;border-radius:0}
 .ench-orb img{width:88%;height:88%;border-radius:50%;object-fit:cover}
+.ench-orb--faction img{width:76%;height:76%;object-fit:contain;border-radius:0}
 .ench-orb__badge{position:absolute;bottom:-11px;background:#151515;border:1.5px solid var(--ench-color);color:var(--yellow);font-size:11px;font-weight:900;padding:1px 9px;border-radius:999px;white-space:nowrap}
 .ench-orb__name{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .ench-fan-ring{position:absolute;left:50%;top:50%;width:0;height:0;z-index:30}
