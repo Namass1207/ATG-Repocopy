@@ -1452,117 +1452,141 @@ async function renderBuildCardCanvas() {
 
   const hero = state.maps.heroes[state.heroSlug];
   const preset = getCurrentPreset();
+  const noteText = document.getElementById("buildNoteInput")?.value?.trim() || preset.name;
+  const todayStr = new Date().toLocaleDateString("vi-VN");
 
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#0a132c");
-  bg.addColorStop(0.5, "#111f47");
-  bg.addColorStop(1, "#070d1f");
-  ctx.fillStyle = bg;
+  // Matte Obsidian Black ATG Card (matching atgtierlistmaker.netlify.app)
+  ctx.fillStyle = "#0e0e11";
   ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#151518";
+  drawRoundedRect(ctx, 20, 20, W - 40, H - 40, 16);
+  ctx.fill();
+  ctx.strokeStyle = "#2a2a30";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Header + Gold Divider Line
+  ctx.fillStyle = "#f5d55b";
+  ctx.font = "900 28px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText("CHUẨN BỊ TRANG BỊ", 44, 62);
+  ctx.fillStyle = "#9a9aa6";
+  ctx.font = "500 16px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText(`${preset.name}  •  ${noteText}`, 44, 88);
+
+  // Right ATG Crest
+  ctx.beginPath();
+  ctx.arc(W - 230, 62, 22, 0, Math.PI * 2);
+  ctx.fillStyle = "#0d0d0f";
+  ctx.fill();
+  ctx.strokeStyle = "#f5d55b";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#f5d55b";
+  ctx.font = "900 13px 'Be Vietnam Pro', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("ATG", W - 230, 67);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#9a9aa6";
+  ctx.font = "700 11px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText("BUILD BY", W - 198, 54);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 16px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText("AoV Tactics & Guides", W - 198, 74);
+
+  // Gold horizontal line
+  ctx.fillStyle = "#eab308";
+  ctx.fillRect(20, 104, W - 40, 2);
 
   if (hero?.splash) {
     const splash = await loadImg(`./${hero.splash}`);
     if (splash) {
       ctx.save();
-      drawRoundedRect(ctx, 36, 86, 560, 586, 20);
+      drawRoundedRect(ctx, 44, 124, 548, 520, 14);
       ctx.clip();
-      const scale = Math.max(560 / splash.width, 586 / splash.height);
+      const scale = Math.max(548 / splash.width, 520 / splash.height);
       const dw = splash.width * scale;
       const dh = splash.height * scale;
-      ctx.drawImage(splash, 36 + (560 - dw) / 2, 86 + (586 - dh) / 4, dw, dh);
-      const fade = ctx.createLinearGradient(0, 420, 0, 672);
-      fade.addColorStop(0, "rgba(7,13,31,0)");
-      fade.addColorStop(1, "rgba(7,13,31,0.92)");
+      ctx.drawImage(splash, 44 + (548 - dw) / 2, 124 + (520 - dh) / 4, dw, dh);
+      const fade = ctx.createLinearGradient(0, 420, 0, 644);
+      fade.addColorStop(0, "rgba(13,13,15,0)");
+      fade.addColorStop(1, "rgba(13,13,15,0.92)");
       ctx.fillStyle = fade;
-      ctx.fillRect(36, 420, 560, 252);
+      ctx.fillRect(44, 420, 548, 224);
       ctx.restore();
 
-      ctx.strokeStyle = "rgba(120, 175, 255, 0.35)";
-      ctx.lineWidth = 2;
-      drawRoundedRect(ctx, 36, 86, 560, 586, 20);
+      ctx.strokeStyle = "#2a2a30";
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(ctx, 44, 124, 548, 520, 14);
       ctx.stroke();
     }
   }
 
-  // Header + ATG Brand Watermark
-  ctx.fillStyle = "#ffe08a";
-  ctx.font = "700 32px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText("Chuẩn bị", 40, 56);
-  ctx.fillStyle = "#93a7d1";
-  ctx.font = "600 18px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText(`ATG — ${ATG_BRAND.full}  •  ${preset.name}`, 195, 54);
-  ctx.fillStyle = "#f0cc6e";
-  ctx.textAlign = "right";
-  ctx.font = "600 15px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText(ATG_BRAND.handle, W - 36, 52);
-  ctx.textAlign = "left";
-
   // Hero nameplate
-  ctx.fillStyle = "rgba(12, 22, 54, 0.9)";
-  drawRoundedRect(ctx, 146, 606, 340, 48, 24);
+  ctx.fillStyle = "rgba(13, 13, 15, 0.92)";
+  drawRoundedRect(ctx, 148, 582, 340, 46, 23);
   ctx.fill();
-  ctx.strokeStyle = "rgba(240, 204, 110, 0.65)";
+  ctx.strokeStyle = "#f5d55b";
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.fillStyle = "#ffffff";
-  ctx.font = "700 22px 'Be Vietnam Pro', sans-serif";
+  ctx.font = "800 20px 'Be Vietnam Pro', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`${hero?.name || state.heroSlug}  •  ${(hero?.roles || []).join("/")}`, 316, 638);
+  ctx.fillText(`${hero?.name || state.heroSlug}  •  ${(hero?.roles || []).join("/")}`, 318, 612);
   ctx.textAlign = "left";
 
-  const rx = 626;
-  const rw = 618;
+  const rx = 616;
+  const rw = 620;
   function cardBox(y, h, label, meta) {
-    ctx.fillStyle = "rgba(18, 30, 66, 0.85)";
-    drawRoundedRect(ctx, rx, y, rw, h, 14);
+    ctx.fillStyle = "#1b1b1f";
+    drawRoundedRect(ctx, rx, y, rw, h, 12);
     ctx.fill();
-    ctx.strokeStyle = "rgba(96, 150, 255, 0.3)";
+    ctx.strokeStyle = "#2a2a30";
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = "#8ea8db";
-    ctx.font = "600 17px 'Be Vietnam Pro', sans-serif";
-    ctx.fillText(label, rx + 20, y + 30);
+    ctx.fillStyle = "#9a9aa6";
+    ctx.font = "800 14px 'Be Vietnam Pro', sans-serif";
+    ctx.fillText(label, rx + 18, y + 26);
     if (meta) {
-      ctx.fillStyle = "#f0cc6e";
+      ctx.fillStyle = "#f5d55b";
       ctx.textAlign = "right";
-      ctx.fillText(meta, rx + rw - 20, y + 30);
+      ctx.fillText(meta, rx + rw - 18, y + 26);
       ctx.textAlign = "left";
     }
   }
 
   const totalGold = preset.equipments.reduce((s, sl) => s + (state.maps.equipments[sl]?.price || 0), 0);
-  cardBox(86, 142, "Trang bị", `${totalGold.toLocaleString("vi-VN")} vàng`);
+  cardBox(124, 132, "TRANG BỊ", `${totalGold.toLocaleString("vi-VN")} vàng`);
   for (let i = 0; i < 6; i++) {
-    const ix = rx + 20 + i * 98;
-    const iy = 132;
+    const ix = rx + 18 + i * 98;
+    const iy = 164;
     const it = preset.equipments[i] ? state.maps.equipments[preset.equipments[i]] : null;
-    ctx.fillStyle = "#091026";
-    drawRoundedRect(ctx, ix, iy, 82, 82, 10);
+    ctx.fillStyle = "#101013";
+    drawRoundedRect(ctx, ix, iy, 80, 80, 9);
     ctx.fill();
     if (it?.icon) {
       const img = await loadImg(`./${it.icon}`);
       if (img) {
         ctx.save();
-        drawRoundedRect(ctx, ix, iy, 82, 82, 10);
+        drawRoundedRect(ctx, ix, iy, 80, 80, 9);
         ctx.clip();
-        ctx.drawImage(img, ix, iy, 82, 82);
+        ctx.drawImage(img, ix, iy, 80, 80);
         ctx.restore();
       }
     }
-    ctx.strokeStyle = "rgba(120, 175, 255, 0.45)";
+    ctx.strokeStyle = "#3b3b44";
     ctx.lineWidth = 1.5;
-    drawRoundedRect(ctx, ix, iy, 82, 82, 10);
+    drawRoundedRect(ctx, ix, iy, 80, 80, 9);
     ctx.stroke();
   }
 
   const ench = preset.enchantments;
-  cardBox(244, 134, "Phù hiệu", `${ench.mainFaction} + ${ench.subFaction}`);
+  cardBox(270, 124, "PHÙ HIỆU", `${ench.mainFaction} + ${ench.subFaction}`);
   const mainCol = FACTION_COLORS[ench.mainFaction] || "#22c55e";
   const subCol = FACTION_COLORS[ench.subFaction] || "#38bdf8";
   const drawCircleImg = async (cx, cy, r, src, border) => {
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = "#081026";
+    ctx.fillStyle = "#101013";
     ctx.fill();
     if (src) {
       const img = await loadImg(`./${src}`);
@@ -1585,55 +1609,64 @@ async function renderBuildCardCanvas() {
   ctx.strokeStyle = mainCol;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(rx + 60, 326);
-  ctx.lineTo(rx + 250, 326);
+  ctx.moveTo(rx + 56, 344);
+  ctx.lineTo(rx + 242, 344);
   ctx.stroke();
 
-  const mainPos = [[rx + 60, 326, 28], [rx + 150, 326, 28], [rx + 250, 326, 36]];
+  const mainPos = [[rx + 56, 344, 26], [rx + 146, 344, 26], [rx + 242, 344, 34]];
   for (let i = 0; i < 3; i++) {
     const it = ench.main[i] ? state.maps.enchantments[ench.main[i]] : null;
     await drawCircleImg(mainPos[i][0], mainPos[i][1], mainPos[i][2], it?.icon, mainCol);
   }
-  const subPos = [[rx + 365, 326, 24], [rx + 435, 326, 24]];
+  const subPos = [[rx + 360, 344, 23], [rx + 428, 344, 23]];
   for (let i = 0; i < 2; i++) {
     const it = ench.sub[i] ? state.maps.enchantments[ench.sub[i]] : null;
     await drawCircleImg(subPos[i][0], subPos[i][1], subPos[i][2], it?.icon, subCol);
   }
 
   const arcSummary = computeArcanaSummary(preset.arcanas);
-  cardBox(394, 134, "Ngọc", `${arcSummary.totalCount}/30 viên`);
+  cardBox(408, 120, "NGỌC", `${arcSummary.totalCount}/30 viên`);
   ctx.beginPath();
-  ctx.arc(rx + 62, 476, 32, 0, Math.PI * 2);
-  ctx.fillStyle = "#1b3375";
+  ctx.arc(rx + 58, 480, 30, 0, Math.PI * 2);
+  ctx.fillStyle = "#121215";
   ctx.fill();
-  ctx.strokeStyle = "#6ea8fe";
+  ctx.strokeStyle = "#f5d55b";
   ctx.lineWidth = 3;
   ctx.stroke();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 24px 'Be Vietnam Pro', sans-serif";
+  ctx.fillStyle = "#f5d55b";
+  ctx.font = "900 22px 'Be Vietnam Pro', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(String(arcSummary.totalLevel), rx + 62, 485);
+  ctx.fillText(String(arcSummary.totalLevel), rx + 58, 488);
 
   for (let i = 0; i < ARCANA_COLORS.length; i++) {
     const c = ARCANA_COLORS[i];
     const b = arcSummary.byColor[c.key];
-    const cx = rx + 160 + i * 105;
-    await drawCircleImg(cx, 468, 25, b.sampleIcon, c.ring);
-    ctx.fillStyle = "#cfe0ff";
-    ctx.font = "700 14px 'Be Vietnam Pro', sans-serif";
-    ctx.fillText(`x${b.count}`, cx, 512);
+    const cx = rx + 154 + i * 102;
+    await drawCircleImg(cx, 472, 24, b.sampleIcon, c.ring);
+    ctx.fillStyle = "#e4e4e7";
+    ctx.font = "700 13px 'Be Vietnam Pro', sans-serif";
+    ctx.fillText(`x${b.count}`, cx, 513);
   }
   ctx.textAlign = "left";
 
   const talent = preset.talent ? state.maps.talents[preset.talent] : null;
-  cardBox(544, 128, "Phụ trợ", talent?.name || "Chưa chọn");
-  await drawCircleImg(rx + 62, 622, 30, talent?.icon, "#5eead4");
+  cardBox(542, 102, "PHỤ TRỢ", talent?.name || "Chưa chọn");
+  await drawCircleImg(rx + 58, 604, 26, talent?.icon, "#f5d55b");
   if (talent?.description) {
-    ctx.fillStyle = "#9fb8e8";
-    ctx.font = "400 15px 'Be Vietnam Pro', sans-serif";
-    const desc = talent.description.length > 90 ? talent.description.slice(0, 90) + "…" : talent.description;
-    ctx.fillText(desc, rx + 112, 626);
+    ctx.fillStyle = "#9a9aa6";
+    ctx.font = "400 14px 'Be Vietnam Pro', sans-serif";
+    const desc = talent.description.length > 86 ? talent.description.slice(0, 86) + "…" : talent.description;
+    ctx.fillText(desc, rx + 104, 608);
   }
+
+  // Footer Bar (matching Tier List Maker)
+  ctx.fillStyle = "#f5d55b";
+  ctx.font = "600 14px 'Be Vietnam Pro', sans-serif";
+  ctx.fillText("fb.com/aovtacticsguides · TikTok @aov.tactics.guides", 44, H - 36);
+  ctx.fillStyle = "#9a9aa6";
+  ctx.textAlign = "right";
+  ctx.fillText(`Tạo ngày ${todayStr}`, W - 44, H - 36);
+  ctx.textAlign = "left";
 
   return canvas;
 }
@@ -1834,6 +1867,8 @@ async function init() {
 
     tryLoadFromHash();
     bindEvents();
+    const dateEl = document.getElementById("boardDateDisplay");
+    if (dateEl) dateEl.textContent = `Tạo ngày ${new Date().toLocaleDateString("vi-VN")}`;
     renderAll(true, true);
   } catch (err) {
     console.error("Failed to initialize ATG Build Studio:", err);
