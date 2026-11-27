@@ -665,8 +665,9 @@ function openEquipmentSubView(initialSlotIdx = null) {
           const slot = document.createElement("div");
           slot.className = `sv-equip-slot${idx === activeSlot ? " active" : ""}${idx === landedIdx ? " slot-landed" : ""}`;
           slot.dataset.slotIdx = idx;
+          slot.draggable = !!it;
           if (it) {
-            slot.innerHTML = `<img src="./${it.icon}" alt="${escapeHtml(it.name)}" /><button class="sv-equip-slot__x" title="Gỡ">✕</button>`;
+            slot.innerHTML = `<img src="./${it.icon}" alt="${escapeHtml(it.name)}" draggable="false" /><button class="sv-equip-slot__x" title="Gỡ">✕</button>`;
             slot.querySelector(".sv-equip-slot__x").addEventListener("click", (e) => {
               e.stopPropagation();
               playSfx("remove");
@@ -675,9 +676,39 @@ function openEquipmentSubView(initialSlotIdx = null) {
               persistPresets();
               drawTopSlots();
             });
+            slot.addEventListener("dragstart", (e) => {
+              e.dataTransfer.setData("text/plain", JSON.stringify({ kind: "slot", fromIdx: idx }));
+            });
           } else {
             slot.innerHTML = `<span style="color:rgba(147,167,209,0.45);font-size:1.3rem">+</span>`;
           }
+          slot.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            slot.classList.add("drop-hover");
+          });
+          slot.addEventListener("dragleave", () => slot.classList.remove("drop-hover"));
+          slot.addEventListener("drop", (e) => {
+            e.preventDefault();
+            slot.classList.remove("drop-hover");
+            try {
+              const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+              if (payload.kind === "equip" && payload.slug) {
+                playSfx("equip");
+                preset.equipments[idx] = payload.slug;
+                activeSlot = idx;
+                persistPresets();
+                drawTopSlots(idx);
+              } else if (payload.kind === "slot" && payload.fromIdx !== idx) {
+                playSfx("equip");
+                const tmp = preset.equipments[idx];
+                preset.equipments[idx] = preset.equipments[payload.fromIdx];
+                preset.equipments[payload.fromIdx] = tmp;
+                activeSlot = idx;
+                persistPresets();
+                drawTopSlots(idx);
+              }
+            } catch {}
+          });
           slot.addEventListener("click", () => {
             playSfx("click");
             activeSlot = idx;
@@ -744,13 +775,17 @@ function openEquipmentSubView(initialSlotIdx = null) {
             .forEach((it) => {
               const tile = document.createElement("div");
               tile.className = `sv-item-tile${inspectedItem?.slug === it.slug ? " selected" : ""}`;
+              tile.draggable = true;
               tile.innerHTML = `
-                <img src="./${it.icon}" alt="${escapeHtml(it.name)}" loading="lazy" />
+                <img src="./${it.icon}" alt="${escapeHtml(it.name)}" loading="lazy" draggable="false" />
                 <div>
                   <div class="sv-item-tile__name">${escapeHtml(it.name)}</div>
                   <div class="sv-item-tile__price">${it.price || 0} vàng</div>
                 </div>
               `;
+              tile.addEventListener("dragstart", (e) => {
+                e.dataTransfer.setData("text/plain", JSON.stringify({ kind: "equip", slug: it.slug }));
+              });
               tile.addEventListener("mouseenter", () => {
                 inspectedItem = it;
                 drawDetail();
@@ -816,17 +851,48 @@ function openEnchantmentSubView() {
 
     function drawDetail() {
       const panel = document.getElementById("svEnchDetail");
-      if (!inspected) return;
+      const activeList = [
+        ...ench.main.map((sl, i) => ({ item: sl ? state.maps.enchantments[sl] : null, tag: `Chính • Cấp ${i + 1}` })),
+        ...ench.sub.map((sl, i) => ({ item: sl ? state.maps.enchantments[sl] : null, tag: `Phụ • Cấp ${i + 1}` })),
+      ];
       panel.innerHTML = `
-        <div class="sv-detail-panel__head">
-          ${inspected.icon ? `<img src="./${inspected.icon}" style="border-radius:50%" />` : ""}
-          <div>
-            <div class="sv-detail-panel__title">${escapeHtml(inspected.name)}</div>
-            <div class="sv-detail-panel__sub">${escapeHtml(inspected.faction)} • Cấp ${inspected.tier} (${escapeHtml(inspected.type || "")})</div>
-          </div>
+        ${
+          inspected
+            ? `<div class="sv-detail-panel__head">
+                ${inspected.icon ? `<img src="./${inspected.icon}" style="border-radius:50%" />` : ""}
+                <div>
+                  <div class="sv-detail-panel__title">${escapeHtml(inspected.name)}</div>
+                  <div class="sv-detail-panel__sub">${escapeHtml(inspected.faction)} • Cấp ${inspected.tier}${inspected.type ? " (" + escapeHtml(inspected.type) + ")" : ""}</div>
+                </div>
+              </div>
+              <div class="sv-detail-panel__effects"><p>${escapeHtml(inspected.description)}</p></div>`
+            : ""
+        }
+        <div class="ench-summary-list">
+          <div style="font-size:11.5px;font-weight:900;color:var(--gold);letter-spacing:.7px;text-transform:uppercase;margin-bottom:2px">Bộ phù hiệu đang chọn</div>
+          ${activeList
+            .map(
+              ({ item, tag }) =>
+                item
+                  ? `<div class="ench-summary-item${inspected?.slug === item.slug ? " active" : ""}" data-inspect="${item.slug}">
+                      <img src="./${item.icon}" alt="" />
+                      <div>
+                        <div class="ench-summary-item__name">${escapeHtml(item.name)}</div>
+                        <div class="ench-summary-item__meta">${tag} · ${escapeHtml(item.faction)}</div>
+                      </div>
+                    </div>`
+                  : ""
+            )
+            .join("")}
         </div>
-        <div class="sv-detail-panel__effects"><p>${escapeHtml(inspected.description)}</p></div>
       `;
+      panel.querySelectorAll("[data-inspect]").forEach((el) => {
+        el.addEventListener("click", () => {
+          playSfx("click");
+          inspected = state.maps.enchantments[el.dataset.inspect];
+          drawDetail();
+        });
+      });
     }
 
     function buildFanRing(options, activeVal, onSelect, radius = 92, startDeg = -70, endDeg = 70) {
@@ -867,18 +933,21 @@ function openEnchantmentSubView() {
       const mainCol = FACTION_COLORS[ench.mainFaction] || "#22c55e";
       const subCol = FACTION_COLORS[ench.subFaction] || "#38bdf8";
 
-      // Row 1: Main Faction -> Tier 1 -> Tier 2 -> Tier 3
+      // Block 1: Main Faction -> Tier 1 -> Tier 2 -> Tier 3
+      const block1 = document.createElement("div");
+      block1.className = "ench-section-block";
+      block1.innerHTML = `<div class="ench-section-title">NHÁNH CHÍNH — ${escapeHtml(ench.mainFaction)}</div>`;
       const row1 = document.createElement("div");
       row1.className = "ench-tree-row";
       row1.style.setProperty("--ench-color", mainCol);
-      row1.innerHTML = `<div class="ench-tree-connector" style="width:390px"></div>`;
+      row1.innerHTML = `<div class="ench-tree-connector"></div>`;
 
       // Main faction emblem
       const mainFacAnchor = document.createElement("div");
       mainFacAnchor.className = "ench-anchor";
       const mainFacOrb = document.createElement("button");
       mainFacOrb.className = "ench-orb ench-orb--faction";
-      mainFacOrb.innerHTML = `<span>${FACTION_ICONS[ench.mainFaction]}</span><span class="ench-orb__badge">${escapeHtml(ench.mainFaction)}</span>`;
+      mainFacOrb.innerHTML = `<span>${FACTION_ICONS[ench.mainFaction]}</span><span class="ench-orb__badge">Thế lực</span><span class="ench-orb__name">${escapeHtml(ench.mainFaction)}</span>`;
       mainFacOrb.addEventListener("click", (e) => {
         e.stopPropagation();
         playSfx("click");
@@ -900,7 +969,7 @@ function openEnchantmentSubView() {
               }
               inspected = state.maps.enchantments[ench.main[2]];
             },
-            108,
+            116,
             -85,
             85
           )
@@ -916,7 +985,7 @@ function openEnchantmentSubView() {
         const orb = document.createElement("button");
         orb.className = `ench-orb${tier === 3 ? " ench-orb--core" : ""}`;
         orb.innerHTML = current
-          ? `<img src="./${current.icon}" alt="${escapeHtml(current.name)}" /><span class="ench-orb__badge">${["I", "II", "III"][idx]}</span>`
+          ? `<img src="./${current.icon}" alt="${escapeHtml(current.name)}" /><span class="ench-orb__badge">${["I", "II", "III"][idx]}</span><span class="ench-orb__name">${escapeHtml(current.name)}</span>`
           : `<span>${["I", "II", "III"][idx]}</span>`;
         orb.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -937,7 +1006,7 @@ function openEnchantmentSubView() {
                 ench.main[idx] = val;
                 inspected = state.maps.enchantments[val];
               },
-              96,
+              106,
               -125,
               -55
             )
@@ -945,19 +1014,23 @@ function openEnchantmentSubView() {
         }
         row1.appendChild(anchor);
       });
+      block1.appendChild(row1);
 
-      // Row 2: Sub Faction -> Tier 1 -> Tier 2
+      // Block 2: Sub Faction -> Tier 1 -> Tier 2
+      const block2 = document.createElement("div");
+      block2.className = "ench-section-block";
+      block2.innerHTML = `<div class="ench-section-title">NHÁNH PHỤ — ${escapeHtml(ench.subFaction)}</div>`;
       const row2 = document.createElement("div");
       row2.className = "ench-tree-row";
       row2.style.setProperty("--ench-color", subCol);
-      row2.innerHTML = `<div class="ench-tree-connector" style="width:265px"></div>`;
+      row2.innerHTML = `<div class="ench-tree-connector"></div>`;
 
       const subFactions = factions.filter((f) => f !== ench.mainFaction);
       const subFacAnchor = document.createElement("div");
       subFacAnchor.className = "ench-anchor";
       const subFacOrb = document.createElement("button");
       subFacOrb.className = "ench-orb ench-orb--faction";
-      subFacOrb.innerHTML = `<span>${FACTION_ICONS[ench.subFaction]}</span><span class="ench-orb__badge">${escapeHtml(ench.subFaction)}</span>`;
+      subFacOrb.innerHTML = `<span>${FACTION_ICONS[ench.subFaction]}</span><span class="ench-orb__badge">Thế lực</span><span class="ench-orb__name">${escapeHtml(ench.subFaction)}</span>`;
       subFacOrb.addEventListener("click", (e) => {
         e.stopPropagation();
         playSfx("click");
@@ -975,7 +1048,7 @@ function openEnchantmentSubView() {
               ench.sub = [1, 2].map((t) => state.data.enchantments.find((x) => x.faction === val && x.tier === t)?.slug || null);
               inspected = state.maps.enchantments[ench.sub[0]];
             },
-            102,
+            108,
             -70,
             70
           )
@@ -990,7 +1063,7 @@ function openEnchantmentSubView() {
         const orb = document.createElement("button");
         orb.className = "ench-orb";
         orb.innerHTML = current
-          ? `<img src="./${current.icon}" alt="${escapeHtml(current.name)}" /><span class="ench-orb__badge">${["I", "II"][idx]}</span>`
+          ? `<img src="./${current.icon}" alt="${escapeHtml(current.name)}" /><span class="ench-orb__badge">${["I", "II"][idx]}</span><span class="ench-orb__name">${escapeHtml(current.name)}</span>`
           : `<span>${["I", "II"][idx]}</span>`;
         orb.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1011,7 +1084,7 @@ function openEnchantmentSubView() {
                 ench.sub[idx] = val;
                 inspected = state.maps.enchantments[val];
               },
-              94,
+              104,
               55,
               125
             )
@@ -1019,9 +1092,10 @@ function openEnchantmentSubView() {
         }
         row2.appendChild(anchor);
       });
+      block2.appendChild(row2);
 
-      canvas.appendChild(row1);
-      canvas.appendChild(row2);
+      canvas.appendChild(block1);
+      canvas.appendChild(block2);
       canvas.onclick = () => {
         if (openFan) { openFan = null; drawCanvas(); }
       };
@@ -1076,30 +1150,52 @@ function openArcanaSubView() {
       const wheel = document.getElementById("arcanaWheel");
       const summary = computeArcanaSummary(preset.arcanas);
       wheel.innerHTML = `
-        <div class="arcana-wheel-center">
+        <div class="arcana-wheel-center" id="arcanaWheelCenter" title="Kéo ngọc thả vào tâm để gắn đủ x10 viên">
           <span class="arcana-wheel-center__num">${summary.totalLevel}</span>
           <span class="arcana-wheel-center__sub">${summary.totalCount}/30 viên</span>
         </div>
       `;
 
-      // Arrange 30 slots in 2 concentric rings (outer 18 + inner 12) divided into 3 color sectors (120 deg each)
-      const cx = 215;
-      const cy = 215;
+      // Drop onto center badge -> fill x10 of that color
+      const centerEl = document.getElementById("arcanaWheelCenter");
+      centerEl.addEventListener("dragover", (e) => { e.preventDefault(); centerEl.classList.add("drop-hover"); });
+      centerEl.addEventListener("dragleave", () => centerEl.classList.remove("drop-hover"));
+      centerEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        centerEl.classList.remove("drop-hover");
+        try {
+          const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+          if (payload.kind === "arcana" && payload.slug) {
+            const dragged = state.maps.arcanas[payload.slug];
+            if (!dragged) return;
+            playSfx("equip");
+            for (const slug of Object.keys(preset.arcanas)) {
+              if (state.maps.arcanas[slug]?.color === dragged.color) delete preset.arcanas[slug];
+            }
+            preset.arcanas[dragged.slug] = 10;
+            persistPresets();
+            drawWheel(); drawStats(); drawList();
+            showToast(`Đã gắn x10 ${dragged.name}`);
+          }
+        } catch {}
+      });
+
+      // Non-overlapping 30-slot geometry on 450x450 wheel (cx=225, cy=225)
+      const cx = 225;
+      const cy = 225;
       const sectorStart = { "Ngọc Đỏ": -150, "Ngọc Tím": -30, "Ngọc Xanh": 90 };
 
       let globalIdx = 0;
       for (const c of ARCANA_COLORS) {
         const slots = expandColorSlots(c.key);
         const baseDeg = sectorStart[c.key];
-        // Outer ring: 6 gems, Inner ring: 4 gems
         const ringLayout = [
-          { r: 174, count: 6, offset: 0 },
-          { r: 122, count: 4, offset: 6 },
+          { r: 186, count: 6, offset: 0, span: 96 },
+          { r: 128, count: 4, offset: 6, span: 84 },
         ];
         for (const rl of ringLayout) {
-          const span = 104;
-          const step = span / (rl.count - 1);
-          const start = baseDeg + (120 - span) / 2;
+          const step = rl.span / (rl.count - 1);
+          const start = baseDeg + (120 - rl.span) / 2;
           for (let i = 0; i < rl.count; i++) {
             const arc = slots[rl.offset + i];
             const deg = start + step * i;
@@ -1112,15 +1208,44 @@ function openArcanaSubView() {
             gem.style.left = `${x}px`;
             gem.style.top = `${y}px`;
             gem.style.setProperty("--ring-color", c.ring);
-            gem.style.setProperty("--delay", `${globalIdx * 14}ms`);
+            gem.style.setProperty("--delay", `${globalIdx * 12}ms`);
             if (arc) {
               const lvlNum = ARCANA_LEVEL_NUM[arc.level] || 3;
-              gem.title = `${arc.name} (${(arc.stats || []).join(", ")})`;
-              gem.innerHTML = `<img src="./${arc.icon}" alt="" /><span class="arcana-gem-slot__lvl">${ARCANA_LEVEL_ROMAN[lvlNum]}</span>`;
+              gem.title = `${arc.name} (${(arc.stats || []).join(", ")}) — Kéo ngọc thả vào để thay`;
+              gem.innerHTML = `<img src="./${arc.icon}" alt="" draggable="false" /><span class="arcana-gem-slot__lvl">${ARCANA_LEVEL_ROMAN[lvlNum]}</span>`;
             } else {
-              gem.title = `Ô ${c.key} trống — nhấn để chọn`;
+              gem.title = `Ô ${c.key} trống — kéo ngọc thả vào đây`;
               gem.innerHTML = `<span style="color:${c.ring};opacity:0.45">+</span>`;
             }
+            gem.addEventListener("dragover", (e) => {
+              e.preventDefault();
+              gem.classList.add("drop-hover");
+            });
+            gem.addEventListener("dragleave", () => gem.classList.remove("drop-hover"));
+            gem.addEventListener("drop", (e) => {
+              e.preventDefault();
+              gem.classList.remove("drop-hover");
+              try {
+                const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+                if (payload.kind !== "arcana" || !payload.slug) return;
+                const dragged = state.maps.arcanas[payload.slug];
+                if (!dragged) return;
+                if (dragged.color !== c.key) {
+                  showToast(`Ô này chỉ nhận ${c.key}!`);
+                  return;
+                }
+                playSfx("equip");
+                if (arc && arc.slug !== dragged.slug) {
+                  preset.arcanas[arc.slug] = (preset.arcanas[arc.slug] || 1) - 1;
+                  if (preset.arcanas[arc.slug] <= 0) delete preset.arcanas[arc.slug];
+                  preset.arcanas[dragged.slug] = (preset.arcanas[dragged.slug] || 0) + 1;
+                } else if (!arc && colorUsed(c.key) < 10) {
+                  preset.arcanas[dragged.slug] = (preset.arcanas[dragged.slug] || 0) + 1;
+                }
+                persistPresets();
+                drawWheel(); drawStats(); drawList();
+              } catch {}
+            });
             gem.addEventListener("click", () => {
               playSfx("click");
               activeColor = c.key;
@@ -1180,11 +1305,12 @@ function openArcanaSubView() {
           const qty = preset.arcanas[a.slug] || 0;
           const row = document.createElement("div");
           row.className = "arcana-row";
+          row.draggable = true;
           row.innerHTML = `
-            <img src="./${a.icon}" alt="${escapeHtml(a.name)}" loading="lazy" />
+            <img src="./${a.icon}" alt="${escapeHtml(a.name)}" loading="lazy" draggable="false" />
             <div class="arcana-row__info">
-              <div class="item-row__name">${escapeHtml(a.name)}</div>
-              <div class="item-row__desc">${escapeHtml((a.stats || []).join(" • ") || a.level)}</div>
+              <div class="item-row__name">${escapeHtml(a.name.replace(/\//g, " / "))}</div>
+              <div class="arcana-row__stats">${(a.stats && a.stats.length ? a.stats : [a.level]).map((st) => `<div>${escapeHtml(st)}</div>`).join("")}</div>
             </div>
             <div class="arcana-row__controls">
               <button class="qty-btn" data-act="sub">-1</button>
@@ -1193,6 +1319,9 @@ function openArcanaSubView() {
               <button class="qty-btn" data-act="fill">x10</button>
             </div>
           `;
+          row.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("text/plain", JSON.stringify({ kind: "arcana", slug: a.slug }));
+          });
           row.querySelector('[data-act="sub"]').addEventListener("click", () => {
             if (qty > 0) {
               playSfx("remove");
