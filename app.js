@@ -1865,35 +1865,35 @@ async function renderBuildCardCanvas() {
   }
 
   const arcSummary = computeArcanaSummary(preset.arcanas);
-  cardBox(402, 134, "NGỌC", `${arcSummary.totalCount}/30 viên`);
+  cardBox(396, 152, "NGỌC", `${arcSummary.totalCount}/30 viên`);
   ctx.beginPath();
-  ctx.arc(rx + 54, 466, 26, 0, Math.PI * 2);
+  ctx.arc(rx + 52, 452, 24, 0, Math.PI * 2);
   ctx.fillStyle = "#151515";
   ctx.fill();
   ctx.strokeStyle = "#FFE15A";
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.fillStyle = "#FFE15A";
-  ctx.font = "900 20px BVP, sans-serif";
+  ctx.font = "900 19px BVP, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(String(arcSummary.totalLevel), rx + 54, 473);
+  ctx.fillText(String(arcSummary.totalLevel), rx + 52, 459);
 
   for (let i = 0; i < ARCANA_COLORS.length; i++) {
     const c = ARCANA_COLORS[i];
     const b = arcSummary.byColor[c.key];
-    const cx = rx + 132 + i * 74;
-    await drawCircleImg(cx, 460, 20, b.sampleIcon, c.ring);
+    const cx = rx + 126 + i * 70;
+    await drawCircleImg(cx, 446, 19, b.sampleIcon, c.ring);
     ctx.fillStyle = "#f4f0e6";
-    ctx.font = "700 12px BVP, sans-serif";
-    ctx.fillText(`x${b.count}`, cx, 495);
+    ctx.font = "700 11.5px BVP, sans-serif";
+    ctx.fillText(`x${b.count}`, cx, 479);
   }
   ctx.textAlign = "left";
 
-  // Draw Arcana stat pills cleanly on PNG (matching UI chips!)
+  // Draw Arcana stat pills cleanly inside the NGỌC card
   const arcEntries = Object.entries(arcSummary.statTotals);
   if (arcEntries.length) {
     let chipX = rx + 18;
-    let chipY = 504;
+    let chipY = 490;
     const maxRight = rx + rw - 18;
     const chipH = 22;
     let rowCount = 0;
@@ -1932,13 +1932,13 @@ async function renderBuildCardCanvas() {
   }
 
   const talent = preset.talent ? state.maps.talents[preset.talent] : null;
-  cardBox(554, 92, "PHỤ TRỢ", talent?.name || "Chưa chọn");
-  await drawCircleImg(rx + 56, 610, 23, talent?.icon, "#FFE15A");
+  cardBox(558, 92, "PHỤ TRỢ", talent?.name || "Chưa chọn");
+  await drawCircleImg(rx + 56, 614, 23, talent?.icon, "#FFE15A");
   if (talent?.description) {
     ctx.fillStyle = "#a39d90";
     ctx.font = "500 13px BVP, sans-serif";
     const desc = talent.description.length > 82 ? talent.description.slice(0, 82) + "…" : talent.description;
-    ctx.fillText(desc, rx + 96, 615);
+    ctx.fillText(desc, rx + 96, 619);
   }
 
   // Footer Bar (matching Tier List Maker with real logo & BVP font)
