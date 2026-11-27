@@ -1004,14 +1004,16 @@ function openEquipmentSubView(initialSlotIdx = null) {
           const y1 = ar.top + ar.height / 2 - cRect.top + scrollTop;
           const x2 = br.left - cRect.left + scrollLeft;
           const y2 = br.top + br.height / 2 - cRect.top + scrollTop;
-          const midX = x1 + (x2 - x1) * 0.5;
+          const skipsCol = (x2 - x1) > 60;
+          const midX = skipsCol ? x1 + 14 : x1 + (x2 - x1) * 0.5;
 
           const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
           path.setAttribute("d", `M ${x1} ${y1} H ${midX} V ${y2} H ${x2}`);
           path.setAttribute("fill", "none");
           path.setAttribute("stroke", "#FFE15A");
           path.setAttribute("stroke-width", "2.2");
-          path.setAttribute("stroke-opacity", "0.85");
+          path.setAttribute("stroke-opacity", skipsCol ? "0.65" : "0.9");
+          if (skipsCol) path.setAttribute("stroke-dasharray", "5 4");
           path.setAttribute("stroke-linejoin", "round");
           svg.appendChild(path);
 
