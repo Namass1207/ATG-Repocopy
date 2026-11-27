@@ -1067,38 +1067,69 @@ function openEnchantmentSubView() {
       });
       block1.appendChild(row1);
 
-      // Block 2: Two independent Sub-Faction pairs (same faction -> Tier I + II; different factions -> Tier I + Tier I!)
+      // Block 2: Same secondary faction -> 1 connected chain [Thế lực] -- (I) -- (II); Different -> 2 pairs [Phụ 1]--(I)  [Phụ 2]--(I)
       const block2 = document.createElement("div");
       block2.className = "ench-section-block";
-      const subTitle = ench.subFactions[0] === ench.subFactions[1]
-        ? `NHÁNH PHỤ — ${ench.subFactions[0]} (Cấp I + II)`
-        : `NHÁNH PHỤ — ${ench.subFactions[0]} (Cấp I) + ${ench.subFactions[1]} (Cấp I)`;
-      block2.innerHTML = `<div class="ench-section-title">${escapeHtml(subTitle)}</div>`;
-
-      const subPairs = document.createElement("div");
-      subPairs.className = "ench-sub-pairs";
+      const isSameSub = ench.subFactions[0] === ench.subFactions[1];
       const subFactionsAllowed = factions.filter((f) => f !== ench.mainFaction);
 
-      [0, 1].forEach((pairIdx) => {
-        const fac = ench.subFactions[pairIdx];
-        const pairCol = FACTION_COLORS[fac] || "#38bdf8";
-        const tierNum = getSubSlotTier(ench, pairIdx);
-        const pairRow = document.createElement("div");
-        pairRow.className = "ench-tree-row ench-tree-row--pair";
-        pairRow.style.setProperty("--ench-color", pairCol);
-        pairRow.innerHTML = `<div class="ench-tree-connector"></div>`;
+      const headerWrap = document.createElement("div");
+      headerWrap.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center";
+      const subTitle = isSameSub
+        ? `NHÁNH PHỤ — ${ench.subFactions[0]}`
+        : `NHÁNH PHỤ — ${ench.subFactions[0]} + ${ench.subFactions[1]}`;
+      headerWrap.innerHTML = `<div class="ench-section-title">${escapeHtml(subTitle)}</div>`;
 
-        // Sub Faction Emblem (independent for pair 0 and pair 1)
-        const isFacOpen = openFan?.kind === "subFac" && openFan.idx === pairIdx;
+      const toggleSplitBtn = document.createElement("button");
+      toggleSplitBtn.className = "btn";
+      toggleSplitBtn.style.cssText = "padding:4px 10px;font-size:11.5px;border-radius:999px";
+      toggleSplitBtn.textContent = isSameSub ? "⇄ Tách 2 nhánh phụ" : "⇄ Gộp 1 nhánh phụ";
+      toggleSplitBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playSfx("click");
+        if (isSameSub) {
+          const other = subFactionsAllowed.find((f) => f !== ench.subFactions[0]) || subFactionsAllowed[0];
+          ench.subFactions = [ench.subFactions[0], other];
+        } else {
+          ench.subFactions = [ench.subFactions[0], ench.subFactions[0]];
+        }
+        normalizeEnchantments(ench);
+        [0, 1].forEach((si) => {
+          const neededTier = getSubSlotTier(ench, si);
+          const curItem = ench.sub[si] ? state.maps.enchantments[ench.sub[si]] : null;
+          if (!curItem || curItem.faction !== ench.subFactions[si] || curItem.tier !== neededTier) {
+            ench.sub[si] = state.data.enchantments.find(
+              (x) => x.faction === ench.subFactions[si] && x.tier === neededTier
+            )?.slug || null;
+          }
+        });
+        openFan = null;
+        persistPresets();
+        drawCanvas();
+        drawDetail();
+      });
+      headerWrap.appendChild(toggleSplitBtn);
+      block2.appendChild(headerWrap);
+
+      if (isSameSub) {
+        // 1 connected chain: [Thế lực] -- (I) -- (II)
+        const fac = ench.subFactions[0];
+        const col = FACTION_COLORS[fac] || "#38bdf8";
+        const row2 = document.createElement("div");
+        row2.className = "ench-tree-row";
+        row2.style.setProperty("--ench-color", col);
+        row2.innerHTML = `<div class="ench-tree-connector"></div>`;
+
+        const isFacOpen = openFan?.kind === "subFac" && openFan.idx === 0;
         const facAnchor = document.createElement("div");
         facAnchor.className = `ench-anchor${isFacOpen ? " ench-anchor--open" : ""}`;
         const facOrb = document.createElement("button");
         facOrb.className = "ench-orb ench-orb--faction";
-        facOrb.innerHTML = `<img src="./${FACTION_ICONS[fac]}" alt="${escapeHtml(fac)}" /><span class="ench-orb__badge">Phụ ${pairIdx + 1}</span><span class="ench-orb__name">${escapeHtml(fac)}</span>`;
+        facOrb.innerHTML = `<img src="./${FACTION_ICONS[fac]}" alt="${escapeHtml(fac)}" /><span class="ench-orb__badge">Thế lực</span><span class="ench-orb__name">${escapeHtml(fac)}</span>`;
         facOrb.addEventListener("click", (e) => {
           e.stopPropagation();
           playSfx("click");
-          openFan = isFacOpen ? null : { kind: "subFac", idx: pairIdx };
+          openFan = isFacOpen ? null : { kind: "subFac", idx: 0 };
           drawCanvas();
         });
         facAnchor.appendChild(facOrb);
@@ -1108,68 +1139,151 @@ function openEnchantmentSubView() {
               subFactionsAllowed.map((f) => ({ value: f, label: f, icon: FACTION_ICONS[f] })),
               fac,
               (val) => {
-                ench.subFactions[pairIdx] = val;
+                ench.subFactions = [val, val];
                 normalizeEnchantments(ench);
-                // Refresh slot 0 and slot 1 skills if their faction or tier changed
-                [0, 1].forEach((si) => {
-                  const neededTier = getSubSlotTier(ench, si);
-                  const curItem = ench.sub[si] ? state.maps.enchantments[ench.sub[si]] : null;
-                  if (!curItem || curItem.faction !== ench.subFactions[si] || curItem.tier !== neededTier) {
-                    ench.sub[si] = state.data.enchantments.find(
-                      (x) => x.faction === ench.subFactions[si] && x.tier === neededTier
-                    )?.slug || null;
-                  }
-                });
-                inspected = ench.sub[pairIdx] ? state.maps.enchantments[ench.sub[pairIdx]] : inspected;
+                ench.sub = [1, 2].map((t) => state.data.enchantments.find((x) => x.faction === val && x.tier === t)?.slug || null);
+                inspected = state.maps.enchantments[ench.sub[0]];
               },
-              120,
-              pairIdx === 0 ? 125 : 40,
-              pairIdx === 0 ? 235 : 140
+              124,
+              125,
+              235
             )
           );
         }
-        pairRow.appendChild(facAnchor);
+        row2.appendChild(facAnchor);
 
-        // Sub Skill Orb
-        const isTierOpen = openFan?.kind === "subTier" && openFan.idx === pairIdx;
-        const skillAnchor = document.createElement("div");
-        skillAnchor.className = `ench-anchor${isTierOpen ? " ench-anchor--open" : ""}`;
-        const current = ench.sub[pairIdx] ? state.maps.enchantments[ench.sub[pairIdx]] : null;
-        const orb = document.createElement("button");
-        orb.className = "ench-orb";
-        orb.innerHTML = current
-          ? `<img src="./${current.icon}" alt="${escapeHtml(current.name)}" /><span class="ench-orb__badge">${["I", "II"][tierNum - 1]}</span><span class="ench-orb__name">${escapeHtml(current.name)}</span>`
-          : `<span>${["I", "II"][tierNum - 1]}</span>`;
-        orb.addEventListener("click", (e) => {
-          e.stopPropagation();
-          playSfx("click");
-          if (current) { inspected = current; drawDetail(); }
-          openFan = isTierOpen ? null : { kind: "subTier", idx: pairIdx };
-          drawCanvas();
+        [1, 2].forEach((tier, idx) => {
+          const isOpen = openFan?.kind === "subTier" && openFan.idx === idx;
+          const anchor = document.createElement("div");
+          anchor.className = `ench-anchor${isOpen ? " ench-anchor--open" : ""}`;
+          const current = ench.sub[idx] ? state.maps.enchantments[ench.sub[idx]] : null;
+          const orb = document.createElement("button");
+          orb.className = "ench-orb";
+          orb.innerHTML = current
+            ? `<img src="./${current.icon}" alt="${escapeHtml(current.name)}" /><span class="ench-orb__badge">${["I", "II"][idx]}</span><span class="ench-orb__name">${escapeHtml(current.name)}</span>`
+            : `<span>${["I", "II"][idx]}</span>`;
+          orb.addEventListener("click", (e) => {
+            e.stopPropagation();
+            playSfx("click");
+            if (current) { inspected = current; drawDetail(); }
+            openFan = isOpen ? null : { kind: "subTier", idx };
+            drawCanvas();
+          });
+          anchor.appendChild(orb);
+
+          if (isOpen) {
+            const opts = state.data.enchantments.filter((x) => x.faction === fac && x.tier === tier);
+            anchor.appendChild(
+              buildFanRing(
+                opts.map((o) => ({ value: o.slug, label: o.name, icon: o.icon })),
+                ench.sub[idx],
+                (val) => {
+                  ench.sub[idx] = val;
+                  inspected = state.maps.enchantments[val];
+                },
+                114,
+                35,
+                145
+              )
+            );
+          }
+          row2.appendChild(anchor);
         });
-        skillAnchor.appendChild(orb);
+        block2.appendChild(row2);
+      } else {
+        // 2 independent pairs: [Phụ 1] -- (I)   and   [Phụ 2] -- (I)
+        const subPairs = document.createElement("div");
+        subPairs.className = "ench-sub-pairs";
 
-        if (isTierOpen) {
-          const opts = state.data.enchantments.filter((x) => x.faction === fac && x.tier === tierNum);
-          skillAnchor.appendChild(
-            buildFanRing(
-              opts.map((o) => ({ value: o.slug, label: o.name, icon: o.icon })),
-              ench.sub[pairIdx],
-              (val) => {
-                ench.sub[pairIdx] = val;
-                inspected = state.maps.enchantments[val];
-              },
-              114,
-              35,
-              145
-            )
-          );
-        }
-        pairRow.appendChild(skillAnchor);
-        subPairs.appendChild(pairRow);
-      });
+        [0, 1].forEach((pairIdx) => {
+          const fac = ench.subFactions[pairIdx];
+          const pairCol = FACTION_COLORS[fac] || "#38bdf8";
+          const tierNum = getSubSlotTier(ench, pairIdx);
+          const pairRow = document.createElement("div");
+          pairRow.className = "ench-tree-row ench-tree-row--pair";
+          pairRow.style.setProperty("--ench-color", pairCol);
+          pairRow.innerHTML = `<div class="ench-tree-connector"></div>`;
 
-      block2.appendChild(subPairs);
+          const isFacOpen = openFan?.kind === "subFac" && openFan.idx === pairIdx;
+          const facAnchor = document.createElement("div");
+          facAnchor.className = `ench-anchor${isFacOpen ? " ench-anchor--open" : ""}`;
+          const facOrb = document.createElement("button");
+          facOrb.className = "ench-orb ench-orb--faction";
+          facOrb.innerHTML = `<img src="./${FACTION_ICONS[fac]}" alt="${escapeHtml(fac)}" /><span class="ench-orb__badge">Phụ ${pairIdx + 1}</span><span class="ench-orb__name">${escapeHtml(fac)}</span>`;
+          facOrb.addEventListener("click", (e) => {
+            e.stopPropagation();
+            playSfx("click");
+            openFan = isFacOpen ? null : { kind: "subFac", idx: pairIdx };
+            drawCanvas();
+          });
+          facAnchor.appendChild(facOrb);
+          if (isFacOpen) {
+            facAnchor.appendChild(
+              buildFanRing(
+                subFactionsAllowed.map((f) => ({ value: f, label: f, icon: FACTION_ICONS[f] })),
+                fac,
+                (val) => {
+                  ench.subFactions[pairIdx] = val;
+                  normalizeEnchantments(ench);
+                  [0, 1].forEach((si) => {
+                    const neededTier = getSubSlotTier(ench, si);
+                    const curItem = ench.sub[si] ? state.maps.enchantments[ench.sub[si]] : null;
+                    if (!curItem || curItem.faction !== ench.subFactions[si] || curItem.tier !== neededTier) {
+                      ench.sub[si] = state.data.enchantments.find(
+                        (x) => x.faction === ench.subFactions[si] && x.tier === neededTier
+                      )?.slug || null;
+                    }
+                  });
+                  inspected = ench.sub[pairIdx] ? state.maps.enchantments[ench.sub[pairIdx]] : inspected;
+                },
+                120,
+                pairIdx === 0 ? 125 : 40,
+                pairIdx === 0 ? 235 : 140
+              )
+            );
+          }
+          pairRow.appendChild(facAnchor);
+
+          const isTierOpen = openFan?.kind === "subTier" && openFan.idx === pairIdx;
+          const skillAnchor = document.createElement("div");
+          skillAnchor.className = `ench-anchor${isTierOpen ? " ench-anchor--open" : ""}`;
+          const current = ench.sub[pairIdx] ? state.maps.enchantments[ench.sub[pairIdx]] : null;
+          const orb = document.createElement("button");
+          orb.className = "ench-orb";
+          orb.innerHTML = current
+            ? `<img src="./${current.icon}" alt="${escapeHtml(current.name)}" /><span class="ench-orb__badge">${["I", "II"][tierNum - 1]}</span><span class="ench-orb__name">${escapeHtml(current.name)}</span>`
+            : `<span>${["I", "II"][tierNum - 1]}</span>`;
+          orb.addEventListener("click", (e) => {
+            e.stopPropagation();
+            playSfx("click");
+            if (current) { inspected = current; drawDetail(); }
+            openFan = isTierOpen ? null : { kind: "subTier", idx: pairIdx };
+            drawCanvas();
+          });
+          skillAnchor.appendChild(orb);
+
+          if (isTierOpen) {
+            const opts = state.data.enchantments.filter((x) => x.faction === fac && x.tier === tierNum);
+            skillAnchor.appendChild(
+              buildFanRing(
+                opts.map((o) => ({ value: o.slug, label: o.name, icon: o.icon })),
+                ench.sub[pairIdx],
+                (val) => {
+                  ench.sub[pairIdx] = val;
+                  inspected = state.maps.enchantments[val];
+                },
+                114,
+                35,
+                145
+              )
+            );
+          }
+          pairRow.appendChild(skillAnchor);
+          subPairs.appendChild(pairRow);
+        });
+
+        block2.appendChild(subPairs);
+      }
 
       canvas.appendChild(block1);
       canvas.appendChild(block2);
