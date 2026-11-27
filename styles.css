@@ -497,7 +497,7 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
 
   /* Subviews on mobile */
   .subview__header{padding:10px 12px;gap:8px}
-  .subview__body{padding:10px 12px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .subview__body{padding:10px 12px 14px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
   .subview-hero-badge__preset{display:none}
 
   /* Subview 1: Trang bị mobile */
@@ -524,9 +524,11 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
   .ench-fan-opt{width:50px;height:50px;left:-25px;top:-25px}
 
   /* Subview 3: Ngọc 30-slot wheel mobile */
-  .sv-arcana-layout{gap:10px;overflow:visible}
-  .arcana-wheel-wrap{transform:scale(.74);transform-origin:top center;margin-bottom:-115px}
-  .sv-arcana-right{overflow:visible}
+  .sv-arcana-layout{display:flex;flex-direction:column;align-items:center;gap:12px;overflow:visible;width:100%}
+  .arcana-wheel-wrap{flex-shrink:0;margin:0;transform:scale(.72);transform-origin:top center;margin-bottom:-124px}
+  .sv-arcana-right{width:100%;max-width:100%;overflow:visible}
+  .arcana-stats-box{width:100%}
+  .arcana-stats-grid{grid-template-columns:1fr}
   #svArcanaList{grid-template-columns:1fr}
 
   /* Subview 4: Phụ trợ mobile */
