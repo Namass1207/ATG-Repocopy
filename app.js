@@ -671,6 +671,8 @@ function openEquipmentSubView(initialSlotIdx = null) {
         preset.equipments.forEach((slug, idx) => {
           const it = slug ? state.maps.equipments[slug] : null;
           if (it?.price) totalGold += it.price;
+          const slotWrap = document.createElement("div");
+          slotWrap.className = `sv-equip-slot-wrap${idx === activeSlot ? " active" : ""}`;
           const slot = document.createElement("div");
           slot.className = `sv-equip-slot${idx === activeSlot ? " active" : ""}${idx === landedIdx ? " slot-landed" : ""}`;
           slot.dataset.slotIdx = idx;
@@ -689,7 +691,7 @@ function openEquipmentSubView(initialSlotIdx = null) {
               e.dataTransfer.setData("text/plain", JSON.stringify({ kind: "slot", fromIdx: idx }));
             });
           } else {
-            slot.innerHTML = `<span style="color:rgba(147,167,209,0.45);font-size:1.3rem">+</span>`;
+            slot.innerHTML = `<span style="color:var(--muted);font-size:1.6rem">+</span>`;
           }
           slot.addEventListener("dragover", (e) => {
             e.preventDefault();
@@ -724,7 +726,13 @@ function openEquipmentSubView(initialSlotIdx = null) {
             if (it) { inspectedItem = it; drawDetail(); }
             drawTopSlots();
           });
-          wrap.appendChild(slot);
+          const lbl = document.createElement("span");
+          lbl.className = "sv-equip-slot__label";
+          lbl.textContent = it ? it.name : `Ô ${idx + 1}`;
+          lbl.title = it ? it.name : `Ô trang bị ${idx + 1}`;
+          slotWrap.appendChild(slot);
+          slotWrap.appendChild(lbl);
+          wrap.appendChild(slotWrap);
         });
         document.getElementById("svEquipGold").textContent = `${totalGold.toLocaleString("vi-VN")} vàng`;
       }
