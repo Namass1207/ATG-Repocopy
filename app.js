@@ -44,123 +44,18 @@ const ARCANA_COLORS = [
 const ARCANA_LEVEL_NUM = { "Cấp I": 1, "Cấp II": 2, "Cấp III": 3 };
 const ARCANA_LEVEL_ROMAN = { 1: "I", 2: "II", 3: "III" };
 
-// Equipment component recipes: itemSlug -> array of direct component slugs (AoV VN)
-const EQUIPMENT_RECIPES = {
-  // Tốc độ (Boots)
-  "giay-du-muc": ["giay-thep"],
-  "giay-hermes": ["giay-thep"],
-  "giay-ho-ve": ["giay-thep"],
-  "giay-kien-cuong": ["giay-thep"],
-  "giay-phu-thuy": ["giay-thep"],
-  "giay-thuat-si": ["giay-thep"],
-  // Đi rừng (Jungle)
-  "cung-gio-loc": ["rua-tho-san"],
-  "dao-truy-kich": ["rua-tho-san"],
-  "guom-hien-te": ["rua-tho-san"],
-  "riu-gnoll": ["rua-tho-san"],
-  "cung-bao-to": ["cung-gio-loc"],
-  "kiem-truy-hon": ["dao-truy-kich"],
-  "guom-loki": ["guom-hien-te"],
-  "riu-leviathan": ["riu-gnoll"],
-  // Trợ thủ (Support)
-  "hoa-he-bao-thach": ["nguyen-to-bao-thach"],
-  "tho-he-bao-thach": ["nguyen-to-bao-thach"],
-  "dai-dia-than-toc": ["tho-he-bao-thach"],
-  "dai-dia-hoi-huyet": ["tho-he-bao-thach"],
-  "dai-dia-ma-nhan": ["tho-he-bao-thach"],
-  "dai-dia-mo-troi": ["tho-he-bao-thach"],
-  "dai-dia-than-khien": ["tho-he-bao-thach"],
-  "liet-hoa-hoi-huyet": ["hoa-he-bao-thach"],
-  "liet-hoa-ma-nhan": ["hoa-he-bao-thach"],
-  "liet-hoa-mo-troi": ["hoa-he-bao-thach"],
-  "liet-hoa-than-khien": ["hoa-he-bao-thach"],
-  "liet-hoa-than-toc": ["hoa-he-bao-thach"],
-  // Công (Physical) - Tier 2
-  "chuy-co": ["kiem-ngan", "dao-gam"],
-  "dao-truy-hon": ["kiem-dai", "chuy-mau"],
-  "guom-uriel": ["kiem-dai"],
-  "huyet-anh-dao": ["kiem-ngan", "chuy-mau"],
-  "huyet-cung": ["kiem-ngan", "chuy-mau"],
-  "liem-doat-menh": ["kiem-dai", "chuy-xich"],
-  "phi-tieu": ["kiem-ngan", "dao-gam"],
-  "song-dao": ["dao-gam", "gang-tay"],
-  "thuong-dau-si": ["kiem-ngan", "chuy-xich"],
-  // Công (Physical) - Tier 3
-  "chuy-bang-suong": ["chuy-co", "kiem-dai"],
-  "cung-ta-ma": ["huyet-cung", "gang-tay"],
-  "diet-than-cung": ["phi-tieu", "dao-gam", "gang-tay"],
-  "guom-sam-set": ["phi-tieu", "dao-gam"],
-  "kiem-fafnir": ["huyet-anh-dao", "dao-gam"],
-  "kiem-muramasa": ["thuong-dau-si", "kiem-ngan"],
-  "nanh-fenrir": ["kiem-dai", "chuy-xich"],
-  "phuc-hop-kiem": ["chuy-co", "huyet-anh-dao"],
-  "quy-kiem": ["huyet-anh-dao", "chuy-xich"],
-  "song-dao-bao-tap": ["song-dao", "dao-gam"],
-  "thanh-kiem": ["kiem-dai", "gang-tay"],
-  "thuong-khung-kiem": ["kiem-dai", "chuy-xich"],
-  "thuong-longinus": ["thuong-dau-si", "kiem-ngan"],
-  "thuong-xuyen-pha": ["thuong-dau-si", "chuy-xich"],
-  "vuot-hung-tan": ["song-dao", "gang-tay"],
-  "xa-nhat-cung": ["huyet-cung", "phi-tieu"],
-  // Phép (Magic) - Tier 2
-  "cau-chiem-tinh": ["sach-phep", "nhan-lapis"],
-  "day-chuyen-luc-bao": ["day-chuyen-ma-thuat", "nhan-ma-phap"],
-  "guom-nguyen-to": ["sach-phep", "nhan-ma-phap"],
-  "huyet-truong": ["sach-phep", "sach-co"],
-  "mat-na-ma-quai": ["sach-phep", "sach-co"],
-  "phuong-hoang-le": ["nhan-lapis", "sach-phep"],
-  "sach-truy-hon": ["sach-co", "nhan-ma-phap"],
-  "so-ma-thuat": ["sach-phep"],
-  "truong-hon-mang": ["sach-co", "sach-phep"],
-  "vong-duc-hanh": ["day-chuyen-ma-thuat", "sach-phep"],
-  // Phép (Magic) - Tier 3
-  "bang-nhan-skadi": ["so-ma-thuat", "nhan-lapis"],
-  "guom-hien-triet": ["so-ma-thuat", "nhan-ma-phap"],
-  "guom-tan-the": ["guom-nguyen-to", "so-ma-thuat"],
-  "ma-phap-truong-bao": ["so-ma-thuat", "nhan-lapis"],
-  "mat-na-berith": ["mat-na-ma-quai", "nhan-ma-phap"],
-  "ngoc-dai-phap-su": ["phuong-hoang-le", "so-ma-thuat"],
-  "qua-cau-bang-suong": ["so-ma-thuat", "nhan-ma-phap"],
-  "quyen-truong-rhea": ["huyet-truong", "nhan-ma-phap"],
-  "sach-thanh": ["so-ma-thuat", "sach-co"],
-  "thap-tu-kiem": ["guom-nguyen-to", "sach-co"],
-  "the-uoc-carano": ["cau-chiem-tinh", "so-ma-thuat"],
-  "truong-bang": ["so-ma-thuat", "sach-co"],
-  "truong-bung-no": ["so-ma-thuat", "sach-co"],
-  "vuong-mien-hecate": ["so-ma-thuat", "sach-co"],
-  "xuyen-tam-lenh": ["mat-na-ma-quai", "so-ma-thuat"],
-  // Thủ (Defense) - Tier 2
-  "dai-khang-phep": ["gang-giac-dau", "nhan-hong-ngoc"],
-  "gang-bach-kim": ["giap-nhe", "nhan-hong-ngoc"],
-  "giap-chan": ["giap-nhe", "bua-suc-manh"],
-  "giap-cuong-no": ["giap-nhe", "day-chuyen-hong-ngoc"],
-  "giap-hiep-si": ["giap-nhe"],
-  "giap-thong-kho": ["giap-nhe", "day-chuyen-hong-ngoc"],
-  "hercule-thinh-no": ["giap-nhe", "gang-giac-dau"],
-  "tim-incubus": ["giap-nhe", "nhan-hong-ngoc"],
-  // Thủ (Defense) - Tier 3
-  "ao-choang-bang-gia": ["gang-bach-kim", "giap-nhe"],
-  "ao-choang-than-ra": ["tim-incubus", "day-chuyen-hong-ngoc"],
-  "giap-gaia": ["dai-khang-phep", "day-chuyen-hong-ngoc"],
-  "giap-ho-menh": ["giap-nhe", "gang-giac-dau"],
-  "huan-chuong-troy": ["dai-khang-phep", "bua-suc-manh"],
-  "khien-huyen-thoai": ["giap-hiep-si", "giap-nhe"],
-  "khien-that-truyen": ["giap-hiep-si", "day-chuyen-hong-ngoc"],
-  "nham-thuan": ["gang-bach-kim", "day-chuyen-hong-ngoc"],
-  "phu-chu-truong-sinh": ["bua-suc-manh", "day-chuyen-hong-ngoc"],
-};
-
 function getRecipeGraph(selectedSlug) {
   const related = new Set();
   const edges = [];
   if (!selectedSlug) return { related, edges };
   related.add(selectedSlug);
 
-  // Ancestors (components leading into selectedSlug)
+  // Ancestors (components leading into selectedSlug) — read directly from data/equipments.json
   const upQueue = [selectedSlug];
   while (upQueue.length) {
     const cur = upQueue.shift();
-    for (const comp of EQUIPMENT_RECIPES[cur] || []) {
+    const item = state.maps.equipments[cur];
+    for (const comp of item?.recipe || []) {
       edges.push([comp, cur]);
       if (!related.has(comp)) {
         related.add(comp);
@@ -173,12 +68,12 @@ function getRecipeGraph(selectedSlug) {
   const downQueue = [selectedSlug];
   while (downQueue.length) {
     const cur = downQueue.shift();
-    for (const [parent, comps] of Object.entries(EQUIPMENT_RECIPES)) {
-      if (comps.includes(cur)) {
-        edges.push([cur, parent]);
-        if (!related.has(parent)) {
-          related.add(parent);
-          downQueue.push(parent);
+    for (const parent of state.data.equipments) {
+      if ((parent.recipe || []).includes(cur)) {
+        edges.push([cur, parent.slug]);
+        if (!related.has(parent.slug)) {
+          related.add(parent.slug);
+          downQueue.push(parent.slug);
         }
       }
     }
@@ -959,6 +854,7 @@ function openEquipmentSubView(initialSlotIdx = null) {
           panel.innerHTML = `<p style="color:#93a7d1">Chọn một trang bị để xem chỉ số chi tiết.</p>`;
           return;
         }
+        const comps = (inspectedItem.recipe || []).map((sl) => state.maps.equipments[sl]).filter(Boolean);
         panel.innerHTML = `
           <div class="sv-detail-panel__head">
             <img src="./${inspectedItem.icon}" alt="${escapeHtml(inspectedItem.name)}" />
@@ -967,6 +863,23 @@ function openEquipmentSubView(initialSlotIdx = null) {
               <div class="sv-detail-panel__sub">${escapeHtml(inspectedItem.category)} • ${escapeHtml(inspectedItem.level)} • ${inspectedItem.price || 0} vàng</div>
             </div>
           </div>
+          ${
+            comps.length
+              ? `<div style="padding:10px;border-radius:10px;background:#151515;border:1px solid var(--line)">
+                  <div style="font-size:11px;font-weight:900;color:var(--gold);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px">Công thức ghép</div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px">
+                    ${comps
+                      .map(
+                        (c) => `<div style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:700">
+                          <img src="./${c.icon}" style="width:24px;height:24px;border-radius:5px" />
+                          <span>${escapeHtml(c.name)}</span>
+                        </div>`
+                      )
+                      .join("")}
+                  </div>
+                </div>`
+              : ""
+          }
           <div class="sv-detail-panel__effects">
             ${(inspectedItem.effects || []).map((ef) => `<p>${escapeHtml(ef)}</p>`).join("")}
           </div>

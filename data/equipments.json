@@ -11,7 +11,11 @@
       "+800 Máu tối đa",
       "Sức mạnh nguyên tố: Sau khi tung chiêu, trong 5 giây sẽ khiến đòn đánh kế gây thêm 100 (+30% công vật lý) sát thương vật lý lan trong phạm vi 3m quanh mục tiêu kèm 30% làm chậm địch (tướng đánh xa làm chậm chỉ được 20%) trong 0.5 giây; 0.65 giây hồi – Nội tại duy nhất"
     ],
-    "icon": "equipments/ao-choang-bang-gia.webp"
+    "icon": "equipments/ao-choang-bang-gia.webp",
+    "recipe": [
+      "gang-bach-kim",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "ao-choang-than-ra",
@@ -26,7 +30,12 @@
       "Hỏa diệm: Gây 2% máu tối đa thành sát thương phép mỗi giây lên những kẻ địch cạnh bên (tăng 50% sát thương lên quái và lính) – Nội tại duy nhất",
       "Tróc nã – Hỏa diệm gây sát thương thiêu đốt và giảm 40% hiệu ứng hồi máu của địch trong 3s – Nội tại duy nhất"
     ],
-    "icon": "equipments/ao-choang-than-ra.webp"
+    "icon": "equipments/ao-choang-than-ra.webp",
+    "recipe": [
+      "tim-incubus",
+      "bua-suc-manh",
+      "day-chuyen-hong-ngoc"
+    ]
   },
   {
     "slug": "bang-nhan-skadi",
@@ -40,7 +49,12 @@
       "+5% Giảm Hồi chiêu",
       "Giáp băng: Nhận (+50% công phép) giáp, giáp phép, nhưng không vượt quá 230 điểm – Nội tại Duy nhất"
     ],
-    "icon": "equipments/bang-nhan-skadi.webp"
+    "icon": "equipments/bang-nhan-skadi.webp",
+    "recipe": [
+      "so-ma-thuat",
+      "nhan-ma-phap",
+      "day-chuyen-hong-ngoc"
+    ]
   },
   {
     "slug": "bua-suc-manh",
@@ -51,7 +65,8 @@
     "effects": [
       "+30 Hồi máu/5s"
     ],
-    "icon": "equipments/bua-suc-manh.webp"
+    "icon": "equipments/bua-suc-manh.webp",
+    "recipe": []
   },
   {
     "slug": "cau-chiem-tinh",
@@ -63,7 +78,10 @@
       "+ 80 Công phép",
       "Vang vọng: Tung chiêu bùng nổ trong phạm vi gây 180 sát thương phép, 5 giây hồi chiêu – Nội tại duy nhất"
     ],
-    "icon": "equipments/cau-chiem-tinh.webp"
+    "icon": "equipments/cau-chiem-tinh.webp",
+    "recipe": [
+      "sach-phep"
+    ]
   },
   {
     "slug": "chuy-bang-suong",
@@ -76,7 +94,12 @@
       "Nội tại duy nhất – Đông Băng: Đánh thường và tung chiêu làm chậm 5% – 10% tốc chạy của mục tiêu trong 1.5 giây, cộng dồn tối đa 2 lần.",
       "Nội tại duy nhất – Hàn Khí: Đánh thường và tung chiêu gây thêm 140 – 280 (+45% công vật lý thêm) sát thương vật lý. Thời gian hồi chiêu: 3 giây."
     ],
-    "icon": "equipments/chuy-bang-suong.webp"
+    "icon": "equipments/chuy-bang-suong.webp",
+    "recipe": [
+      "phi-tieu",
+      "chuy-xich",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "chuy-co",
@@ -89,7 +112,11 @@
       "+15% Tốc đánh",
       "Cuồng bạo: Đòn đánh thường tăng 10% Tốc chạy – Nội tại duy nhất"
     ],
-    "icon": "equipments/chuy-co.webp"
+    "icon": "equipments/chuy-co.webp",
+    "recipe": [
+      "kiem-ngan",
+      "dao-gam"
+    ]
   },
   {
     "slug": "chuy-mau",
@@ -101,7 +128,8 @@
       "+10 Công vật lý",
       "+8% Hút máu"
     ],
-    "icon": "equipments/chuy-mau.webp"
+    "icon": "equipments/chuy-mau.webp",
+    "recipe": []
   },
   {
     "slug": "chuy-xich",
@@ -112,7 +140,8 @@
     "effects": [
       "+40 Công vật lý"
     ],
-    "icon": "equipments/chuy-xich.webp"
+    "icon": "equipments/chuy-xich.webp",
+    "recipe": []
   },
   {
     "slug": "cung-bao-to",
@@ -129,7 +158,11 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, họ sẽ nhận toàn bộ vàng và EXP từ lính, bản thân chỉ nhận 50% vàng và EXP. Hiệu ứng này sẽ bị xóa vào phút thứ 4. Sát thương lên lính giảm 25% (cũng xóa vào phút thứ 4)",
       "Săn bắt: Đòn đánh hoặc tung chiêu sẽ gây thêm 60 – 172 sát thương chuẩn lên quái rừng mỗi 0.5 giây, kéo dài 2 giây. Nhận thêm 35% kinh nghiệm khi tiêu diệt quái rừng – Nội tại duy nhất"
     ],
-    "icon": "equipments/cung-bao-to.webp"
+    "icon": "equipments/cung-bao-to.webp",
+    "recipe": [
+      "cung-gio-loc",
+      "song-dao"
+    ]
   },
   {
     "slug": "cung-gio-loc",
@@ -144,7 +177,10 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, họ sẽ nhận toàn bộ vàng và EXP từ lính, bản thân chỉ nhận 50% vàng và EXP. Hiệu ứng này sẽ bị xóa vào phút thứ 4. Sát thương lên lính giảm 25% (cũng xóa vào phút thứ 4)",
       "Săn bắt: Đòn đánh hoặc tung chiêu sẽ gây thêm 60 – 172 sát thương chuẩn lên quái rừng mỗi 0.5 giây, kéo dài 2 giây. Nhận thêm 35% kinh nghiệm khi tiêu diệt quái rừng – Nội tại duy nhất"
     ],
-    "icon": "equipments/cung-gio-loc.webp"
+    "icon": "equipments/cung-gio-loc.webp",
+    "recipe": [
+      "rua-tho-san"
+    ]
   },
   {
     "slug": "cung-ta-ma",
@@ -158,7 +194,12 @@
       "+10% Tỷ lệ chí mạng",
       "Hấp huyết: tăng 60% hút máu trong 3 giây; 60 giây hồi chiêu (chỉ hữu hiệu với tướng đánh xa) – Kích hoạt duy nhất"
     ],
-    "icon": "equipments/cung-ta-ma.webp"
+    "icon": "equipments/cung-ta-ma.webp",
+    "recipe": [
+      "chuy-mau",
+      "gang-tay",
+      "kiem-dai"
+    ]
   },
   {
     "slug": "dai-dia-hoi-huyet",
@@ -175,7 +216,11 @@
       "Nội tại – Nguyên lực: Tăng 32 – 60 song giáp cho bản thân và đồng đội lân cận.",
       "Nội tại – Tưởng thưởng: Tăng 32-60 thuộc tính chủ đạo (1 thuộc tính chủ đạo = 1 công vật lý hoặc 2 công phép). Tăng 400 – 820 máu tối đa."
     ],
-    "icon": "equipments/dai-dia-hoi-huyet.webp"
+    "icon": "equipments/dai-dia-hoi-huyet.webp",
+    "recipe": [
+      "tho-he-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "dai-dia-ma-nhan",
@@ -192,7 +237,11 @@
       "Nội tại – Nguyên lực: Tăng 32 – 60 song giáp cho bản thân và đồng đội lân cận",
       "Nội tại – Tưởng thưởng: Tăng 32-60 thuộc tính chủ đạo (1 thuộc tính chủ đạo = 1 công vật lý hoặc 2 công phép). Tăng 400 – 820 máu tối đa."
     ],
-    "icon": "equipments/dai-dia-ma-nhan.webp"
+    "icon": "equipments/dai-dia-ma-nhan.webp",
+    "recipe": [
+      "tho-he-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "dai-dia-mo-troi",
@@ -209,7 +258,11 @@
       "Nội tại – Nguyên lực: Tăng 32 – 60 song giáp cho bản thân và đồng đội lân cận.",
       "Nội tại – Tưởng thưởng: Tăng 32-60 thuộc tính chủ đạo (1 thuộc tính chủ đạo = 1 công vật lý hoặc 2 công phép). Tăng 400 – 820 máu tối đa."
     ],
-    "icon": "equipments/dai-dia-mo-troi.webp"
+    "icon": "equipments/dai-dia-mo-troi.webp",
+    "recipe": [
+      "tho-he-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "dai-dia-than-khien",
@@ -226,7 +279,11 @@
       "Nội tại – Nguyên lực: Tăng 32 – 60 song giáp cho bản thân và đồng đội lân cận.",
       "Nội tại – Tưởng thưởng: Tăng 32-60 thuộc tính chủ đạo (1 thuộc tính chủ đạo = 1 công vật lý hoặc 2 công phép). Tăng 400 – 820 máu tối đa."
     ],
-    "icon": "equipments/dai-dia-than-khien.webp"
+    "icon": "equipments/dai-dia-than-khien.webp",
+    "recipe": [
+      "tho-he-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "dai-dia-than-toc",
@@ -243,7 +300,11 @@
       "Nội tại – Nguyên lực: Tăng 32 – 60 song giáp cho bản thân và đồng đội lân cận.",
       "Nội tại – Tưởng thưởng: Tăng 32-60 thuộc tính chủ đạo (1 thuộc tính chủ đạo = 1 công vật lý hoặc 2 công phép). Tăng 400 – 820 máu tối đa."
     ],
-    "icon": "equipments/dai-dia-than-toc.webp"
+    "icon": "equipments/dai-dia-than-toc.webp",
+    "recipe": [
+      "tho-he-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "dai-khang-phep",
@@ -256,7 +317,11 @@
       "+110 Giáp phép",
       "Hồi phục: Nếu chịu sát thương, tướng sẽ hồi 4% máu tối đa trong 2 giây; 15 giây hồi chiêu – Nội tại duy nhất"
     ],
-    "icon": "equipments/dai-khang-phep.webp"
+    "icon": "equipments/dai-khang-phep.webp",
+    "recipe": [
+      "gang-giac-dau",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "dao-gam",
@@ -267,7 +332,8 @@
     "effects": [
       "+10% Tốc đánh"
     ],
-    "icon": "equipments/dao-gam.webp"
+    "icon": "equipments/dao-gam.webp",
+    "recipe": []
   },
   {
     "slug": "dao-truy-hon",
@@ -281,7 +347,12 @@
       "+ 10% Giảm hồi chiêu",
       "Tróc nã: Đòn đánh thường/ tung chiêu gây sát thương sẽ khiến mục tiêu bị giảm 40% hiệu quả hồi máu, kéo dài 3 giây – Nội tại duy nhất"
     ],
-    "icon": "equipments/dao-truy-hon.webp"
+    "icon": "equipments/dao-truy-hon.webp",
+    "recipe": [
+      "kiem-dai",
+      "nhan-ma-phap",
+      "day-chuyen-hong-ngoc"
+    ]
   },
   {
     "slug": "dao-truy-kich",
@@ -296,7 +367,10 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, họ sẽ nhận toàn bộ vàng và EXP từ lính, bản thân chỉ nhận 50% vàng và EXP. Hiệu ứng này sẽ bị xóa vào phút thứ 4. Sát thương lên lính giảm 25% (cũng xóa vào phút thứ 4)",
       "Săn bắt: Đòn đánh hoặc tung chiêu sẽ gây thêm 60 – 172 sát thương chuẩn lên quái rừng mỗi 0.5 giây, kéo dài 2 giây. Nhận thêm 35% kinh nghiệm khi tiêu diệt quái rừng – Nội tại duy nhất"
     ],
-    "icon": "equipments/dao-truy-kich.webp"
+    "icon": "equipments/dao-truy-kich.webp",
+    "recipe": [
+      "rua-tho-san"
+    ]
   },
   {
     "slug": "day-chuyen-hong-ngoc",
@@ -307,7 +381,8 @@
     "effects": [
       "+600 Máu tối đa"
     ],
-    "icon": "equipments/day-chuyen-hong-ngoc.webp"
+    "icon": "equipments/day-chuyen-hong-ngoc.webp",
+    "recipe": []
   },
   {
     "slug": "day-chuyen-luc-bao",
@@ -321,7 +396,12 @@
       "+ 25 Hồi năng lượng/5s",
       "Hiền giả: Mỗi giây hồi 1% năng lượng – Nội tại duy nhất"
     ],
-    "icon": "equipments/day-chuyen-luc-bao.webp"
+    "icon": "equipments/day-chuyen-luc-bao.webp",
+    "recipe": [
+      "sach-co",
+      "vong-duc-hanh",
+      "nhan-ma-phap"
+    ]
   },
   {
     "slug": "day-chuyen-ma-thuat",
@@ -332,7 +412,8 @@
     "effects": [
       "+10 Hồi năng lượng/5s"
     ],
-    "icon": "equipments/day-chuyen-ma-thuat.webp"
+    "icon": "equipments/day-chuyen-ma-thuat.webp",
+    "recipe": []
   },
   {
     "slug": "diet-than-cung",
@@ -347,7 +428,12 @@
       "Phá thần: Đòn đánh thường kèm 50 sát thương vật lý (gấp đôi với tướng đánh xa) – Nội tại duy nhất – hồi chiêu 0.35 giây",
       "Xuyên thấu: Tăng 20% xuyên giáp (gấp đôi với tướng đánh xa) – Nội tại duy nhất"
     ],
-    "icon": "equipments/diet-than-cung.webp"
+    "icon": "equipments/diet-than-cung.webp",
+    "recipe": [
+      "huyet-cung",
+      "phi-tieu",
+      "gang-tay"
+    ]
   },
   {
     "slug": "gang-bach-kim",
@@ -359,7 +445,11 @@
       "+10% giảm hồi chiêu",
       "+110 Giáp"
     ],
-    "icon": "equipments/gang-bach-kim.webp"
+    "icon": "equipments/gang-bach-kim.webp",
+    "recipe": [
+      "giap-nhe",
+      "nhan-ma-phap"
+    ]
   },
   {
     "slug": "gang-giac-dau",
@@ -370,7 +460,8 @@
     "effects": [
       "+90 Giáp phép"
     ],
-    "icon": "equipments/gang-giac-dau.webp"
+    "icon": "equipments/gang-giac-dau.webp",
+    "recipe": []
   },
   {
     "slug": "gang-tay",
@@ -381,7 +472,8 @@
     "effects": [
       "+8% Tỷ lệ chí mạng"
     ],
-    "icon": "equipments/gang-tay.webp"
+    "icon": "equipments/gang-tay.webp",
+    "recipe": []
   },
   {
     "slug": "giap-chan",
@@ -392,7 +484,10 @@
     "effects": [
       "+1000 Máu tối đa"
     ],
-    "icon": "equipments/giap-chan.webp"
+    "icon": "equipments/giap-chan.webp",
+    "recipe": [
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "giap-cuong-no",
@@ -406,7 +501,11 @@
       "+5% Tốc chạy",
       "Điên cuồng: Sau khi chịu sát thương, gia tăng 1% tốc chạy và sát thương gây ra thêm 2%, hiệu ứng có thể cộng dồn 5 lần, kéo dài 3 giây – Nội tại duy nhất"
     ],
-    "icon": "equipments/giap-cuong-no.webp"
+    "icon": "equipments/giap-cuong-no.webp",
+    "recipe": [
+      "giap-chan",
+      "giap-nhe"
+    ]
   },
   {
     "slug": "giap-gaia",
@@ -420,7 +519,12 @@
       "Nội tại duy nhất – Hồi phục: Khi chịu sát thương, tướng hồi 4 % máu tối đa trong 2 giây (10 giây hồi chiêu).",
       "Thêm mới Nội tại duy nhất thứ 2 – Huyết Thống: Mỗi 10% máu bị mất thì hiệu ứng hồi máu sẽ tăng 5%"
     ],
-    "icon": "equipments/giap-gaia.webp"
+    "icon": "equipments/giap-gaia.webp",
+    "recipe": [
+      "dai-khang-phep",
+      "nhan-hong-ngoc",
+      "bua-suc-manh"
+    ]
   },
   {
     "slug": "giap-hiep-si",
@@ -432,7 +536,10 @@
       "+210 Giáp",
       "Lính gác: Nếu tướng chịu sát thương, giảm 15% tốc đánh của những đối thủ đã ra đòn đánh – Nội tại duy nhất"
     ],
-    "icon": "equipments/giap-hiep-si.webp"
+    "icon": "equipments/giap-hiep-si.webp",
+    "recipe": [
+      "giap-nhe"
+    ]
   },
   {
     "slug": "giap-ho-menh",
@@ -445,7 +552,11 @@
       "Chiến khí: Tăng sát thương bản thân gây ra thêm 10% – Nội tại Duy nhất",
       "Phục sinh: Tướng sẽ sống lại sau 2 giây tại nơi bị hạ gục với 2100 – 3500 Máu; 150 giây hồi chiêu. Đặc biệt mỗi trận chỉ có tác dụng 2 lần – Nội tại duy nhất"
     ],
-    "icon": "equipments/giap-ho-menh.webp"
+    "icon": "equipments/giap-ho-menh.webp",
+    "recipe": [
+      "kiem-dai",
+      "giap-nhe"
+    ]
   },
   {
     "slug": "giap-nhe",
@@ -456,7 +567,8 @@
     "effects": [
       "+ 90 Giáp"
     ],
-    "icon": "equipments/giap-nhe.webp"
+    "icon": "equipments/giap-nhe.webp",
+    "recipe": []
   },
   {
     "slug": "giap-thong-kho",
@@ -469,7 +581,12 @@
       "+1200 Máu tối đa",
       "Phản pháo: Phản lại 15% sát thương vật lý đã gánh chịu thành sát thương phép lên mục tiêu (sát thương chưa trải qua các cơ chế giảm trừ theo giáp) – Nội tại duy nhất"
     ],
-    "icon": "equipments/giap-thong-kho.webp"
+    "icon": "equipments/giap-thong-kho.webp",
+    "recipe": [
+      "day-chuyen-hong-ngoc",
+      "kiem-ngan",
+      "giap-nhe"
+    ]
   },
   {
     "slug": "giay-du-muc",
@@ -483,7 +600,10 @@
       "Nội tại duy n hất: Đánh thường hồi 20 máu (Hồi chiêu: 0.3 giây)(Giảm 1 nửa hiệu ứng đối với đơn vị không phải tướng)",
       "Hoán đổi miễn phí với các giày cấp II, hồi chiêu 3 phút"
     ],
-    "icon": "equipments/giay-du-muc.webp"
+    "icon": "equipments/giay-du-muc.webp",
+    "recipe": [
+      "dao-gam"
+    ]
   },
   {
     "slug": "giay-hermes",
@@ -497,7 +617,10 @@
       "Nhanh nhạy: Tăng 60 Tốc chạy khi thoát khỏi trạng thái giao tranh – Nội tại duy nhất",
       "Hoán đổi miễn phí với các giày cấp II, hồi chiêu 3 phút"
     ],
-    "icon": "equipments/giay-hermes.webp"
+    "icon": "equipments/giay-hermes.webp",
+    "recipe": [
+      "giay-thep"
+    ]
   },
   {
     "slug": "giay-ho-ve",
@@ -511,7 +634,11 @@
       "Giảm 10% sát thương vật lý phải chịu – Nội tại duy nhất",
       "Hoán đổi miễn phí với các giày cấp II, hồi chiêu 3 phút"
     ],
-    "icon": "equipments/giay-ho-ve.webp"
+    "icon": "equipments/giay-ho-ve.webp",
+    "recipe": [
+      "giay-thep",
+      "giap-nhe"
+    ]
   },
   {
     "slug": "giay-kien-cuong",
@@ -525,7 +652,11 @@
       "+35% Kháng hiệu ứng – Nội tại duy nhất (kháng hiệu ứng là giảm thời gian chịu các loại khống chế)",
       "Hoán đổi miễn phí với các giày cấp II, hồi chiêu 3 phút"
     ],
-    "icon": "equipments/giay-kien-cuong.webp"
+    "icon": "equipments/giay-kien-cuong.webp",
+    "recipe": [
+      "giay-thep",
+      "gang-giac-dau"
+    ]
   },
   {
     "slug": "giay-phu-thuy",
@@ -538,7 +669,10 @@
       "+100 Xuyên giáp phép – Nội tại duy nhất",
       "Hoán đổi miễn phí với các giày cấp II, hồi chiêu 3 phút"
     ],
-    "icon": "equipments/giay-phu-thuy.webp"
+    "icon": "equipments/giay-phu-thuy.webp",
+    "recipe": [
+      "giay-thep"
+    ]
   },
   {
     "slug": "giay-thep",
@@ -549,7 +683,8 @@
     "effects": [
       "+30 Tốc chạy – Nội tại duy nhất: Gia tốc"
     ],
-    "icon": "equipments/giay-thep.webp"
+    "icon": "equipments/giay-thep.webp",
+    "recipe": []
   },
   {
     "slug": "giay-thuat-si",
@@ -563,7 +698,11 @@
       "Giảm 15% hồi chiêu tối đa kỹ năng phụ trợ – Nội tại duy nhất",
       "Hoán đổi miễn phí với các giày cấp II, hồi chiêu 3 phút"
     ],
-    "icon": "equipments/giay-thuat-si.webp"
+    "icon": "equipments/giay-thuat-si.webp",
+    "recipe": [
+      "giay-thep",
+      "nhan-ma-phap"
+    ]
   },
   {
     "slug": "guom-hien-te",
@@ -578,7 +717,10 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, họ sẽ nhận toàn bộ vàng và EXP từ lính, bản thân chỉ nhận 50% vàng và EXP. Hiệu ứng này sẽ bị xóa vào phút thứ 4. Sát thương lên lính giảm 25% (cũng xóa vào phút thứ 4)",
       "Săn bắt: Đòn đánh hoặc tung chiêu sẽ gây thêm 60 – 172 sát thương chuẩn lên quái rừng mỗi 0.5 giây, kéo dài 2 giây. Nhận thêm 35% kinh nghiệm khi tiêu diệt quái rừng – Nội tại duy nhất"
     ],
-    "icon": "equipments/guom-hien-te.webp"
+    "icon": "equipments/guom-hien-te.webp",
+    "recipe": [
+      "rua-tho-san"
+    ]
   },
   {
     "slug": "guom-hien-triet",
@@ -592,7 +734,12 @@
       "+10% Giảm hồi chiêu",
       "Diệt thần: Tung chiêu hoặc đánh thường trúng tướng địch sẽ cộng dồn 10 – 24 xuyên giáp phép, tối đa cộng dồn 10 lần, kéo dài 3 giây – Nội tại duy nhất"
     ],
-    "icon": "equipments/guom-hien-triet.webp"
+    "icon": "equipments/guom-hien-triet.webp",
+    "recipe": [
+      "mat-na-ma-quai",
+      "nhan-ma-phap",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "guom-loki",
@@ -610,7 +757,11 @@
       "Săn bắt: Đòn đánh hoặc tung chiêu sẽ gây thêm 60 – 172 sát thương chuẩn lên quái rừng mỗi 0.5 giây, kéo dài 2 giây. Nhận thêm 35% kinh nghiệm khi tiêu diệt quái rừng – Nội tại duy nhất",
       "Sức mạnh nguyên tố: Sau khi tung chiêu, đòn đánh thường tiếp theo gây thêm (35% công vật lý+50% công phép) sát thương phép; 2 giây hồi chiêu."
     ],
-    "icon": "equipments/guom-loki.webp"
+    "icon": "equipments/guom-loki.webp",
+    "recipe": [
+      "guom-hien-te",
+      "guom-nguyen-to"
+    ]
   },
   {
     "slug": "guom-nguyen-to",
@@ -623,7 +774,11 @@
       "+10% Giảm hồi chiêu",
       "Sức mạnh nguyên tố: Sau khi tung chiêu, đòn đánh thường tiếp theo của tướng gây thêm (30% công vật lý+18% công phép) sát thương phép, 3 giây hồi chiêu – Nội tại duy nhất"
     ],
-    "icon": "equipments/guom-nguyen-to.webp"
+    "icon": "equipments/guom-nguyen-to.webp",
+    "recipe": [
+      "sach-phep",
+      "nhan-ma-phap"
+    ]
   },
   {
     "slug": "guom-sam-set",
@@ -636,7 +791,11 @@
       "+8% Tốc chạy",
       "Nội tại duy nhất – Chớp giật: Đòn đánh thường gây thêm 45-87 sát thương phép. Mỗi 3 đòn đánh thường sẽ phóng ra một chùm sét gây 150-430 sát thương phép lên 1 mục tiêu và lan ra các mục tiêu khác trong phạm vi. Nội tại duy nhất (Hồi chiêu: 0.3s)."
     ],
-    "icon": "equipments/guom-sam-set.webp"
+    "icon": "equipments/guom-sam-set.webp",
+    "recipe": [
+      "phi-tieu",
+      "dao-gam"
+    ]
   },
   {
     "slug": "guom-tan-the",
@@ -650,7 +809,12 @@
       "+5% tốc chạy",
       "Sức mạnh nguyên tố: Sau khi tung chiêu, đòn đánh kế tiếp gây thêm (30% công vật lý+80% công phép) sát thương phép, 2 giây hồi chiêu – Nội tại duy nhất"
     ],
-    "icon": "equipments/guom-tan-the.webp"
+    "icon": "equipments/guom-tan-the.webp",
+    "recipe": [
+      "guom-nguyen-to",
+      "sach-co",
+      "sach-phep"
+    ]
   },
   {
     "slug": "guom-uriel",
@@ -665,7 +829,12 @@
       "Nội tại duy nhất – Bảo hộ ma pháp: Khi máu tướng xuống dưới 40%, Phong Ấn Uriel giúp tăng lá chắn trong 5 giây giúp chặn 600 – 2000 sát thương phép, +25% kháng hiệu ứng, tăng 30% tốc chạy trong 5 giây, 75 giây hồi chiêu.",
       "Nội tại duy nhất – Cuồng bạo: Đòn đánh thường tăng 10% tốc chạy."
     ],
-    "icon": "equipments/guom-uriel.webp"
+    "icon": "equipments/guom-uriel.webp",
+    "recipe": [
+      "chuy-co",
+      "kiem-ngan",
+      "gang-giac-dau"
+    ]
   },
   {
     "slug": "hercule-thinh-no",
@@ -678,7 +847,11 @@
       "+240 Giáp",
       "Nội tại duy nhất – Cuồng Nộ: Khi máu của tướng xuống dưới 40%, tăng 20% hút máu (chỉ đánh gần) và tạo ra một lớp lá chắn 880 – 2000 trong 8 giây, 60 giây hồi chiêu."
     ],
-    "icon": "equipments/hercule-thinh-no.webp"
+    "icon": "equipments/hercule-thinh-no.webp",
+    "recipe": [
+      "giap-nhe",
+      "chuy-xich"
+    ]
   },
   {
     "slug": "hoa-he-bao-thach",
@@ -694,7 +867,11 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, nếu lính và quái rừng bị tiêu diệt sẽ giúp đồng đội nhận toàn bộ vàng và kinh nghiệm còn bản thân sẽ được nhận 30% – 50% vàng và kinh nghiệm. (Tăng theo thời gian, đến phút 13 sẽ đạt tối đa)",
       "Nội tại – Cực ảnh: Tăng 5% tốc đánh và 5% giảm hồi chiêu cho bản thân và đồng đội."
     ],
-    "icon": "equipments/hoa-he-bao-thach.webp"
+    "icon": "equipments/hoa-he-bao-thach.webp",
+    "recipe": [
+      "nguyen-to-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "huan-chuong-troy",
@@ -709,7 +886,12 @@
       "Hộ thân: Rời khỏi giao tranh nhận được một lớp bảo hộ giúp hấp thu 460 – 1300 sát thương phép – Nội tại duy nhất",
       "Nội lực: Nhận 0 – 112 giáp phép (tăng theo cấp) – Nội tại duy nhất"
     ],
-    "icon": "equipments/huan-chuong-troy.webp"
+    "icon": "equipments/huan-chuong-troy.webp",
+    "recipe": [
+      "dai-khang-phep",
+      "gang-giac-dau",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "huyet-anh-dao",
@@ -721,7 +903,11 @@
       "Thuộc tính: +30 Công vật lý, +10% Hút máu",
       "Nội tại – Huyết yến: Khi bản thân thấp hơn 30% máu, trong 5 giây tích lũy hồi 400 – 610 máu tối đa. Thời gian hồi chiêu: 20 giây."
     ],
-    "icon": "equipments/huyet-anh-dao.webp"
+    "icon": "equipments/huyet-anh-dao.webp",
+    "recipe": [
+      "chuy-mau",
+      "kiem-ngan"
+    ]
   },
   {
     "slug": "huyet-cung",
@@ -734,7 +920,11 @@
       "+10% Tốc đánh",
       "Xuyên thấu: Tăng 10% xuyên giáp (gấp đôi với tướng đánh xa) – Nội tại duy nhất"
     ],
-    "icon": "equipments/huyet-cung.webp"
+    "icon": "equipments/huyet-cung.webp",
+    "recipe": [
+      "chuy-xich",
+      "dao-gam"
+    ]
   },
   {
     "slug": "huyet-truong",
@@ -746,7 +936,10 @@
       "+80 Công phép",
       "+12% Hút máu phép"
     ],
-    "icon": "equipments/huyet-truong.webp"
+    "icon": "equipments/huyet-truong.webp",
+    "recipe": [
+      "sach-phep"
+    ]
   },
   {
     "slug": "khien-huyen-thoai",
@@ -760,7 +953,12 @@
       "+20% Giảm hồi chiêu",
       "Trói Buộc Tinh Thần: Giảm 30% tốc đánh của kẻ địch lân cận trong phạm vi 5m – Nội tại duy nhất"
     ],
-    "icon": "equipments/khien-huyen-thoai.webp"
+    "icon": "equipments/khien-huyen-thoai.webp",
+    "recipe": [
+      "giap-hiep-si",
+      "gang-bach-kim",
+      "nhan-lapis"
+    ]
   },
   {
     "slug": "khien-that-truyen",
@@ -773,7 +971,11 @@
       "+1200 Máu tối đa",
       "Lính gác: Nếu tướng chịu sát thương, giảm 30% Tốc đánh và 15% Tốc chạy của những đối thủ đã ra đòn đánh – Nội tại duy nhất"
     ],
-    "icon": "equipments/khien-that-truyen.webp"
+    "icon": "equipments/khien-that-truyen.webp",
+    "recipe": [
+      "giap-hiep-si",
+      "giap-chan"
+    ]
   },
   {
     "slug": "kiem-dai",
@@ -784,7 +986,10 @@
     "effects": [
       "+80 Công vật lý"
     ],
-    "icon": "equipments/kiem-dai.webp"
+    "icon": "equipments/kiem-dai.webp",
+    "recipe": [
+      "kiem-ngan"
+    ]
   },
   {
     "slug": "kiem-fafnir",
@@ -798,7 +1003,12 @@
       "+10% Hút máu",
       "Hơi thở rồng: Đòn đánh thường gây thêm sát thương vật lý tương đương 8% Máu hiện tại của mục tiêu. Hồi chiêu 0.3 giây – tối đa 80 lên quái rừng – Nội tại duy nhất"
     ],
-    "icon": "equipments/kiem-fafnir.webp"
+    "icon": "equipments/kiem-fafnir.webp",
+    "recipe": [
+      "phi-tieu",
+      "chuy-mau",
+      "chuy-xich"
+    ]
   },
   {
     "slug": "kiem-muramasa",
@@ -812,7 +1022,12 @@
       "+500 Máu tối đa",
       "Nội tại duy nhất – Xuyên thấu: +35% xuyên giáp"
     ],
-    "icon": "equipments/kiem-muramasa.webp"
+    "icon": "equipments/kiem-muramasa.webp",
+    "recipe": [
+      "thuong-dau-si",
+      "nhan-ma-phap",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "kiem-ngan",
@@ -823,7 +1038,8 @@
     "effects": [
       "+20 Công vật lý"
     ],
-    "icon": "equipments/kiem-ngan.webp"
+    "icon": "equipments/kiem-ngan.webp",
+    "recipe": []
   },
   {
     "slug": "kiem-truy-hon",
@@ -841,7 +1057,11 @@
       "Lùng diệt – Bản thân hoặc đồng đội lân cận hạ mỗi con quái rừng giúp tăng 2 công vật lý và 0.2% giảm hồi chiêu, tối đa cộng dồn 25 lần – Nội tại duy nhất.",
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, họ sẽ nhận toàn bộ vàng và EXP từ lính, bản thân chỉ nhận 50% vàng và EXP. Hiệu ứng này sẽ bị xóa vào phút thứ 4. Sát thương lên lính giảm 25% (cũng xóa vào phút thứ 4)"
     ],
-    "icon": "equipments/kiem-truy-hon.webp"
+    "icon": "equipments/kiem-truy-hon.webp",
+    "recipe": [
+      "dao-truy-kich",
+      "kiem-dai"
+    ]
   },
   {
     "slug": "liem-doat-menh",
@@ -855,7 +1075,12 @@
       "+500 Máu tối đa",
       "Nội tại duy nhất – Thần linh can thiệp: Miễn nhiễm sát thương chí tử và vô địch 0.75s đồng thời tăng 25% tốc chạy & 25% tốc đánh. Sau 4 phút mang theo, thời gian hiệu ứng vô địch sẽ kéo dài đến 1.5s, hồi chiêu 120s."
     ],
-    "icon": "equipments/liem-doat-menh.webp"
+    "icon": "equipments/liem-doat-menh.webp",
+    "recipe": [
+      "chuy-xich",
+      "dao-gam",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "liet-hoa-hoi-huyet",
@@ -872,7 +1097,11 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, nếu lính và quái rừng bị tiêu diệt sẽ giúp đồng đội nhận toàn bộ vàng và kinh nghiệm còn bản thân sẽ được nhận 30% – 50% vàng và kinh nghiệm. (Tăng theo thời gian, đến phút 13 sẽ đạt tối đa)",
       "Nội tại – Cực ảnh: Tăng 5% tốc đánh và 5% giảm hồi chiêu bản thân và đồng đội."
     ],
-    "icon": "equipments/liet-hoa-hoi-huyet.webp"
+    "icon": "equipments/liet-hoa-hoi-huyet.webp",
+    "recipe": [
+      "hoa-he-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "liet-hoa-ma-nhan",
@@ -889,7 +1118,11 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, nếu lính và quái rừng bị tiêu diệt sẽ giúp đồng đội nhận toàn bộ vàng và kinh nghiệm còn bản thân sẽ được nhận 30% – 50% vàng và kinh nghiệm. (Tăng theo thời gian, đến phút 13 sẽ đạt tối đa)",
       "Nội tại – Cực ảnh: Tăng 5% tốc đánh và 5% giảm hồi chiêu bản thân và đồng đội."
     ],
-    "icon": "equipments/liet-hoa-ma-nhan.webp"
+    "icon": "equipments/liet-hoa-ma-nhan.webp",
+    "recipe": [
+      "hoa-he-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "liet-hoa-mo-troi",
@@ -906,7 +1139,11 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, nếu lính và quái rừng bị tiêu diệt sẽ giúp đồng đội nhận toàn bộ vàng và kinh nghiệm còn bản thân sẽ được nhận 30% – 50% vàng và kinh nghiệm. (Tăng theo thời gian, đến phút 13 sẽ đạt tối đa)",
       "Nội tại – Cực ảnh: Tăng 5% tốc đánh và 5% giảm hồi chiêu bản thân và đồng đội."
     ],
-    "icon": "equipments/liet-hoa-mo-troi.webp"
+    "icon": "equipments/liet-hoa-mo-troi.webp",
+    "recipe": [
+      "hoa-he-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "liet-hoa-than-khien",
@@ -923,7 +1160,11 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, nếu lính và quái rừng bị tiêu diệt sẽ giúp đồng đội nhận toàn bộ vàng và kinh nghiệm còn bản thân sẽ được nhận 30% – 50% vàng và kinh nghiệm. (Tăng theo thời gian, đến phút 13 sẽ đạt tối đa)",
       "Nội tại – Cực ảnh: Tăng 5% tốc đánh và 5% giảm hồi chiêu bản thân và đồng đội."
     ],
-    "icon": "equipments/liet-hoa-than-khien.webp"
+    "icon": "equipments/liet-hoa-than-khien.webp",
+    "recipe": [
+      "hoa-he-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "liet-hoa-than-toc",
@@ -940,7 +1181,11 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, nếu lính và quái rừng bị tiêu diệt sẽ giúp đồng đội nhận toàn bộ vàng và kinh nghiệm còn bản thân sẽ được nhận 30% – 50% vàng và kinh nghiệm. (Tăng theo thời gian, đến phút 13 sẽ đạt tối đa)",
       "Nội tại – Cực ảnh: Tăng 5% tốc đánh và 5% giảm hồi chiêu bản thân và đồng đội."
     ],
-    "icon": "equipments/liet-hoa-than-toc.webp"
+    "icon": "equipments/liet-hoa-than-toc.webp",
+    "recipe": [
+      "hoa-he-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "ma-phap-truong-bao",
@@ -953,7 +1198,11 @@
       "Nội tại duy nhất – Linh thể: Nhận 26 – 40 (+2% máu bản thân) công phép, tối đa không vượt quá 100 điểm.",
       "Nội tại – Phá phép: Nhận 32 – 60 (+3% máu bản thân thêm) xuyên giáp phép, tối đa không vượt quá 150 điểm."
     ],
-    "icon": "equipments/ma-phap-truong-bao.webp"
+    "icon": "equipments/ma-phap-truong-bao.webp",
+    "recipe": [
+      "mat-na-ma-quai",
+      "sach-co"
+    ]
   },
   {
     "slug": "mat-na-berith",
@@ -967,7 +1216,12 @@
       "+600 Máu tối đa",
       "Thống khổ: Chiêu thức trúng đích khiến kẻ địch chịu 80 (2% máu hiện tại mục tiêu ) thành sát thương phép mỗi giây trong 3 giây. (Sát thương tối đa lên Quái rừng: 200)"
     ],
-    "icon": "equipments/mat-na-berith.webp"
+    "icon": "equipments/mat-na-berith.webp",
+    "recipe": [
+      "cau-chiem-tinh",
+      "nhan-ma-phap",
+      "day-chuyen-hong-ngoc"
+    ]
   },
   {
     "slug": "mat-na-ma-quai",
@@ -979,7 +1233,10 @@
       "+100 Công phép",
       "Diệt thần: +75 Xuyên giáp phép – Nội tại Duy nhất"
     ],
-    "icon": "equipments/mat-na-ma-quai.webp"
+    "icon": "equipments/mat-na-ma-quai.webp",
+    "recipe": [
+      "sach-phep"
+    ]
   },
   {
     "slug": "nanh-fenrir",
@@ -992,7 +1249,10 @@
       "+5% giảm hồi chiêu",
       "Chinh Phạt: Khi máu của mục tiêu xuống dưới 50% sẽ chịu thêm 30% sát thương – Nội tại duy nhất"
     ],
-    "icon": "equipments/nanh-fenrir.webp"
+    "icon": "equipments/nanh-fenrir.webp",
+    "recipe": [
+      "kiem-dai"
+    ]
   },
   {
     "slug": "ngoc-dai-phap-su",
@@ -1006,7 +1266,12 @@
       "Trường tồn: Mỗi 30 giây nhận thêm 12 Công phép, và 120 Máu. Hiệu ứng cộng dồn tối đa 10 lần – Nội tại duy nhất",
       "Tưởng thưởng anh hùng: Khi tướng lên cấp, hồi phục 20% Máu và 10% Năng lượng trong 3 giây – Nội tại duy nhất"
     ],
-    "icon": "equipments/ngoc-dai-phap-su.webp"
+    "icon": "equipments/ngoc-dai-phap-su.webp",
+    "recipe": [
+      "phuong-hoang-le",
+      "nhan-ma-phap",
+      "sach-phep"
+    ]
   },
   {
     "slug": "nguyen-to-bao-thach",
@@ -1019,7 +1284,8 @@
       "Nội tại – Hậu cần: Mỗi 3 giây tăng 6 kinh nghiệm và tăng 6 vàng cho tướng ít vàng nhất trong đội.",
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, nếu lính và quái rừng bị tiêu diệt sẽ giúp đồng đội nhận toàn bộ vàng và kinh nghiệm còn bản thân sẽ được nhận 30% – 50% vàng và kinh nghiệm. (Tăng theo thời gian, đến 13 phút sẽ đạt tối đa)"
     ],
-    "icon": "equipments/nguyen-to-bao-thach.webp"
+    "icon": "equipments/nguyen-to-bao-thach.webp",
+    "recipe": []
   },
   {
     "slug": "nham-thuan",
@@ -1032,7 +1298,11 @@
       "+240 Giáp",
       "Tích tụ: Nhận lá chắn tương đương (30% máu tối đa + 10% máu đã mất) trong 3 giây và giảm 70% sát thương gây ra trong thời gian này. Hồi chiêu 60 giây – Kích hoạt duy nhất & có thể dùng khi bị khống chế"
     ],
-    "icon": "equipments/nham-thuan.webp"
+    "icon": "equipments/nham-thuan.webp",
+    "recipe": [
+      "day-chuyen-hong-ngoc",
+      "giap-nhe"
+    ]
   },
   {
     "slug": "nhan-hong-ngoc",
@@ -1043,7 +1313,8 @@
     "effects": [
       "+300 Máu tối đa"
     ],
-    "icon": "equipments/nhan-hong-ngoc.webp"
+    "icon": "equipments/nhan-hong-ngoc.webp",
+    "recipe": []
   },
   {
     "slug": "nhan-lapis",
@@ -1054,7 +1325,8 @@
     "effects": [
       "+300 Năng lượng tối đa"
     ],
-    "icon": "equipments/nhan-lapis.webp"
+    "icon": "equipments/nhan-lapis.webp",
+    "recipe": []
   },
   {
     "slug": "nhan-ma-phap",
@@ -1065,7 +1337,8 @@
     "effects": [
       "+5% giảm hồi chiêu – Nội tại duy nhất"
     ],
-    "icon": "equipments/nhan-ma-phap.webp"
+    "icon": "equipments/nhan-ma-phap.webp",
+    "recipe": []
   },
   {
     "slug": "phi-tieu",
@@ -1077,7 +1350,10 @@
       "+20% Tốc đánh",
       "Điểm yếu: Đòn đánh thường sẽ được tăng sát thương vật lý thêm 21 – 35 với tướng đánh gần hoặc 42 – 70 với tướng đánh xa – Nội tại duy nhất. Hồi chiêu 0.3 giây"
     ],
-    "icon": "equipments/phi-tieu.webp"
+    "icon": "equipments/phi-tieu.webp",
+    "recipe": [
+      "dao-gam"
+    ]
   },
   {
     "slug": "phu-chu-truong-sinh",
@@ -1091,7 +1367,12 @@
       "+1500 máu tối đa",
       "Nội tại duy nhất – Trường Sinh: Mỗi 2 giây hồi 1% máu tối . Nếu trong 3s không bị tướng địch hoặc trụ tấn công, hiệu quả hồi phục sẽ trở thành 4%."
     ],
-    "icon": "equipments/phu-chu-truong-sinh.webp"
+    "icon": "equipments/phu-chu-truong-sinh.webp",
+    "recipe": [
+      "giap-chan",
+      "giap-nhe",
+      "gang-giac-dau"
+    ]
   },
   {
     "slug": "phuc-hop-kiem",
@@ -1107,7 +1388,12 @@
       "Cuồng bạo: Đòn đánh thường tăng 10% Tốc chạy – Nội tại duy nhất",
       "Sức mạnh nguyên tố: Trong vòng 5 giây sau khi tung chiêu, đòn đánh thường tiếp theo của tướng gây thêm 100% công vật lý sát thương vật lý, 2 giây hồi chiêu – Nội tại duy nhất"
     ],
-    "icon": "equipments/phuc-hop-kiem.webp"
+    "icon": "equipments/phuc-hop-kiem.webp",
+    "recipe": [
+      "chuy-co",
+      "chuy-xich",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "phuong-hoang-le",
@@ -1119,7 +1405,11 @@
       "+50 Công phép",
       "Tưởng thưởng anh hùng: Khi tướng lên cấp, hồi phục 20% Máu và 10% Năng lượng trong 3 giây – Nội tại duy nhất"
     ],
-    "icon": "equipments/phuong-hoang-le.webp"
+    "icon": "equipments/phuong-hoang-le.webp",
+    "recipe": [
+      "sach-phep",
+      "day-chuyen-ma-thuat"
+    ]
   },
   {
     "slug": "qua-cau-bang-suong",
@@ -1132,7 +1422,11 @@
       "+ 12% Hút máu phép",
       "Phong ấn: Trở thành bất khả xâm phạm và bất động trong 1.5 giây; Sau khi kết thúc sẽ nhận 1 lá chắn giúp chặn 500 (+ mỗi cấp*40) (+50% công phép) trong 1 giây. 75 giây hồi chiêu – Kích hoạt Duy nhất"
     ],
-    "icon": "equipments/qua-cau-bang-suong.webp"
+    "icon": "equipments/qua-cau-bang-suong.webp",
+    "recipe": [
+      "huyet-truong",
+      "so-ma-thuat"
+    ]
   },
   {
     "slug": "quy-kiem",
@@ -1146,7 +1440,12 @@
       "+600 Máu tối đa",
       "Nội tại duy nhất – Huyết yến: Khi máu bản thân dưới 30%, trong 5 giây sẽ hồi tổng cộng 400 – 610 máu. Thời gian hồi chiêu: 20 giây."
     ],
-    "icon": "equipments/quy-kiem.webp"
+    "icon": "equipments/quy-kiem.webp",
+    "recipe": [
+      "huyet-anh-dao",
+      "chuy-mau",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "quyen-truong-rhea",
@@ -1160,7 +1459,11 @@
       "+25% Hút máu phép",
       "Nội tại – Chuyển hóa: Mỗi 2% hút máu phép chuyển thành 1% giảm hồi chiêu"
     ],
-    "icon": "equipments/quyen-truong-rhea.webp"
+    "icon": "equipments/quyen-truong-rhea.webp",
+    "recipe": [
+      "huyet-truong",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "riu-gnoll",
@@ -1176,7 +1479,10 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, họ sẽ nhận toàn bộ vàng và EXP từ lính, bản thân chỉ nhận 50% vàng và EXP. Hiệu ứng này sẽ bị xóa vào phút thứ 4. Sát thương lên lính giảm 25% (cũng xóa vào phút thứ 4)",
       "Săn bắt: Đòn đánh hoặc tung chiêu sẽ gây thêm 60 – 172 sát thương chuẩn lên quái rừng mỗi 0.5 giây, kéo dài 2 giây. Nhận thêm 35% kinh nghiệm khi tiêu diệt quái rừng – Nội tại duy nhất"
     ],
-    "icon": "equipments/riu-gnoll.webp"
+    "icon": "equipments/riu-gnoll.webp",
+    "recipe": [
+      "rua-tho-san"
+    ]
   },
   {
     "slug": "riu-leviathan",
@@ -1194,7 +1500,11 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, họ sẽ nhận toàn bộ vàng và EXP từ lính, bản thân chỉ nhận 50% vàng và EXP. Hiệu ứng này sẽ bị xóa vào phút thứ 4. Sát thương lên lính giảm 25% (cũng xóa vào phút thứ 4)",
       "Săn bắt: Đòn đánh hoặc tung chiêu sẽ gây thêm 60 – 172 sát thương chuẩn lên quái rừng mỗi 0.5 giây, kéo dài 2 giây. Nhận thêm 35% kinh nghiệm khi tiêu diệt quái rừng – Nội tại duy nhất"
     ],
-    "icon": "equipments/riu-leviathan.webp"
+    "icon": "equipments/riu-leviathan.webp",
+    "recipe": [
+      "riu-gnoll",
+      "giap-chan"
+    ]
   },
   {
     "slug": "rua-tho-san",
@@ -1207,7 +1517,8 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, họ sẽ nhận toàn bộ vàng và EXP từ lính, bản thân chỉ nhận 50% vàng và EXP. Hiệu ứng này sẽ bị xóa vào phút thứ 4. Sát thương lên lính giảm 25% (cũng xóa vào phút thứ 4)",
       "Thợ săn: Hạ quái rừng giúp tăng 20% EXP. Đòn đánh thường/chiêu trúng đích sẽ gây 50-120 ST chuẩn lên quái rừng mỗi 0.5s, kéo dài 2s – Nội tại duy nhất"
     ],
-    "icon": "equipments/rua-tho-san.webp"
+    "icon": "equipments/rua-tho-san.webp",
+    "recipe": []
   },
   {
     "slug": "sach-co",
@@ -1218,7 +1529,8 @@
     "effects": [
       "+80 Công phép"
     ],
-    "icon": "equipments/sach-co.webp"
+    "icon": "equipments/sach-co.webp",
+    "recipe": []
   },
   {
     "slug": "sach-phep",
@@ -1229,7 +1541,8 @@
     "effects": [
       "+40 Công phép"
     ],
-    "icon": "equipments/sach-phep.webp"
+    "icon": "equipments/sach-phep.webp",
+    "recipe": []
   },
   {
     "slug": "sach-thanh",
@@ -1242,7 +1555,11 @@
       "+10% Giảm hồi chiêu",
       "Nội tại duy nhất – Pháp thể: Mỗi 100 công phép tăng 0.5% sát thương gây ra và 0.5% tỷ lệ miễn thương."
     ],
-    "icon": "equipments/sach-thanh.webp"
+    "icon": "equipments/sach-thanh.webp",
+    "recipe": [
+      "so-ma-thuat",
+      "sach-co"
+    ]
   },
   {
     "slug": "sach-truy-hon",
@@ -1256,7 +1573,12 @@
       "+ 10% Giảm hồi chiêu",
       "Tróc nã: Đòn đánh thường/tung chiêu gây sát thương sẽ khiến mục tiêu bị giảm 40% hiệu quả hồi máu, kéo dài trong 3 giây – Nội tại duy nhất"
     ],
-    "icon": "equipments/sach-truy-hon.webp"
+    "icon": "equipments/sach-truy-hon.webp",
+    "recipe": [
+      "so-ma-thuat",
+      "nhan-ma-phap",
+      "day-chuyen-hong-ngoc"
+    ]
   },
   {
     "slug": "so-ma-thuat",
@@ -1267,7 +1589,10 @@
     "effects": [
       "+120 Công phép"
     ],
-    "icon": "equipments/so-ma-thuat.webp"
+    "icon": "equipments/so-ma-thuat.webp",
+    "recipe": [
+      "sach-phep"
+    ]
   },
   {
     "slug": "song-dao",
@@ -1279,7 +1604,10 @@
       "+25% Tốc đánh",
       "+5% Tốc chạy"
     ],
-    "icon": "equipments/song-dao.webp"
+    "icon": "equipments/song-dao.webp",
+    "recipe": [
+      "dao-gam"
+    ]
   },
   {
     "slug": "song-dao-bao-tap",
@@ -1293,7 +1621,11 @@
       "+7% Tốc chạy",
       "Cuồng phong: Tăng 35% Kháng hiệu ứng trong 2 giây sau khi đánh chí mạng – Nội tại duy nhất (kháng hiệu ứng là giảm thời gian chịu các loại khống chế)"
     ],
-    "icon": "equipments/song-dao-bao-tap.webp"
+    "icon": "equipments/song-dao-bao-tap.webp",
+    "recipe": [
+      "song-dao",
+      "gang-tay"
+    ]
   },
   {
     "slug": "thanh-kiem",
@@ -1307,7 +1639,11 @@
       "Thánh kiếm: Sau khi đánh chí mạng giúp tăng (3 – 45) tốc chạy trong 1.5 giây (chỉ hữu hiệu khi dùng bởi tướng đánh xa) – Nội tại duy nhất",
       "Sát thương chí mạng tăng 40% – Nội tại duy nhất"
     ],
-    "icon": "equipments/thanh-kiem.webp"
+    "icon": "equipments/thanh-kiem.webp",
+    "recipe": [
+      "kiem-dai",
+      "gang-tay"
+    ]
   },
   {
     "slug": "thap-tu-kiem",
@@ -1322,7 +1658,11 @@
       "Cấp nhận: Đòn đánh thường kế tiếp tăng 15% tốc đánh cộng thêm trong 4 giây; cộng dồn 2 lần – Nội tại Duy nhất",
       "Thánh quang: Đòn đánh thường gây 40 (+20% công phép thêm) sát thương phép – Nội tại duy nhất (hồi chiêu: 0.35 giây)"
     ],
-    "icon": "equipments/thap-tu-kiem.webp"
+    "icon": "equipments/thap-tu-kiem.webp",
+    "recipe": [
+      "phi-tieu",
+      "so-ma-thuat"
+    ]
   },
   {
     "slug": "the-uoc-carano",
@@ -1334,7 +1674,11 @@
       "Thuộc tính: +180 Công phép, +12% Hút máu phép, +5% Tốc chạy",
       "Bảo hộ khẩn cấp: Khi máu dưới 30%, lập tức hóa giải khống chế đồng thời nhận lá chắn chặn 510 – 1000 (+ 100% công phép + 8% máu thêm) sát thương trong 4 giây và tăng 30% tốc chạy trong thời gian hiệu lực – Nội tại duy nhất"
     ],
-    "icon": "equipments/the-uoc-carano.webp"
+    "icon": "equipments/the-uoc-carano.webp",
+    "recipe": [
+      "huyet-truong",
+      "sach-co"
+    ]
   },
   {
     "slug": "tho-he-bao-thach",
@@ -1350,7 +1694,11 @@
       "Nội tại – Khiêm nhường: Khi xung quanh có đồng đội, nếu lính và quái rừng bị tiêu diệt sẽ giúp đồng đội nhận toàn bộ vàng và kinh nghiệm còn bản thân sẽ được nhận 30% – 50% vàng và kinh nghiệm. (Tăng theo thời gian, đến phút 13 sẽ đạt tối đa)",
       "Nội tại – Nguyên lực: Tăng 32 – 60 song giáp cho bản thân và đồng đội lân cận."
     ],
-    "icon": "equipments/tho-he-bao-thach.webp"
+    "icon": "equipments/tho-he-bao-thach.webp",
+    "recipe": [
+      "nguyen-to-bao-thach",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "thuong-dau-si",
@@ -1362,7 +1710,10 @@
       "+50 Công vật lý",
       "Phá giáp: +60 Xuyên giáp – Nội tại duy nhất"
     ],
-    "icon": "equipments/thuong-dau-si.webp"
+    "icon": "equipments/thuong-dau-si.webp",
+    "recipe": [
+      "kiem-ngan"
+    ]
   },
   {
     "slug": "thuong-khung-kiem",
@@ -1377,7 +1728,12 @@
       "Bất khuất: Nhận 40% miễn thương trong 2 giây, có thể dùng khi bị khống chế. Thời gian hồi chiêu: 90 giây – Kích hoạt duy nhất",
       "Trì trệ: Tung chiêu trúng sẽ làm chậm tướng địch đầu tiên 30% và giảm 20% sát thương hắn gây ra trong 3 giây. Thời gian hồi chiêu: 8 giây – Nội tại duy nhất"
     ],
-    "icon": "equipments/thuong-khung-kiem.webp"
+    "icon": "equipments/thuong-khung-kiem.webp",
+    "recipe": [
+      "kiem-dai",
+      "nhan-ma-phap",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "thuong-longinus",
@@ -1392,7 +1748,12 @@
       "+60 Xuyên giáp – Phá giáp – Nội tại duy nhất",
       "Toái giáp: Gây sát thương sẽ trừ 6% Giáp của nạn nhân, cộng dồn lên đến 4 lần, kéo dài 5 giây (hồi chiêu 0.3 giây) – Nội tại duy nhất"
     ],
-    "icon": "equipments/thuong-longinus.webp"
+    "icon": "equipments/thuong-longinus.webp",
+    "recipe": [
+      "thuong-dau-si",
+      "nhan-ma-phap",
+      "nhan-hong-ngoc"
+    ]
   },
   {
     "slug": "thuong-xuyen-pha",
@@ -1405,7 +1766,12 @@
       "Khinh công: Rời khỏi trạng thái giao tranh giúp tăng 10% Tốc chạy – Nội tại duy nhất",
       "Nghiền ép: Tăng 40 – 180 chỉ số xuyên giáp – Nội tại duy nhất"
     ],
-    "icon": "equipments/thuong-xuyen-pha.webp"
+    "icon": "equipments/thuong-xuyen-pha.webp",
+    "recipe": [
+      "thuong-dau-si",
+      "kiem-ngan",
+      "chuy-xich"
+    ]
   },
   {
     "slug": "tim-incubus",
@@ -1417,7 +1783,10 @@
       "+150 Giáp",
       "Hỏa diệm: Gây 50 – 78 sát thương phép mỗi giây lên những kẻ địch cạnh bên (tăng 50% sát thương lên quái và lính) – Nội tại duy nhất"
     ],
-    "icon": "equipments/tim-incubus.webp"
+    "icon": "equipments/tim-incubus.webp",
+    "recipe": [
+      "giap-nhe"
+    ]
   },
   {
     "slug": "truong-bang",
@@ -1431,7 +1800,11 @@
       "+5% Tốc chạy",
       "Giá băng: Chiêu thức gây sát thương đồng thời làm chậm 20% Tốc chạy của đối thủ trong 2 giây – Nội tại duy nhất"
     ],
-    "icon": "equipments/truong-bang.webp"
+    "icon": "equipments/truong-bang.webp",
+    "recipe": [
+      "so-ma-thuat",
+      "day-chuyen-hong-ngoc"
+    ]
   },
   {
     "slug": "truong-bung-no",
@@ -1444,7 +1817,11 @@
       "+5% Tốc chạy",
       "Vang vọng: Tạo nên một vùng nổ nhỏ gây 120 (+40% công phép thêm) sát thương phép xung quanh mục tiêu bị trúng chiêu, 5 giây hồi chiêu – Nội tại duy nhất"
     ],
-    "icon": "equipments/truong-bung-no.webp"
+    "icon": "equipments/truong-bung-no.webp",
+    "recipe": [
+      "cau-chiem-tinh",
+      "sach-phep"
+    ]
   },
   {
     "slug": "truong-hon-mang",
@@ -1457,7 +1834,12 @@
       "+10% Giảm hồi chiêu",
       "+40% Xuyên giáp phép – Nội tại duy nhất"
     ],
-    "icon": "equipments/truong-hon-mang.webp"
+    "icon": "equipments/truong-hon-mang.webp",
+    "recipe": [
+      "mat-na-ma-quai",
+      "nhan-ma-phap",
+      "sach-phep"
+    ]
   },
   {
     "slug": "vong-duc-hanh",
@@ -1470,7 +1852,11 @@
       "+20 Hồi năng lượng/5s",
       "+5% Giảm hồi chiêu"
     ],
-    "icon": "equipments/vong-duc-hanh.webp"
+    "icon": "equipments/vong-duc-hanh.webp",
+    "recipe": [
+      "sach-phep",
+      "day-chuyen-ma-thuat"
+    ]
   },
   {
     "slug": "vuong-mien-hecate",
@@ -1482,7 +1868,10 @@
       "+240 Công phép",
       "Thuật sư: +35% Công phép – Nội tại duy nhất"
     ],
-    "icon": "equipments/vuong-mien-hecate.webp"
+    "icon": "equipments/vuong-mien-hecate.webp",
+    "recipe": [
+      "so-ma-thuat"
+    ]
   },
   {
     "slug": "vuot-hung-tan",
@@ -1496,7 +1885,11 @@
       "+5% Tốc chạy",
       "Hung bạo: Các đòn đánh thường trúng đích giúp tăng tốc đánh thêm 10%, kéo dài 2 giây, cộng dồn tối đa 5 lần – Nội tại duy nhất"
     ],
-    "icon": "equipments/vuot-hung-tan.webp"
+    "icon": "equipments/vuot-hung-tan.webp",
+    "recipe": [
+      "song-dao",
+      "gang-tay"
+    ]
   },
   {
     "slug": "xa-nhat-cung",
@@ -1511,7 +1904,12 @@
       "Ngắm Chuẩn: Đòn đánh thường gây thêm 50 sát thương vật lý (tăng gấp đôi với tướng đánh xa, hồi chiêu: 0,35 giây) – Nội tại duy nhất",
       "Xạ Nhật: Tăng phạm vi tầm bắn của đòn đánh thường thêm 150 và 20% tốc chạy trong 5 giây (chỉ có tác dụng với tướng đánh xa). Thời gian hồi chiêu: 60 giây – Kích hoạt duy nhất"
     ],
-    "icon": "equipments/xa-nhat-cung.webp"
+    "icon": "equipments/xa-nhat-cung.webp",
+    "recipe": [
+      "phi-tieu",
+      "gang-tay",
+      "dao-gam"
+    ]
   },
   {
     "slug": "xuyen-tam-lenh",
@@ -1524,6 +1922,11 @@
       "+500 Máu tối đa",
       "Nội tại – Oán chú: Tung chiêu trúng kẻ địch sẽ giảm 10% công phép và 100 giáp phép của mục tiêu, kéo dài 3 giây."
     ],
-    "icon": "equipments/xuyen-tam-lenh.webp"
+    "icon": "equipments/xuyen-tam-lenh.webp",
+    "recipe": [
+      "mat-na-ma-quai",
+      "sach-phep",
+      "nhan-hong-ngoc"
+    ]
   }
 ]
