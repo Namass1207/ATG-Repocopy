@@ -314,11 +314,13 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
 .sv-cat-btn:hover{color:var(--ink);background:var(--panel2)}
 .sv-cat-btn.active{background:var(--yellow);color:var(--ink-dark);font-weight:900}
 
-.sv-equip-columns{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;overflow-y:auto;padding-right:4px}
-.sv-tier-col{display:flex;flex-direction:column;gap:8px}
+.sv-equip-columns{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;overflow-y:auto;padding-right:6px}
+.sv-equip-lines{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}
+.sv-tier-col{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px}
 .sv-tier-col__title{font-size:12px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.6px;padding:4px 8px;border-bottom:1px solid var(--line)}
-.sv-item-tile{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:all .15s}
-.sv-item-tile:hover,.sv-item-tile.selected{border-color:var(--yellow);background:var(--panel2)}
+.sv-item-tile{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;transition:all .15s}
+.sv-item-tile:hover,.sv-item-tile.selected{border-color:var(--yellow);background:var(--panel2);box-shadow:0 0 14px rgba(255,225,90,.28)}
+.sv-item-tile.related{border-color:rgba(255,225,90,.62);background:rgba(255,225,90,.07)}
 .sv-item-tile img{width:52px;height:52px;border-radius:9px;object-fit:cover;flex-shrink:0}
 .sv-item-tile__name{font-size:13.5px;font-weight:700;color:var(--ink)}
 .sv-item-tile__price{font-size:12px;color:var(--yellow);font-weight:700;margin-top:2px}
@@ -510,7 +512,8 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
   .sv-equip-main{display:flex;flex-direction:column;flex:none;gap:10px;overflow:visible}
   .sv-cat-sidebar{flex-direction:row;flex-shrink:0;min-height:46px;align-items:center;overflow-x:auto;padding:6px;gap:6px}
   .sv-cat-btn{white-space:nowrap;padding:7px 12px;font-size:13px;flex-shrink:0}
-  .sv-equip-columns{grid-template-columns:1fr;overflow:visible}
+  .sv-equip-columns{grid-template-columns:1fr;gap:12px;overflow:visible}
+  .sv-equip-lines{display:none}
 
   /* Subview 2: Phù hiệu mobile */
   .sv-ench-canvas{min-height:360px;padding:24px 12px;gap:54px}

@@ -44,6 +44,148 @@ const ARCANA_COLORS = [
 const ARCANA_LEVEL_NUM = { "Cấp I": 1, "Cấp II": 2, "Cấp III": 3 };
 const ARCANA_LEVEL_ROMAN = { 1: "I", 2: "II", 3: "III" };
 
+// Equipment component recipes: itemSlug -> array of direct component slugs (AoV VN)
+const EQUIPMENT_RECIPES = {
+  // Tốc độ (Boots)
+  "giay-du-muc": ["giay-thep"],
+  "giay-hermes": ["giay-thep"],
+  "giay-ho-ve": ["giay-thep"],
+  "giay-kien-cuong": ["giay-thep"],
+  "giay-phu-thuy": ["giay-thep"],
+  "giay-thuat-si": ["giay-thep"],
+  // Đi rừng (Jungle)
+  "cung-gio-loc": ["rua-tho-san"],
+  "dao-truy-kich": ["rua-tho-san"],
+  "guom-hien-te": ["rua-tho-san"],
+  "riu-gnoll": ["rua-tho-san"],
+  "cung-bao-to": ["cung-gio-loc"],
+  "kiem-truy-hon": ["dao-truy-kich"],
+  "guom-loki": ["guom-hien-te"],
+  "riu-leviathan": ["riu-gnoll"],
+  // Trợ thủ (Support)
+  "hoa-he-bao-thach": ["nguyen-to-bao-thach"],
+  "tho-he-bao-thach": ["nguyen-to-bao-thach"],
+  "dai-dia-than-toc": ["tho-he-bao-thach"],
+  "dai-dia-hoi-huyet": ["tho-he-bao-thach"],
+  "dai-dia-ma-nhan": ["tho-he-bao-thach"],
+  "dai-dia-mo-troi": ["tho-he-bao-thach"],
+  "dai-dia-than-khien": ["tho-he-bao-thach"],
+  "liet-hoa-hoi-huyet": ["hoa-he-bao-thach"],
+  "liet-hoa-ma-nhan": ["hoa-he-bao-thach"],
+  "liet-hoa-mo-troi": ["hoa-he-bao-thach"],
+  "liet-hoa-than-khien": ["hoa-he-bao-thach"],
+  "liet-hoa-than-toc": ["hoa-he-bao-thach"],
+  // Công (Physical) - Tier 2
+  "chuy-co": ["kiem-ngan", "dao-gam"],
+  "dao-truy-hon": ["kiem-dai", "chuy-mau"],
+  "guom-uriel": ["kiem-dai"],
+  "huyet-anh-dao": ["kiem-ngan", "chuy-mau"],
+  "huyet-cung": ["kiem-ngan", "chuy-mau"],
+  "liem-doat-menh": ["kiem-dai", "chuy-xich"],
+  "phi-tieu": ["kiem-ngan", "dao-gam"],
+  "song-dao": ["dao-gam", "gang-tay"],
+  "thuong-dau-si": ["kiem-ngan", "chuy-xich"],
+  // Công (Physical) - Tier 3
+  "chuy-bang-suong": ["chuy-co", "kiem-dai"],
+  "cung-ta-ma": ["huyet-cung", "gang-tay"],
+  "diet-than-cung": ["phi-tieu", "dao-gam", "gang-tay"],
+  "guom-sam-set": ["phi-tieu", "dao-gam"],
+  "kiem-fafnir": ["huyet-anh-dao", "dao-gam"],
+  "kiem-muramasa": ["thuong-dau-si", "kiem-ngan"],
+  "nanh-fenrir": ["kiem-dai", "chuy-xich"],
+  "phuc-hop-kiem": ["chuy-co", "huyet-anh-dao"],
+  "quy-kiem": ["huyet-anh-dao", "chuy-xich"],
+  "song-dao-bao-tap": ["song-dao", "dao-gam"],
+  "thanh-kiem": ["kiem-dai", "gang-tay"],
+  "thuong-khung-kiem": ["kiem-dai", "chuy-xich"],
+  "thuong-longinus": ["thuong-dau-si", "kiem-ngan"],
+  "thuong-xuyen-pha": ["thuong-dau-si", "chuy-xich"],
+  "vuot-hung-tan": ["song-dao", "gang-tay"],
+  "xa-nhat-cung": ["huyet-cung", "phi-tieu"],
+  // Phép (Magic) - Tier 2
+  "cau-chiem-tinh": ["sach-phep", "nhan-lapis"],
+  "day-chuyen-luc-bao": ["day-chuyen-ma-thuat", "nhan-ma-phap"],
+  "guom-nguyen-to": ["sach-phep", "nhan-ma-phap"],
+  "huyet-truong": ["sach-phep", "sach-co"],
+  "mat-na-ma-quai": ["sach-phep", "sach-co"],
+  "phuong-hoang-le": ["nhan-lapis", "sach-phep"],
+  "sach-truy-hon": ["sach-co", "nhan-ma-phap"],
+  "so-ma-thuat": ["sach-phep"],
+  "truong-hon-mang": ["sach-co", "sach-phep"],
+  "vong-duc-hanh": ["day-chuyen-ma-thuat", "sach-phep"],
+  // Phép (Magic) - Tier 3
+  "bang-nhan-skadi": ["so-ma-thuat", "nhan-lapis"],
+  "guom-hien-triet": ["so-ma-thuat", "nhan-ma-phap"],
+  "guom-tan-the": ["guom-nguyen-to", "so-ma-thuat"],
+  "ma-phap-truong-bao": ["so-ma-thuat", "nhan-lapis"],
+  "mat-na-berith": ["mat-na-ma-quai", "nhan-ma-phap"],
+  "ngoc-dai-phap-su": ["phuong-hoang-le", "so-ma-thuat"],
+  "qua-cau-bang-suong": ["so-ma-thuat", "nhan-ma-phap"],
+  "quyen-truong-rhea": ["huyet-truong", "nhan-ma-phap"],
+  "sach-thanh": ["so-ma-thuat", "sach-co"],
+  "thap-tu-kiem": ["guom-nguyen-to", "sach-co"],
+  "the-uoc-carano": ["cau-chiem-tinh", "so-ma-thuat"],
+  "truong-bang": ["so-ma-thuat", "sach-co"],
+  "truong-bung-no": ["so-ma-thuat", "sach-co"],
+  "vuong-mien-hecate": ["so-ma-thuat", "sach-co"],
+  "xuyen-tam-lenh": ["mat-na-ma-quai", "so-ma-thuat"],
+  // Thủ (Defense) - Tier 2
+  "dai-khang-phep": ["gang-giac-dau", "nhan-hong-ngoc"],
+  "gang-bach-kim": ["giap-nhe", "nhan-hong-ngoc"],
+  "giap-chan": ["giap-nhe", "bua-suc-manh"],
+  "giap-cuong-no": ["giap-nhe", "day-chuyen-hong-ngoc"],
+  "giap-hiep-si": ["giap-nhe"],
+  "giap-thong-kho": ["giap-nhe", "day-chuyen-hong-ngoc"],
+  "hercule-thinh-no": ["giap-nhe", "gang-giac-dau"],
+  "tim-incubus": ["giap-nhe", "nhan-hong-ngoc"],
+  // Thủ (Defense) - Tier 3
+  "ao-choang-bang-gia": ["gang-bach-kim", "giap-nhe"],
+  "ao-choang-than-ra": ["tim-incubus", "day-chuyen-hong-ngoc"],
+  "giap-gaia": ["dai-khang-phep", "day-chuyen-hong-ngoc"],
+  "giap-ho-menh": ["giap-nhe", "gang-giac-dau"],
+  "huan-chuong-troy": ["dai-khang-phep", "bua-suc-manh"],
+  "khien-huyen-thoai": ["giap-hiep-si", "giap-nhe"],
+  "khien-that-truyen": ["giap-hiep-si", "day-chuyen-hong-ngoc"],
+  "nham-thuan": ["gang-bach-kim", "day-chuyen-hong-ngoc"],
+  "phu-chu-truong-sinh": ["bua-suc-manh", "day-chuyen-hong-ngoc"],
+};
+
+function getRecipeGraph(selectedSlug) {
+  const related = new Set();
+  const edges = [];
+  if (!selectedSlug) return { related, edges };
+  related.add(selectedSlug);
+
+  // Ancestors (components leading into selectedSlug)
+  const upQueue = [selectedSlug];
+  while (upQueue.length) {
+    const cur = upQueue.shift();
+    for (const comp of EQUIPMENT_RECIPES[cur] || []) {
+      edges.push([comp, cur]);
+      if (!related.has(comp)) {
+        related.add(comp);
+        upQueue.push(comp);
+      }
+    }
+  }
+
+  // Descendants (upgrades built from selectedSlug)
+  const downQueue = [selectedSlug];
+  while (downQueue.length) {
+    const cur = downQueue.shift();
+    for (const [parent, comps] of Object.entries(EQUIPMENT_RECIPES)) {
+      if (comps.includes(cur)) {
+        edges.push([cur, parent]);
+        if (!related.has(parent)) {
+          related.add(parent);
+          downQueue.push(parent);
+        }
+      }
+    }
+  }
+  return { related, edges };
+}
+
 const state = {
   data: { heroes: [], equipments: [], arcanas: [], enchantments: [], talents: [] },
   maps: { heroes: {}, equipments: {}, arcanas: {}, enchantments: {}, talents: {} },
@@ -831,9 +973,62 @@ function openEquipmentSubView(initialSlotIdx = null) {
         `;
       }
 
+      function drawRecipeLines() {
+        const cols = document.getElementById("svEquipColumns");
+        const svg = document.getElementById("svEquipLines");
+        if (!cols || !svg) return;
+        const { related, edges } = getRecipeGraph(inspectedItem?.slug);
+
+        cols.querySelectorAll(".sv-item-tile").forEach((el) => {
+          const sl = el.dataset.slug;
+          el.classList.toggle("selected", sl === inspectedItem?.slug);
+          el.classList.toggle("related", sl !== inspectedItem?.slug && related.has(sl));
+        });
+
+        svg.setAttribute("width", cols.scrollWidth);
+        svg.setAttribute("height", cols.scrollHeight);
+        svg.innerHTML = "";
+        if (!edges.length) return;
+
+        const cRect = cols.getBoundingClientRect();
+        const scrollTop = cols.scrollTop;
+        const scrollLeft = cols.scrollLeft;
+
+        edges.forEach(([fromSlug, toSlug]) => {
+          const a = cols.querySelector(`.sv-item-tile[data-slug="${fromSlug}"]`);
+          const b = cols.querySelector(`.sv-item-tile[data-slug="${toSlug}"]`);
+          if (!a || !b) return;
+          const ar = a.getBoundingClientRect();
+          const br = b.getBoundingClientRect();
+          const x1 = ar.right - cRect.left + scrollLeft;
+          const y1 = ar.top + ar.height / 2 - cRect.top + scrollTop;
+          const x2 = br.left - cRect.left + scrollLeft;
+          const y2 = br.top + br.height / 2 - cRect.top + scrollTop;
+          const midX = x1 + (x2 - x1) * 0.5;
+
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", `M ${x1} ${y1} H ${midX} V ${y2} H ${x2}`);
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", "#FFE15A");
+          path.setAttribute("stroke-width", "2.2");
+          path.setAttribute("stroke-opacity", "0.85");
+          path.setAttribute("stroke-linejoin", "round");
+          svg.appendChild(path);
+
+          for (const [cx, cy] of [[x1, y1], [x2, y2]]) {
+            const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            dot.setAttribute("cx", cx);
+            dot.setAttribute("cy", cy);
+            dot.setAttribute("r", "3.5");
+            dot.setAttribute("fill", "#FFE15A");
+            svg.appendChild(dot);
+          }
+        });
+      }
+
       function drawColumns() {
         const cols = document.getElementById("svEquipColumns");
-        cols.innerHTML = "";
+        cols.innerHTML = `<svg id="svEquipLines" class="sv-equip-lines"></svg>`;
         const q = query.toLowerCase();
         const filtered = state.data.equipments.filter((it) => {
           if (q) return `${it.name} ${(it.effects || []).join(" ")}`.toLowerCase().includes(q);
@@ -849,6 +1044,7 @@ function openEquipmentSubView(initialSlotIdx = null) {
             .forEach((it) => {
               const tile = document.createElement("div");
               tile.className = `sv-item-tile${inspectedItem?.slug === it.slug ? " selected" : ""}`;
+              tile.dataset.slug = it.slug;
               tile.draggable = true;
               tile.innerHTML = `
                 <img src="./${it.icon}" alt="${escapeHtml(it.name)}" loading="lazy" draggable="false" />
@@ -863,10 +1059,12 @@ function openEquipmentSubView(initialSlotIdx = null) {
               tile.addEventListener("mouseenter", () => {
                 inspectedItem = it;
                 drawDetail();
+                drawRecipeLines();
               });
               tile.addEventListener("click", () => {
                 inspectedItem = it;
                 drawDetail();
+                drawRecipeLines();
                 const targetIdx = activeSlot;
                 const targetEl = document.querySelector(`.sv-equip-slot[data-slot-idx="${targetIdx}"]`);
                 const imgEl = tile.querySelector("img");
@@ -885,6 +1083,7 @@ function openEquipmentSubView(initialSlotIdx = null) {
             });
           cols.appendChild(col);
         });
+        requestAnimationFrame(drawRecipeLines);
       }
 
       drawTopSlots();
@@ -2044,9 +2243,30 @@ async function renderBuildCardCanvas() {
   await drawCircleImg(rx + 56, 614, 23, talent?.icon, "#FFE15A");
   if (talent?.description) {
     ctx.fillStyle = "#a39d90";
-    ctx.font = "500 13px BVP, sans-serif";
-    const desc = talent.description.length > 82 ? talent.description.slice(0, 82) + "…" : talent.description;
-    ctx.fillText(desc, rx + 96, 619);
+    ctx.font = "500 12.5px BVP, sans-serif";
+    const maxW = rw - 116;
+    const words = talent.description.split(/\s+/);
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width <= maxW) {
+        cur = test;
+      } else {
+        if (lines.length === 1) {
+          let trimmed = cur;
+          while (trimmed && ctx.measureText(trimmed + "…").width > maxW) trimmed = trimmed.slice(0, -1);
+          lines.push(trimmed + "…");
+          cur = "";
+          break;
+        }
+        lines.push(cur);
+        cur = w;
+      }
+    }
+    if (cur && lines.length < 2) lines.push(cur);
+    const startY = lines.length === 2 ? 606 : 618;
+    lines.forEach((ln, idx) => ctx.fillText(ln, rx + 94, startY + idx * 18));
   }
 
   // Footer Bar (matching Tier List Maker with real logo & BVP font)
