@@ -261,7 +261,7 @@
     "color": "Ngọc Đỏ",
     "level": "Cấp III",
     "stats": [
-      "Công vậy lý +2.5",
+      "Công vật lý +2.5",
       "Hút máu +0.5%"
     ],
     "icon": "arcanas/do-iii-cong-vat-ly-hut-mau.webp"
@@ -923,7 +923,7 @@
   },
   {
     "slug": "xanh-iii-mau-toi-da-giam-hoi-chieu",
-    "name": "Xanh III Máu tối đa/Giám hồi chiêu",
+    "name": "Xanh III Máu tối đa/Giảm hồi chiêu",
     "color": "Ngọc Xanh",
     "level": "Cấp III",
     "stats": [
