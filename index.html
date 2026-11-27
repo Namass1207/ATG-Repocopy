@@ -79,10 +79,16 @@
 
           <!-- Left: Hero Showcase -->
           <div class="hero-stage">
-            <div class="hero-stage__frame" id="heroStageFrame">
+            <div class="hero-stage__frame" id="heroStageFrame" title="Kéo ảnh để căn mặt tướng • Cuộn chuột để zoom">
               <img id="heroSplashBg" class="hidden" alt="">
-              <img id="heroSplashMain" class="hero-stage__splash" alt="Hero Splash">
+              <img id="heroSplashMain" class="hero-stage__splash" alt="Hero Splash" draggable="false">
               <div class="hero-stage__floor"></div>
+              <div class="hero-crop-controls" id="heroCropControls">
+                <button type="button" id="btnZoomOut" title="Thu nhỏ">−</button>
+                <span id="zoomLabel">100%</span>
+                <button type="button" id="btnZoomIn" title="Phóng to">+</button>
+                <button type="button" id="btnZoomReset" title="Đặt lại vị trí">↺</button>
+              </div>
             </div>
             <button id="btnHeroInfo" class="hero-nameplate" title="Xem chi tiết kỹ năng tướng">
               <span class="hero-nameplate__icon" id="heroRoleIcon">⚔</span>

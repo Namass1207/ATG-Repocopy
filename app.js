@@ -4,6 +4,7 @@
 
 const STORAGE_KEY_PRESETS = "atg_aov_presets_v1";
 const STORAGE_KEY_SAVED = "atg_aov_saved_builds_v1";
+const STORAGE_KEY_CROPS = "atg_aov_hero_crops_v1";
 const ATG_BRAND = {
   short: "ATG",
   full: "AoV Tactics & Guides",
@@ -50,6 +51,7 @@ const state = {
   activePresetIdx: 0,
   presetsByHero: {},
   savedBuilds: [],
+  heroCrops: {}, // { [heroSlug]: { x: 50, y: 18, scale: 1 } }
   soundEnabled: true,
   currentSubView: null,
 };
@@ -356,12 +358,32 @@ function renderHeroRail() {
   }
 }
 
+function getHeroCrop(slug = state.heroSlug) {
+  if (!state.heroCrops[slug]) state.heroCrops[slug] = { x: 50, y: 18, scale: 1 };
+  return state.heroCrops[slug];
+}
+
+function persistHeroCrops() {
+  try { localStorage.setItem(STORAGE_KEY_CROPS, JSON.stringify(state.heroCrops)); } catch {}
+}
+
+function applyHeroCrop() {
+  const crop = getHeroCrop();
+  const img = document.getElementById("heroSplashMain");
+  if (!img) return;
+  img.style.objectPosition = `${crop.x}% ${crop.y}%`;
+  img.style.transform = `scale(${crop.scale})`;
+  const lbl = document.getElementById("zoomLabel");
+  if (lbl) lbl.textContent = `${Math.round(crop.scale * 100)}%`;
+}
+
 function renderHeroStage(animate = false) {
   const hero = state.maps.heroes[state.heroSlug] || state.data.heroes[0];
   if (!hero) return;
   document.getElementById("heroSplashBg").src = `./${hero.splash}`;
   const mainImg = document.getElementById("heroSplashMain");
   mainImg.src = `./${hero.splash}`;
+  applyHeroCrop();
   if (animate) {
     mainImg.classList.remove("hero-anim-enter");
     void mainImg.offsetWidth;
@@ -1549,13 +1571,16 @@ async function renderBuildCardCanvas() {
   if (hero?.splash) {
     const splash = await loadImg(`./${hero.splash}`);
     if (splash) {
+      const crop = getHeroCrop(state.heroSlug);
       ctx.save();
       drawRoundedRect(ctx, 44, 124, 548, 520, 14);
       ctx.clip();
-      const scale = Math.max(548 / splash.width, 520 / splash.height);
-      const dw = splash.width * scale;
-      const dh = splash.height * scale;
-      ctx.drawImage(splash, 44 + (548 - dw) / 2, 124 + (520 - dh) / 4, dw, dh);
+      const baseScale = Math.max(548 / splash.width, 520 / splash.height);
+      const dw = splash.width * baseScale * crop.scale;
+      const dh = splash.height * baseScale * crop.scale;
+      const dx = 44 + (548 - dw) * (crop.x / 100);
+      const dy = 124 + (520 - dh) * (crop.y / 100);
+      ctx.drawImage(splash, dx, dy, dw, dh);
       const fade = ctx.createLinearGradient(0, 420, 0, 644);
       fade.addColorStop(0, "rgba(13,13,15,0)");
       fade.addColorStop(1, "rgba(13,13,15,0.92)");
@@ -1731,6 +1756,69 @@ function bindEvents() {
       else if (target === "talents") openTalentSubView();
     });
   });
+
+  // Hero Splash Pan & Zoom Controls
+  const frame = document.getElementById("heroStageFrame");
+  if (frame) {
+    let dragging = false, startX = 0, startY = 0, origX = 50, origY = 18;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    frame.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("#heroCropControls")) return;
+      dragging = true;
+      frame.classList.add("dragging");
+      frame.setPointerCapture(e.pointerId);
+      const c = getHeroCrop();
+      startX = e.clientX; startY = e.clientY;
+      origX = c.x; origY = c.y;
+    });
+    frame.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const c = getHeroCrop();
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      c.x = clamp(origX - dx * 0.28, 0, 100);
+      c.y = clamp(origY - dy * 0.28, 0, 100);
+      applyHeroCrop();
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      frame.classList.remove("dragging");
+      persistHeroCrops();
+    };
+    frame.addEventListener("pointerup", endDrag);
+    frame.addEventListener("pointercancel", endDrag);
+
+    frame.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const c = getHeroCrop();
+      c.scale = clamp(+(c.scale + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2), 1, 2.6);
+      applyHeroCrop();
+      persistHeroCrops();
+    }, { passive: false });
+
+    document.getElementById("btnZoomIn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      playSfx("click");
+      const c = getHeroCrop();
+      c.scale = clamp(+(c.scale + 0.15).toFixed(2), 1, 2.6);
+      applyHeroCrop(); persistHeroCrops();
+    });
+    document.getElementById("btnZoomOut")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      playSfx("click");
+      const c = getHeroCrop();
+      c.scale = clamp(+(c.scale - 0.15).toFixed(2), 1, 2.6);
+      applyHeroCrop(); persistHeroCrops();
+    });
+    document.getElementById("btnZoomReset")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      playSfx("click");
+      state.heroCrops[state.heroSlug] = { x: 50, y: 18, scale: 1 };
+      applyHeroCrop(); persistHeroCrops();
+    });
+  }
 
   document.getElementById("btnSubViewBack").addEventListener("click", closeSubView);
   document.getElementById("btnOpenHeroModal")?.addEventListener("click", openHeroModal);
@@ -1912,6 +2000,8 @@ async function init() {
       if (savedP) state.presetsByHero = JSON.parse(savedP);
       const savedB = localStorage.getItem(STORAGE_KEY_SAVED);
       if (savedB) state.savedBuilds = JSON.parse(savedB);
+      const savedC = localStorage.getItem(STORAGE_KEY_CROPS);
+      if (savedC) state.heroCrops = JSON.parse(savedC);
     } catch {}
 
     if (!state.maps.heroes[state.heroSlug] && heroes.length) {
