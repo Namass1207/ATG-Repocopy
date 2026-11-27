@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuẩn bị — ATG Build Studio (Liên Quân Mobile)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="arena-app">
+    <!-- Atmospheric Hero Backdrop -->
+    <div class="arena-backdrop">
+      <img id="heroSplashBg" class="arena-backdrop__img" alt="" />
+      <div class="arena-backdrop__vignette"></div>
+      <div class="arena-backdrop__glow"></div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar__left">
+        <button id="btnResetBuild" class="icon-back-btn" title="Đặt lại phương án hiện tại">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div class="topbar__title-wrap">
+          <h1 class="topbar__title">Chuẩn bị</h1>
+          <span class="topbar__subtitle">ATG Build Studio</span>
+        </div>
+      </div>
+
+      <!-- Preset Tabs (1..5 + rename) -->
+      <div class="topbar__presets" id="presetBar">
+        <div id="presetTabs" class="preset-tabs"></div>
+        <button id="btnRenamePreset" class="preset-edit-btn" title="Đổi tên phương án">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Stage -->
+    <main class="stage">
+      <!-- Left Vertical Hero Rail -->
+      <aside class="hero-rail">
+        <div id="heroRailList" class="hero-rail__list"></div>
+        <button id="btnOpenHeroModal" class="hero-rail__switch" title="Tìm & chọn tất cả 130 tướng">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+        </button>
+      </aside>
+
+      <!-- Center Hero Showcase -->
+      <section class="hero-stage">
+        <div class="hero-stage__frame">
+          <img id="heroSplashMain" class="hero-stage__splash" alt="Hero Splash" />
+          <div class="hero-stage__floor"></div>
+        </div>
+        <button id="btnHeroInfo" class="hero-nameplate" title="Xem chi tiết kỹ năng tướng">
+          <span class="hero-nameplate__icon" id="heroRoleIcon">⚔</span>
+          <span class="hero-nameplate__name" id="heroNameDisplay">Triệu Vân</span>
+          <span class="hero-nameplate__role" id="heroRoleDisplay">Đấu sĩ</span>
+        </button>
+      </section>
+
+      <!-- Right Build Loadout Panel -->
+      <section class="loadout-panel">
+        <!-- 1. Trang bị -->
+        <div class="loadout-card" id="cardEquipments">
+          <div class="loadout-card__header">
+            <span class="loadout-card__label">Trang bị</span>
+            <span class="loadout-card__meta" id="equipTotalGold">0 vàng</span>
+          </div>
+          <div class="loadout-card__body">
+            <div class="equip-slots" id="equipSlots"></div>
+            <button class="card-chevron" data-open="equipments" title="Chọn trang bị">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Phù hiệu -->
+        <div class="loadout-card" id="cardEnchantments">
+          <div class="loadout-card__header">
+            <span class="loadout-card__label">Phù hiệu</span>
+            <span class="loadout-card__meta" id="enchFactionLabel">Chưa chọn</span>
+          </div>
+          <div class="loadout-card__body">
+            <div class="ench-preview" id="enchPreview"></div>
+            <button class="card-chevron" data-open="enchantments" title="Chọn phù hiệu">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Ngọc -->
+        <div class="loadout-card" id="cardArcanas">
+          <div class="loadout-card__header">
+            <span class="loadout-card__label">Ngọc</span>
+            <span class="loadout-card__meta" id="arcanaCountLabel">0/30 viên</span>
+          </div>
+          <div class="loadout-card__body">
+            <div class="arcana-preview" id="arcanaPreview"></div>
+            <div class="card-actions-right">
+              <button id="btnViewArcanaStats" class="eye-btn" title="Xem tổng chỉ số ngọc">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+              <button class="card-chevron" data-open="arcanas" title="Chọn bảng ngọc">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Phụ trợ -->
+        <div class="loadout-card" id="cardTalents">
+          <div class="loadout-card__header">
+            <span class="loadout-card__label">Phụ trợ</span>
+            <span class="loadout-card__meta" id="talentNameLabel">Chưa chọn</span>
+          </div>
+          <div class="loadout-card__body">
+            <div class="talent-preview" id="talentPreview"></div>
+            <button class="card-chevron" data-open="talents" title="Chọn phép bổ trợ">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="action-bar">
+          <button id="btnSavedList" class="btn-secondary" title="Quản lý các phương án đã lưu">
+            <span>Đã lưu</span>
+            <span id="savedBadge" class="badge">0</span>
+          </button>
+          <button id="btnSaveBuild" class="btn-secondary" title="Lưu phương án vào trình duyệt">
+            Lưu
+          </button>
+          <div class="dropdown-wrap">
+            <button id="btnCopyMenu" class="btn-secondary">
+              Copy ▾
+            </button>
+            <div id="copyDropdown" class="dropdown-menu hidden">
+              <button id="btnCopyText">📋 Copy văn bản phương án</button>
+              <button id="btnCopyLink">🔗 Copy link chia sẻ</button>
+              <button id="btnCopyImage">🖼️ Copy ảnh PNG vào bộ nhớ tạm</button>
+            </div>
+          </div>
+          <div class="dropdown-wrap">
+            <button id="btnDownloadMenu" class="btn-gold">
+              Tải về ▾
+            </button>
+            <div id="downloadDropdown" class="dropdown-menu dropdown-menu--right hidden">
+              <button id="btnDownloadPng">🖼️ Tải ảnh phương án (.PNG)</button>
+              <button id="btnDownloadJson">📄 Tải file dữ liệu (.JSON)</button>
+              <button id="btnImportJson">📥 Nhập từ file (.JSON)</button>
+            </div>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reusable Picker Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Chọn</h2>
+        <button id="btnCloseModal" class="modal-close" aria-label="Đóng">✕</button>
+      </div>
+      <div id="modalToolbar" class="modal-toolbar"></div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Tooltip -->
+  <div id="tooltip" class="tooltip hidden"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
