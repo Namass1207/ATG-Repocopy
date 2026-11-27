@@ -1,0 +1,946 @@
+[
+  {
+    "slug": "do-i-cong-phep",
+    "name": "ĐỎ I CÔNG PHÉP",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp I",
+    "stats": [],
+    "icon": "arcanas/do-i-cong-phep.webp"
+  },
+  {
+    "slug": "do-i-cong-phep-toc-danh",
+    "name": "ĐỎ I CÔNG PHÉP/TỐC ĐÁNH",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp I",
+    "stats": [
+      "Công phép +1.3",
+      "Tốc đánh +0.2%"
+    ],
+    "icon": "arcanas/do-i-cong-phep-toc-danh.webp"
+  },
+  {
+    "slug": "do-i-cong-vat-ly",
+    "name": "ĐỎ I CÔNG VẬT LÝ",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp I",
+    "stats": [
+      "Công vật lý +1"
+    ],
+    "icon": "arcanas/do-i-cong-vat-ly.webp"
+  },
+  {
+    "slug": "do-i-cong-vat-ly-hut-mau",
+    "name": "ĐỎ I CÔNG VẬT LÝ/HÚT MÁU",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp I",
+    "stats": [
+      "Công vật lý +0.8",
+      "Hút máu +0.2%"
+    ],
+    "icon": "arcanas/do-i-cong-vat-ly-hut-mau.webp"
+  },
+  {
+    "slug": "do-i-cong-vat-ly-xuyen-giap",
+    "name": "ĐỎ I CÔNG VẬT LÝ/XUYÊN GIÁP",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp I",
+    "stats": [
+      "Công vật lý +0.6",
+      "Xuyên giáp +1.1"
+    ],
+    "icon": "arcanas/do-i-cong-vat-ly-xuyen-giap.webp"
+  },
+  {
+    "slug": "do-i-cong-xuyen-giap-phep",
+    "name": "ĐỎ I CÔNG/XUYÊN GIÁP PHÉP",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp I",
+    "stats": [
+      "Công phép +1.3",
+      "Xuyên giáp phép +0.7"
+    ],
+    "icon": "arcanas/do-i-cong-xuyen-giap-phep.webp"
+  },
+  {
+    "slug": "do-i-toc-danh-mau-giap",
+    "name": "ĐỎ I TỐC ĐÁNH/MÁU/GIÁP",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp I",
+    "stats": [
+      "Giáp +0.7",
+      "Máu tối đa +10.1",
+      "Tốc đánh +0.3%"
+    ],
+    "icon": "arcanas/do-i-toc-danh-mau-giap.webp"
+  },
+  {
+    "slug": "do-i-toc-danh-ty-le-chi-mang",
+    "name": "ĐỎ I TỐC ĐÁNH/TỶ LỆ CHÍ MẠNG",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp I",
+    "stats": [
+      "Tỷ lệ chí mạng +0.2%",
+      "Tốc đánh +0.5%"
+    ],
+    "icon": "arcanas/do-i-toc-danh-ty-le-chi-mang.webp"
+  },
+  {
+    "slug": "do-i-ty-le-chi-mang",
+    "name": "ĐỎ I TỶ LỆ CHÍ MẠNG",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp I",
+    "stats": [
+      "Tỷ lệ chí mạng +0.5%"
+    ],
+    "icon": "arcanas/do-i-ty-le-chi-mang.webp"
+  },
+  {
+    "slug": "do-i-ty-le-sat-thuong-chi-mang",
+    "name": "ĐỎ I TỶ LỆ/SÁT THƯƠNG CHÍ MẠNG",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp I",
+    "stats": [
+      "Tỷ lệ chí mạng +0.2%",
+      "Sát thương chí mạng +1.1%"
+    ],
+    "icon": "arcanas/do-i-ty-le-sat-thuong-chi-mang.webp"
+  },
+  {
+    "slug": "do-ii-cong-phep",
+    "name": "Đỏ II Công phép",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp II",
+    "stats": [
+      "Công phép +3.3"
+    ],
+    "icon": "arcanas/do-ii-cong-phep.webp"
+  },
+  {
+    "slug": "do-ii-cong-phep-toc-danh",
+    "name": "Đỏ II Công phép/Tốc đánh",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp II",
+    "stats": [
+      "Công phép +2.6",
+      "Tốc đánh +0.4%"
+    ],
+    "icon": "arcanas/do-ii-cong-phep-toc-danh.webp"
+  },
+  {
+    "slug": "do-ii-cong-phep-xuyen-giap-phep",
+    "name": "Đỏ II Công phép/Xuyên giáp phép",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp II",
+    "stats": [
+      "Công phép +2.6",
+      "Xuyên giáp phép +1.5%"
+    ],
+    "icon": "arcanas/do-ii-cong-phep-xuyen-giap-phep.webp"
+  },
+  {
+    "slug": "do-ii-cong-vat-ly",
+    "name": "Đỏ II Công vật lý",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp II",
+    "stats": [
+      "Công vật lý +2"
+    ],
+    "icon": "arcanas/do-ii-cong-vat-ly.webp"
+  },
+  {
+    "slug": "do-ii-cong-vat-ly-hut-mau",
+    "name": "Đỏ II Công vật lý/Hút máu",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp II",
+    "stats": [
+      "Công vật lý +1.6",
+      "Hút máu +0.3%"
+    ],
+    "icon": "arcanas/do-ii-cong-vat-ly-hut-mau.webp"
+  },
+  {
+    "slug": "do-ii-cong-vat-ly-xuyen-giap",
+    "name": "Đỏ II Công vật lý/Xuyên giáp",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp II",
+    "stats": [
+      "Công vật lý +1.3",
+      "Xuyên giáp +2.3"
+    ],
+    "icon": "arcanas/do-ii-cong-vat-ly-xuyen-giap.webp"
+  },
+  {
+    "slug": "do-ii-ti-le-chi-mang-sat-thuong-chi-mang",
+    "name": "Đỏ II Tỉ lệ chí mạng/Sát thương chí mạng",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp II",
+    "stats": [
+      "Tỷ lệ chí mạng +0.4%",
+      "Sát thương chí mạng +2.3%"
+    ],
+    "icon": "arcanas/do-ii-ti-le-chi-mang-sat-thuong-chi-mang.webp"
+  },
+  {
+    "slug": "do-ii-ti-le-chi-mang1",
+    "name": "Đỏ II Tỉ lệ chí mạng1",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp II",
+    "stats": [
+      "Tỷ lệ chí mạng +1%"
+    ],
+    "icon": "arcanas/do-ii-ti-le-chi-mang1.webp"
+  },
+  {
+    "slug": "do-ii-toc-danh-mau-giap",
+    "name": "Đỏ II Tốc đánh/Máu/Giáp",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp II",
+    "stats": [
+      "Tốc đánh +0.6%",
+      "Máu tối đa +21.1",
+      "Giáp +1.4"
+    ],
+    "icon": "arcanas/do-ii-toc-danh-mau-giap.webp"
+  },
+  {
+    "slug": "do-ii-toc-danh-ty-le-chi-mang",
+    "name": "Đỏ II Tốc đánh/Tỷ lệ chí mạng",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp II",
+    "stats": [
+      "Tốc đánh +1%",
+      "Tỷ lệ chí mạng +0.3%"
+    ],
+    "icon": "arcanas/do-ii-toc-danh-ty-le-chi-mang.webp"
+  },
+  {
+    "slug": "do-iii-cong-phep",
+    "name": "Đỏ III Công phép",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp III",
+    "stats": [
+      "Công phép +5.3"
+    ],
+    "icon": "arcanas/do-iii-cong-phep.webp"
+  },
+  {
+    "slug": "do-iii-cong-phep-toc-danh",
+    "name": "Đỏ III Công phép/Tốc đánh",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp III",
+    "stats": [
+      "Công phép +4.2",
+      "Tốc đánh +0.6%"
+    ],
+    "icon": "arcanas/do-iii-cong-phep-toc-danh.webp"
+  },
+  {
+    "slug": "do-iii-cong-phep-xuyen-thu-phep",
+    "name": "Đỏ III Công phép/Xuyên thủ phép",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp III",
+    "stats": [
+      "Công phép +4.2",
+      "Xuyên giáp phép +2.4"
+    ],
+    "icon": "arcanas/do-iii-cong-phep-xuyen-thu-phep.webp"
+  },
+  {
+    "slug": "do-iii-cong-vat-ly",
+    "name": "Đỏ III Công Vật lý",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp III",
+    "stats": [
+      "Công vật lý +3.2"
+    ],
+    "icon": "arcanas/do-iii-cong-vat-ly.webp"
+  },
+  {
+    "slug": "do-iii-cong-vat-ly-hut-mau",
+    "name": "Đỏ III Công vật lý/Hút máu",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp III",
+    "stats": [
+      "Công vậy lý +2.5",
+      "Hút máu +0.5%"
+    ],
+    "icon": "arcanas/do-iii-cong-vat-ly-hut-mau.webp"
+  },
+  {
+    "slug": "do-iii-cong-vat-ly-xuyen-giap",
+    "name": "Đỏ III Công vật lý/Xuyên giáp",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp III",
+    "stats": [
+      "Công vật lý +2",
+      "Xuyên giáp +3.6"
+    ],
+    "icon": "arcanas/do-iii-cong-vat-ly-xuyen-giap.webp"
+  },
+  {
+    "slug": "do-iii-ti-le-chi-mang",
+    "name": "Đỏ III Tỉ lệ chí mạng",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp III",
+    "stats": [
+      "Tỷ lệ chí mạng +1.6%"
+    ],
+    "icon": "arcanas/do-iii-ti-le-chi-mang.webp"
+  },
+  {
+    "slug": "do-iii-ti-le-chi-mang-sat-thuong-chi-mang",
+    "name": "Đỏ III Tỉ lệ chí mạng/Sát thương chí mạng",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp III",
+    "stats": [
+      "Tỷ lệ chí mạng +0.7%",
+      "Sát thương chí mạng +3.6%"
+    ],
+    "icon": "arcanas/do-iii-ti-le-chi-mang-sat-thuong-chi-mang.webp"
+  },
+  {
+    "slug": "do-iii-toc-danh-mau-giap",
+    "name": "Đỏ III Tốc đánh/Máu/Giáp",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp III",
+    "stats": [
+      "Tốc đánh +1%",
+      "Máu tối đa +33.7",
+      "Giáp +2.3"
+    ],
+    "icon": "arcanas/do-iii-toc-danh-mau-giap.webp"
+  },
+  {
+    "slug": "do-iii-toc-danh-ti-le-chi-mang",
+    "name": "Đỏ III Tốc đánh/Tỉ lệ chí mạng",
+    "color": "Ngọc Đỏ",
+    "level": "Cấp III",
+    "stats": [
+      "Tốc đánh +1.6%",
+      "Tỷ lệ chí mạng +0.5%"
+    ],
+    "icon": "arcanas/do-iii-toc-danh-ti-le-chi-mang.webp"
+  },
+  {
+    "slug": "tim-i-cong-hut-mau-phep",
+    "name": "Tím I Công/Hút máu phép",
+    "color": "Ngọc Tím",
+    "level": "Cấp I",
+    "stats": [
+      "Công phép +0.7",
+      "Hút máu phép +0.3%"
+    ],
+    "icon": "arcanas/tim-i-cong-hut-mau-phep.webp"
+  },
+  {
+    "slug": "tim-i-cong-vat-ly-toc-chay",
+    "name": "Tím I Công vật lý/Tốc chạy",
+    "color": "Ngọc Tím",
+    "level": "Cấp I",
+    "stats": [
+      "Công vật lý +0.5",
+      "Tốc chạy +0.3%"
+    ],
+    "icon": "arcanas/tim-i-cong-vat-ly-toc-chay.webp"
+  },
+  {
+    "slug": "tim-i-hut-mau",
+    "name": "Tím I Hút máu",
+    "color": "Ngọc Tím",
+    "level": "Cấp I",
+    "stats": [
+      "Hút máu +0.5%"
+    ],
+    "icon": "arcanas/tim-i-hut-mau.webp"
+  },
+  {
+    "slug": "tim-i-hut-mau-giap-phep",
+    "name": "Tím I Hút máu/Giáp phép",
+    "color": "Ngọc Tím",
+    "level": "Cấp I",
+    "stats": [
+      "Giáp phép +1.2",
+      "Hút máu +0.3%"
+    ],
+    "icon": "arcanas/tim-i-hut-mau-giap-phep.webp"
+  },
+  {
+    "slug": "tim-i-hut-mau-phep",
+    "name": "Tím I Hút máu phép",
+    "color": "Ngọc Tím",
+    "level": "Cấp I",
+    "stats": [
+      "Hút máu phép +0.5%"
+    ],
+    "icon": "arcanas/tim-i-hut-mau-phep.webp"
+  },
+  {
+    "slug": "tim-i-mau",
+    "name": "Tím I Máu",
+    "color": "Ngọc Tím",
+    "level": "Cấp I",
+    "stats": [
+      "Máu tối đa +22.5"
+    ],
+    "icon": "arcanas/tim-i-mau.webp"
+  },
+  {
+    "slug": "tim-i-mau-hoi-mau",
+    "name": "Tím I Máu/Hồi máu",
+    "color": "Ngọc Tím",
+    "level": "Cấp I",
+    "stats": [
+      "Máu tối đa +18",
+      "Hồi máu/5s +1.4"
+    ],
+    "icon": "arcanas/tim-i-mau-hoi-mau.webp"
+  },
+  {
+    "slug": "tim-i-mau-hoi-mau-toc-chay",
+    "name": "Tím I Máu/Hồi máu/Tốc chạy",
+    "color": "Ngọc Tím",
+    "level": "Cấp I",
+    "stats": [
+      "Máu tối đa +13.5",
+      "Tốc chạy +0.1%",
+      "Hồi máu/5s +1.6"
+    ],
+    "icon": "arcanas/tim-i-mau-hoi-mau-toc-chay.webp"
+  },
+  {
+    "slug": "tim-i-toc-danh-chay",
+    "name": "Tím I Tốc đánh/chạy",
+    "color": "Ngọc Tím",
+    "level": "Cấp I",
+    "stats": [
+      "Tốc chạy +0.3%",
+      "Tốc đánh +0.3%"
+    ],
+    "icon": "arcanas/tim-i-toc-danh-chay.webp"
+  },
+  {
+    "slug": "tim-i-ty-le-chi-mang-mau",
+    "name": "Tím I Tỷ lệ chí mạng/Máu",
+    "color": "Ngọc Tím",
+    "level": "Cấp I",
+    "stats": [
+      "Máu tối đa +18",
+      "Tỷ lệ chí mạng +0.2%"
+    ],
+    "icon": "arcanas/tim-i-ty-le-chi-mang-mau.webp"
+  },
+  {
+    "slug": "tim-ii-cong-hut-mau-phep",
+    "name": "Tím II Công/Hút máu phép",
+    "color": "Ngọc Tím",
+    "level": "Cấp II",
+    "stats": [
+      "Công phép +1.5",
+      "Hút máu phép +0.6%"
+    ],
+    "icon": "arcanas/tim-ii-cong-hut-mau-phep.webp"
+  },
+  {
+    "slug": "tim-ii-cong-vat-ly-toc-chay",
+    "name": "Tím II Công vật lý/Tốc chạy",
+    "color": "Ngọc Tím",
+    "level": "Cấp II",
+    "stats": [
+      "Công vật lý +1",
+      "Tốc chạy +0.6%"
+    ],
+    "icon": "arcanas/tim-ii-cong-vat-ly-toc-chay.webp"
+  },
+  {
+    "slug": "tim-ii-hut-mau",
+    "name": "Tím II Hút máu",
+    "color": "Ngọc Tím",
+    "level": "Cấp II",
+    "stats": [
+      "Hút máu +1%"
+    ],
+    "icon": "arcanas/tim-ii-hut-mau.webp"
+  },
+  {
+    "slug": "tim-ii-hut-mau-giap-phep",
+    "name": "Tím II Hút máu/Giáp phép",
+    "color": "Ngọc Tím",
+    "level": "Cấp II",
+    "stats": [
+      "Giáp phép +4.1",
+      "Hút máu +1%"
+    ],
+    "icon": "arcanas/tim-ii-hut-mau-giap-phep.webp"
+  },
+  {
+    "slug": "tim-ii-hut-mau-phep",
+    "name": "Tím II Hút máu phép",
+    "color": "Ngọc Tím",
+    "level": "Cấp II",
+    "stats": [
+      "Hút máu phép +1%"
+    ],
+    "icon": "arcanas/tim-ii-hut-mau-phep.webp"
+  },
+  {
+    "slug": "tim-ii-mau-hoi-mau",
+    "name": "Tím II Máu/Hồi máu",
+    "color": "Ngọc Tím",
+    "level": "Cấp II",
+    "stats": [
+      "Máu tối đa +37.5",
+      "Hồi máu/5s +2.8"
+    ],
+    "icon": "arcanas/tim-ii-mau-hoi-mau.webp"
+  },
+  {
+    "slug": "tim-ii-mau-hoi-mau-toc-chay",
+    "name": "Tím II Máu/Hồi máu/Tốc chạy",
+    "color": "Ngọc Tím",
+    "level": "Cấp II",
+    "stats": [
+      "Máu tối đa +28.1",
+      "Hồi máu/5s +3.3",
+      "Tốc chạy +0.3%"
+    ],
+    "icon": "arcanas/tim-ii-mau-hoi-mau-toc-chay.webp"
+  },
+  {
+    "slug": "tim-ii-mau-toi-da",
+    "name": "Tím II Máu tối đa",
+    "color": "Ngọc Tím",
+    "level": "Cấp II",
+    "stats": [
+      "Máu tối đa +46.9"
+    ],
+    "icon": "arcanas/tim-ii-mau-toi-da.webp"
+  },
+  {
+    "slug": "tim-ii-toc-danh-chay",
+    "name": "Tím II Tốc đánh/Chạy",
+    "color": "Ngọc Tím",
+    "level": "Cấp II",
+    "stats": [
+      "Tốc đánh +0.6%",
+      "Tốc chạy +0.6%"
+    ],
+    "icon": "arcanas/tim-ii-toc-danh-chay.webp"
+  },
+  {
+    "slug": "tim-ii-ty-le-chi-mang-mau",
+    "name": "Tím II Tỷ lệ chí mạng/Máu",
+    "color": "Ngọc Tím",
+    "level": "Cấp II",
+    "stats": [
+      "Máu tối đa +37.5",
+      "Tỷ lệ chí mạng +0.3%"
+    ],
+    "icon": "arcanas/tim-ii-ty-le-chi-mang-mau.webp"
+  },
+  {
+    "slug": "tim-iii-cong-phep-hut-mau-phep",
+    "name": "Tím III Công phép/Hút máu phép",
+    "color": "Ngọc Tím",
+    "level": "Cấp III",
+    "stats": [
+      "Công phép +2.4",
+      "Hút máu phép +1%"
+    ],
+    "icon": "arcanas/tim-iii-cong-phep-hut-mau-phep.webp"
+  },
+  {
+    "slug": "tim-iii-cong-vat-ly-toc-chay",
+    "name": "Tím III Công vật lý/Tốc chạy",
+    "color": "Ngọc Tím",
+    "level": "Cấp III",
+    "stats": [
+      "Công vật lý +1.6",
+      "Tốc chạy +1%"
+    ],
+    "icon": "arcanas/tim-iii-cong-vat-ly-toc-chay.webp"
+  },
+  {
+    "slug": "tim-iii-hut-mau-phep",
+    "name": "Tím III Hút máu phép",
+    "color": "Ngọc Tím",
+    "level": "Cấp III",
+    "stats": [
+      "Hút máu phép +1.6%"
+    ],
+    "icon": "arcanas/tim-iii-hut-mau-phep.webp"
+  },
+  {
+    "slug": "tim-iii-hut-mau-thu-phep",
+    "name": "Tím III Hút máu/Thủ phép",
+    "color": "Ngọc Tím",
+    "level": "Cấp III",
+    "stats": [
+      "Hút máu +1%",
+      "Giáp phép +4.1"
+    ],
+    "icon": "arcanas/tim-iii-hut-mau-thu-phep.webp"
+  },
+  {
+    "slug": "tim-iii-mau-hoi-mau-toc-chay",
+    "name": "Tím III Máu/Hồi máu/Tốc chạy",
+    "color": "Ngọc Tím",
+    "level": "Cấp III",
+    "stats": [
+      "Máu tối đa +45",
+      "Hồi máu/5s +5.2",
+      "Tốc chạy +0.4%"
+    ],
+    "icon": "arcanas/tim-iii-mau-hoi-mau-toc-chay.webp"
+  },
+  {
+    "slug": "tim-iii-mau-toi-da",
+    "name": "Tím III Máu tối đa",
+    "color": "Ngọc Tím",
+    "level": "Cấp III",
+    "stats": [
+      "Máu tối đa +75"
+    ],
+    "icon": "arcanas/tim-iii-mau-toi-da.webp"
+  },
+  {
+    "slug": "tim-iii-mau-toi-da-hoi-mau",
+    "name": "Tím III Máu tối đa/Hồi máu",
+    "color": "Ngọc Tím",
+    "level": "Cấp III",
+    "stats": [
+      "Máu tối đa +60",
+      "Hồi máu/5s +4.5"
+    ],
+    "icon": "arcanas/tim-iii-mau-toi-da-hoi-mau.webp"
+  },
+  {
+    "slug": "tim-iii-toc-danh-toc-chay",
+    "name": "Tím III Tốc đánh/Tốc chạy",
+    "color": "Ngọc Tím",
+    "level": "Cấp III",
+    "stats": [
+      "Tốc đánh +1%",
+      "Tốc chạy +1%"
+    ],
+    "icon": "arcanas/tim-iii-toc-danh-toc-chay.webp"
+  },
+  {
+    "slug": "xanh-i-cong-phep-hoi-chieu",
+    "name": "Xanh I Công phép/Hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp I",
+    "stats": [
+      "Công phép +0.7",
+      "Giảm hồi chiêu +0.2%"
+    ],
+    "icon": "arcanas/xanh-i-cong-phep-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-i-cong-vat-ly-xuyen-giap",
+    "name": "Xanh I Công vật lý/Xuyên giáp",
+    "color": "Ngọc Xanh",
+    "level": "Cấp I",
+    "stats": [
+      "Công vật lý +0.3",
+      "Xuyên giáp +1.9"
+    ],
+    "icon": "arcanas/xanh-i-cong-vat-ly-xuyen-giap.webp"
+  },
+  {
+    "slug": "xanh-i-giap",
+    "name": "Xanh I Giáp",
+    "color": "Ngọc Xanh",
+    "level": "Cấp I",
+    "stats": [
+      "Giáp +2.7"
+    ],
+    "icon": "arcanas/xanh-i-giap.webp"
+  },
+  {
+    "slug": "xanh-i-giap-giap-phep",
+    "name": "Xanh I Giáp/Giáp phép",
+    "color": "Ngọc Xanh",
+    "level": "Cấp I",
+    "stats": [
+      "Giáp +1.5",
+      "Giáp phép +1.5"
+    ],
+    "icon": "arcanas/xanh-i-giap-giap-phep.webp"
+  },
+  {
+    "slug": "xanh-i-giap-giap-phep-hoi-chieu",
+    "name": "Xanh I Giáp/Giáp phép/Hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp I",
+    "stats": [
+      "Giáp +0.8",
+      "Giáp phép +0.8",
+      "Giảm hồi chiêu +0.2%"
+    ],
+    "icon": "arcanas/xanh-i-giap-giap-phep-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-i-giap-phep",
+    "name": "Xanh I Giáp phép",
+    "color": "Ngọc Xanh",
+    "level": "Cấp I",
+    "stats": [],
+    "icon": "arcanas/xanh-i-giap-phep.webp"
+  },
+  {
+    "slug": "xanh-i-hoi-chieu",
+    "name": "Xanh I Hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp I",
+    "stats": [
+      "Giảm hồi chiêu +0.3%"
+    ],
+    "icon": "arcanas/xanh-i-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-i-hut-phep-giap",
+    "name": "Xanh I Hút phép/Giáp",
+    "color": "Ngọc Xanh",
+    "level": "Cấp I",
+    "stats": [
+      "Giáp +1.8",
+      "Hút máu phép +0.2%"
+    ],
+    "icon": "arcanas/xanh-i-hut-phep-giap.webp"
+  },
+  {
+    "slug": "xanh-i-mau-hoi-chieu",
+    "name": "Xanh I Máu/Hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp I",
+    "stats": [],
+    "icon": "arcanas/xanh-i-mau-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-i-toc-danh-xuyen-giap-phep",
+    "name": "Xanh I Tốc đánh/Xuyên giáp phép",
+    "color": "Ngọc Xanh",
+    "level": "Cấp I",
+    "stats": [
+      "Xuyên giáp +1.9",
+      "Tốc đánh +0.2%"
+    ],
+    "icon": "arcanas/xanh-i-toc-danh-xuyen-giap-phep.webp"
+  },
+  {
+    "slug": "xanh-ii-cong-phep-hoi-chieu",
+    "name": "Xanh II Công phép/Hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp II",
+    "stats": [
+      "Công phép +1.5",
+      "Giảm hồi chiêu +0.4%"
+    ],
+    "icon": "arcanas/xanh-ii-cong-phep-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-ii-cong-vat-ly-xuyen-giap",
+    "name": "Xanh II Công vật lý/Xuyên giáp",
+    "color": "Ngọc Xanh",
+    "level": "Cấp II",
+    "stats": [
+      "Công vật lý +0.6",
+      "Xuyên giáp +4"
+    ],
+    "icon": "arcanas/xanh-ii-cong-vat-ly-xuyen-giap.webp"
+  },
+  {
+    "slug": "xanh-ii-giap",
+    "name": "Xanh II Giáp",
+    "color": "Ngọc Xanh",
+    "level": "Cấp II",
+    "stats": [
+      "Giáp +5.6"
+    ],
+    "icon": "arcanas/xanh-ii-giap.webp"
+  },
+  {
+    "slug": "xanh-ii-giap-giap-phep",
+    "name": "Xanh II Giáp/Giáp phép",
+    "color": "Ngọc Xanh",
+    "level": "Cấp II",
+    "stats": [
+      "Giáp +3.1",
+      "Giáp phép 3.1"
+    ],
+    "icon": "arcanas/xanh-ii-giap-giap-phep.webp"
+  },
+  {
+    "slug": "xanh-ii-giap-giap-phep-hoi-chieu",
+    "name": "Xanh II Giáp/Giáp phép/Hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp II",
+    "stats": [
+      "Giáp +1.7",
+      "Giáp phép +1.7",
+      "Giảm hồi chiêu +0.4%"
+    ],
+    "icon": "arcanas/xanh-ii-giap-giap-phep-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-ii-giap-phep",
+    "name": "Xanh II Giáp phép",
+    "color": "Ngọc Xanh",
+    "level": "Cấp II",
+    "stats": [
+      "Giáp phép +5.6"
+    ],
+    "icon": "arcanas/xanh-ii-giap-phep.webp"
+  },
+  {
+    "slug": "xanh-ii-hoi-chieu",
+    "name": "Xanh II Hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp II",
+    "stats": [
+      "Giảm hồi chiêu +0.6%"
+    ],
+    "icon": "arcanas/xanh-ii-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-ii-hut-phep-giap",
+    "name": "Xanh II Hút phép/Giáp",
+    "color": "Ngọc Xanh",
+    "level": "Cấp II",
+    "stats": [
+      "Giáp +3.7",
+      "Hút máu phép +0.4%"
+    ],
+    "icon": "arcanas/xanh-ii-hut-phep-giap.webp"
+  },
+  {
+    "slug": "xanh-ii-mau-hoi-chieu",
+    "name": "Xanh II Máu/Hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp II",
+    "stats": [
+      "Máu tối đa +23.4",
+      "Giảm hồi chiêu +0.4%"
+    ],
+    "icon": "arcanas/xanh-ii-mau-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-ii-toc-danh-xuyen-giap-phep",
+    "name": "Xanh II Tốc đánh/Xuyên giáp phép",
+    "color": "Ngọc Xanh",
+    "level": "Cấp II",
+    "stats": [
+      "Xuyên giáp phép +4",
+      "Tốc đánh +0.4%"
+    ],
+    "icon": "arcanas/xanh-ii-toc-danh-xuyen-giap-phep.webp"
+  },
+  {
+    "slug": "xanh-iii-cong-phep-giam-hoi-chieu",
+    "name": "Xanh III Công phép/Giảm hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp III",
+    "stats": [
+      "Công phép +2.4",
+      "Giảm hồi chiêu +0.7%"
+    ],
+    "icon": "arcanas/xanh-iii-cong-phep-giam-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-iii-cong-vat-ly-xuyen-giap",
+    "name": "Xanh III Công vật lý/Xuyên giáp",
+    "color": "Ngọc Xanh",
+    "level": "Cấp III",
+    "stats": [
+      "Công vật lý +0.9",
+      "Xuyên giáp +6.4"
+    ],
+    "icon": "arcanas/xanh-iii-cong-vat-ly-xuyen-giap.webp"
+  },
+  {
+    "slug": "xanh-iii-giam-hoi-chieu",
+    "name": "Xanh III Giảm hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp III",
+    "stats": [
+      "Giảm hồi chiêu +1%"
+    ],
+    "icon": "arcanas/xanh-iii-giam-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-iii-giap",
+    "name": "Xanh III Giáp",
+    "color": "Ngọc Xanh",
+    "level": "Cấp III",
+    "stats": [
+      "Giáp +9"
+    ],
+    "icon": "arcanas/xanh-iii-giap.webp"
+  },
+  {
+    "slug": "xanh-iii-giap-giap-phep",
+    "name": "Xanh III Giáp/Giáp phép",
+    "color": "Ngọc Xanh",
+    "level": "Cấp III",
+    "stats": [
+      "Giáp +5",
+      "Giáp phép +5"
+    ],
+    "icon": "arcanas/xanh-iii-giap-giap-phep.webp"
+  },
+  {
+    "slug": "xanh-iii-giap-giap-phep-hoi-chieu",
+    "name": "Xanh III Giáp/Giáp phép/Hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp III",
+    "stats": [
+      "Giáp +2.7",
+      "Giáp phép +2.7",
+      "Giảm hồi chiêu +0.6%"
+    ],
+    "icon": "arcanas/xanh-iii-giap-giap-phep-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-iii-giap-phep",
+    "name": "Xanh III Giáp phép",
+    "color": "Ngọc Xanh",
+    "level": "Cấp III",
+    "stats": [
+      "Giáp phép +9"
+    ],
+    "icon": "arcanas/xanh-iii-giap-phep.webp"
+  },
+  {
+    "slug": "xanh-iii-hut-mau-phep-giap",
+    "name": "Xanh III Hút máu phép/Giáp",
+    "color": "Ngọc Xanh",
+    "level": "Cấp III",
+    "stats": [
+      "Hút máu phép +0.7%",
+      "Giáp +5.9"
+    ],
+    "icon": "arcanas/xanh-iii-hut-mau-phep-giap.webp"
+  },
+  {
+    "slug": "xanh-iii-mau-toi-da-giam-hoi-chieu",
+    "name": "Xanh III Máu tối đa/Giám hồi chiêu",
+    "color": "Ngọc Xanh",
+    "level": "Cấp III",
+    "stats": [
+      "Máu tối đa +37.5",
+      "Giảm hồi chiêu +0.6%"
+    ],
+    "icon": "arcanas/xanh-iii-mau-toi-da-giam-hoi-chieu.webp"
+  },
+  {
+    "slug": "xanh-iii-toc-danh-xuyen-giap-phep",
+    "name": "Xanh III Tốc đánh/Xuyên giáp phép",
+    "color": "Ngọc Xanh",
+    "level": "Cấp III",
+    "stats": [
+      "Tốc đánh +0.6%",
+      "Xuyên giáp phép +6.4"
+    ],
+    "icon": "arcanas/xanh-iii-toc-danh-xuyen-giap-phep.webp"
+  }
+]

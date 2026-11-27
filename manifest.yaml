@@ -1,0 +1,16 @@
+name: ATG-Repository
+version: 0.1.0
+release:
+  date: '2026-11-27'
+  time: '2026-11-27T16:25:05Z'
+content:
+  source: Garena Liên Quân Mobile Vietnam Official Server
+  reference: https://lienquan.garena.vn/hoc-vien/
+  counts:
+    heroes: 130
+    heroes_avatars: 130
+    heroes_splashes: 130
+    equipments: 112
+    arcanas: 88
+    enchantments: 31
+    talents: 9

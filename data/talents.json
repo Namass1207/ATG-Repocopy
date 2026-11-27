@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "boc-pha",
+    "name": "BỘC PHÁ",
+    "description": "90 giây hồi chiêu: Gây sát thương chuẩn tương đương 16% máu đã mất của kẻ địch",
+    "icon": "talents/boc-pha.webp"
+  },
+  {
+    "slug": "cap-cuu",
+    "name": "CẤP CỨU",
+    "description": "120 giây hồi chiêu: hồi 15% máu cho bản thân và những đồng minh xung quanh, đồng thời tăng 15% tốc chạy cho cả nhóm trong 2 giây",
+    "icon": "talents/cap-cuu.webp"
+  },
+  {
+    "slug": "gam-thet",
+    "name": "GẦM THÉT",
+    "description": "60 giây hồi chiêu: Tăng 15% kháng hiệu ứng, 10% sát thương và 15% hút máu, 30% hút máu phép, kéo dài 7 giây",
+    "icon": "talents/gam-thet.webp"
+  },
+  {
+    "slug": "ngat-ngu",
+    "name": "NGẤT NGƯ",
+    "description": "90 giây hồi chiêu: làm choáng kẻ địch lân cận và làm chậm đồng thời giảm giao và giáp phép của chúng trong một khoảng thời gian",
+    "icon": "talents/ngat-ngu.webp"
+  },
+  {
+    "slug": "suy-nhuoc",
+    "name": "SUY NHƯỢC",
+    "description": "90 giây hồi chiêu: Giảm 20% sát thương của kẻ địch lân cận gây ra đồng thời tăng 20% miễn thương cho bản thân trong 4 giây.",
+    "icon": "talents/suy-nhuoc.webp"
+  },
+  {
+    "slug": "thanh-tay",
+    "name": "THANH TẨY",
+    "description": "120 giây hồi chiêu: hóa giải tất cả hiệu ứng bất lợi và khống chế, đồng thời miễn dịch với khống chế trong 1.5 giây",
+    "icon": "talents/thanh-tay.webp"
+  },
+  {
+    "slug": "toc-bien",
+    "name": "TỐC BIẾN",
+    "description": "120 hồi chiêu: dịch chuyển trong 1 khoảng cách nhất định theo 1 hướng cụ thể",
+    "icon": "talents/toc-bien.webp"
+  },
+  {
+    "slug": "toc-hanh",
+    "name": "TỐC HÀNH",
+    "description": "Tăng tốc chạy trong một khoảng thời gian. Kích hoạt lập tức xóa trạng thái bị làm chậm đang gánh chịu và giảm hiệu ứng bị làm chậm khi đang chạy nhanh. Ngoài ra khi rời giao tranh được tăng tốc chạy",
+    "icon": "talents/toc-hanh.webp"
+  },
+  {
+    "slug": "trung-tri",
+    "name": "TRỪNG TRỊ",
+    "description": "30 giây hồi chiêu: Gây 800 sát thương lên quái xung quanh và làm choáng chúng trong 1 giây",
+    "icon": "talents/trung-tri.webp"
+  }
+]
