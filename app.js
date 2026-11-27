@@ -545,6 +545,19 @@ function renderArcanasCard() {
     wrap.appendChild(pill);
   }
   wrap.onclick = () => openArcanaSubView();
+
+  // Render inline Arcana stats chips directly on the card (visible in screenshots too!)
+  const statsEl = document.getElementById("arcanaInlineStats");
+  if (statsEl) {
+    const entries = Object.entries(summary.statTotals);
+    if (entries.length) {
+      statsEl.innerHTML = entries
+        .map(([k, v]) => `<span class="arcana-stat-chip">${escapeHtml(k)}<b>+${Number.isInteger(v) ? v : v.toFixed(1)}</b></span>`)
+        .join("");
+    } else {
+      statsEl.innerHTML = "";
+    }
+  }
 }
 
 function renderTalentCard() {
@@ -625,14 +638,14 @@ function openEquipmentSubView(initialSlotIdx = null) {
 
   openSubView(
     "Trang bị",
-    `<input type="text" id="svEquipSearch" class="search-input" style="max-width:240px" placeholder="Tìm nhanh trang bị..." />`,
+    `<input type="search" id="svEquipSearch" class="search" style="max-width:240px;margin:0" placeholder="Tìm nhanh trang bị…" />`,
     (body) => {
       body.innerHTML = `
         <div class="sv-equip-top">
           <div class="sv-equip-slots" id="svEquipSlots"></div>
           <div style="display:flex;align-items:center;gap:12px">
-            <span id="svEquipGold" style="color:#ffe08a;font-weight:700;font-size:0.95rem">0 vàng</span>
-            <button class="btn-secondary" id="svEquipClearAll" style="height:36px;padding:0 14px;font-size:0.8rem">Xóa hết</button>
+            <span id="svEquipGold" style="color:#FFE15A;font-weight:900;font-size:15px">0 vàng</span>
+            <button class="btn" id="svEquipClearAll" style="padding:7px 12px;font-size:13px">Xóa hết</button>
           </div>
         </div>
         <div class="sv-equip-main">
@@ -1025,7 +1038,7 @@ function openArcanaSubView() {
   let activeColor = "Ngọc Đỏ";
   let activeLevel = "Cấp III";
 
-  openSubView("Ngọc", `<button class="btn-secondary" id="svClearArcanaBtn" style="height:36px;padding:0 14px;font-size:0.8rem">Bỏ chọn tất cả</button>`, (body) => {
+  openSubView("Ngọc", `<button class="btn" id="svClearArcanaBtn" style="padding:7px 12px;font-size:13px">Bỏ chọn tất cả</button>`, (body) => {
     body.innerHTML = `
       <div class="sv-arcana-layout">
         <div class="arcana-wheel-wrap" id="arcanaWheel"></div>
@@ -1699,38 +1712,59 @@ async function renderBuildCardCanvas() {
   }
 
   const arcSummary = computeArcanaSummary(preset.arcanas);
-  cardBox(408, 120, "NGỌC", `${arcSummary.totalCount}/30 viên`);
+  cardBox(402, 134, "NGỌC", `${arcSummary.totalCount}/30 viên`);
   ctx.beginPath();
-  ctx.arc(rx + 58, 480, 30, 0, Math.PI * 2);
-  ctx.fillStyle = "#121215";
+  ctx.arc(rx + 54, 466, 26, 0, Math.PI * 2);
+  ctx.fillStyle = "#151515";
   ctx.fill();
-  ctx.strokeStyle = "#f5d55b";
+  ctx.strokeStyle = "#FFE15A";
   ctx.lineWidth = 3;
   ctx.stroke();
-  ctx.fillStyle = "#f5d55b";
-  ctx.font = "900 22px 'Be Vietnam Pro', sans-serif";
+  ctx.fillStyle = "#FFE15A";
+  ctx.font = "900 20px BVP, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(String(arcSummary.totalLevel), rx + 58, 488);
+  ctx.fillText(String(arcSummary.totalLevel), rx + 54, 473);
 
   for (let i = 0; i < ARCANA_COLORS.length; i++) {
     const c = ARCANA_COLORS[i];
     const b = arcSummary.byColor[c.key];
-    const cx = rx + 154 + i * 102;
-    await drawCircleImg(cx, 472, 24, b.sampleIcon, c.ring);
-    ctx.fillStyle = "#e4e4e7";
-    ctx.font = "700 13px 'Be Vietnam Pro', sans-serif";
-    ctx.fillText(`x${b.count}`, cx, 513);
+    const cx = rx + 132 + i * 74;
+    await drawCircleImg(cx, 460, 20, b.sampleIcon, c.ring);
+    ctx.fillStyle = "#f4f0e6";
+    ctx.font = "700 12px BVP, sans-serif";
+    ctx.fillText(`x${b.count}`, cx, 495);
   }
   ctx.textAlign = "left";
 
+  // Draw Arcana stat summary directly on PNG!
+  const arcEntries = Object.entries(arcSummary.statTotals);
+  if (arcEntries.length) {
+    const statText = arcEntries
+      .map(([k, v]) => `${k} +${Number.isInteger(v) ? v : v.toFixed(1)}`)
+      .join("  •  ");
+    ctx.fillStyle = "#D8C7A0";
+    ctx.font = "700 12px BVP, sans-serif";
+    // Wrap into max 2 lines inside the card
+    const maxW = rw - 36;
+    const words = statText.split("  •  ");
+    let line1 = "", line2 = "";
+    for (const part of words) {
+      const test = line1 ? `${line1} • ${part}` : part;
+      if (ctx.measureText(test).width <= maxW) line1 = test;
+      else line2 = line2 ? `${line2} • ${part}` : part;
+    }
+    ctx.fillText(line1, rx + 18, 514);
+    if (line2) ctx.fillText(line2.length > 76 ? line2.slice(0, 76) + "…" : line2, rx + 18, 529);
+  }
+
   const talent = preset.talent ? state.maps.talents[preset.talent] : null;
-  cardBox(542, 102, "PHỤ TRỢ", talent?.name || "Chưa chọn");
-  await drawCircleImg(rx + 58, 604, 26, talent?.icon, "#f5d55b");
+  cardBox(548, 96, "PHỤ TRỢ", talent?.name || "Chưa chọn");
+  await drawCircleImg(rx + 56, 608, 24, talent?.icon, "#FFE15A");
   if (talent?.description) {
-    ctx.fillStyle = "#9a9aa6";
-    ctx.font = "400 14px 'Be Vietnam Pro', sans-serif";
-    const desc = talent.description.length > 86 ? talent.description.slice(0, 86) + "…" : talent.description;
-    ctx.fillText(desc, rx + 104, 608);
+    ctx.fillStyle = "#a39d90";
+    ctx.font = "500 13.5px BVP, sans-serif";
+    const desc = talent.description.length > 82 ? talent.description.slice(0, 82) + "…" : talent.description;
+    ctx.fillText(desc, rx + 98, 613);
   }
 
   // Footer Bar (matching Tier List Maker)

@@ -147,6 +147,7 @@
                   </button>
                 </div>
               </div>
+              <div class="arcana-inline-stats" id="arcanaInlineStats"></div>
             </div>
 
             <!-- 4. Phụ trợ -->
@@ -194,6 +195,10 @@
 
   <!-- ==================== FULL-SCREEN SUBVIEW OVERLAY ==================== -->
   <div id="subView" class="subview hidden">
+    <div class="subview__bg" aria-hidden="true">
+      <img class="subview__bg-cover" src="img/brand/atg-cover.webp" alt="">
+      <img class="subview__bg-wm" src="img/brand/atg-logo.webp" alt="">
+    </div>
     <header class="subview__header">
       <div class="subview__left">
         <button id="btnSubViewBack" class="btn icon-btn" title="Quay lại">◀</button>
@@ -203,6 +208,10 @@
       <div id="subViewHeaderExtra" class="subview__extra"></div>
     </header>
     <div id="subViewBody" class="subview__body"></div>
+    <footer class="board-foot subview__foot">
+      <span class="l"><img src="img/brand/atg-logo.webp" alt="">AoV Tactics &amp; Guides · fb.com/aovtacticsguides · TikTok @aov.tactics.guides</span>
+      <span class="r">ATG Build Maker</span>
+    </footer>
   </div>
 
   <!-- Reusable Modal -->
