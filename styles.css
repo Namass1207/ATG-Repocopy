@@ -223,13 +223,13 @@ header.top img{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 2px var
 
 /* ==================== POOL (1-to-1 ATG Tier List Maker Right Panel) ==================== */
 .pool{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
-.pool-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pool-top{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
 .pool-top h2{margin:0;font-weight:900;font-size:17px;color:var(--gold);letter-spacing:.5px;text-transform:uppercase}
 .count{color:var(--muted);font-size:13px}
-.search{flex:1;min-width:160px;max-width:240px;margin-left:auto;background:#151515;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px}
+.search{flex:1 1 100%;width:100%;max-width:none;margin-left:0;background:#151515;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:13.5px}
 .search:focus{outline:none;border-color:var(--yellow)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.chip{border:1px solid var(--line);background:#181818;color:var(--muted);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#181818;color:var(--muted);padding:6px 6px;border-radius:999px;font-size:12px;font-weight:700;text-align:center;white-space:nowrap}
 .chip[aria-pressed=true],.chip:hover{background:var(--gold);border-color:var(--gold);color:var(--ink-dark)}
 .pool-grid{display:flex;flex-wrap:wrap;gap:6px;min-height:80px;max-height:420px;overflow:auto;padding:4px}
 .hint{color:var(--muted);font-size:12.5px;margin:10px 2px 0;line-height:1.45}
@@ -346,6 +346,12 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
   background:rgba(20,20,20,.75);border:1px solid var(--line);
 }
 .ench-tree-row{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:76px}
+.ench-sub-pairs{display:flex;align-items:center;justify-content:center;gap:54px;flex-wrap:wrap}
+.ench-tree-row--pair{gap:44px}
+@media (max-width:640px){
+  .ench-sub-pairs{gap:20px}
+  .ench-tree-row--pair{gap:18px}
+}
 .ench-tree-connector{position:absolute;left:42px;right:42px;top:50%;transform:translateY(-50%);height:4px;background:var(--ench-color);box-shadow:0 0 14px var(--ench-color);z-index:1;border-radius:2px}
 .ench-anchor{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;transition:opacity .18s}
 .ench-anchor--open{z-index:80!important}
