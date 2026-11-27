@@ -1,146 +1,87 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATG Build Maker — AoV Tactics & Guides</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATG Build Maker · Liên Quân Mobile</title>
+  <meta name="description" content="Tự xây dựng trang bị, phù hiệu, bảng ngọc và phép phụ trợ Liên Quân Mobile – AoV Tactics & Guides.">
+  <meta property="og:title" content="ATG Build Maker">
+  <meta property="og:description" content="Chọn tướng, trang bị, ngọc, phù hiệu và phụ trợ Liên Quân Mobile – lưu, copy và tải ảnh PNG.">
+  <meta property="og:image" content="img/brand/atg-cover.webp">
+  <link rel="icon" href="img/brand/favicon.png">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div id="app" class="arena-app">
-    <!-- ==================== MAIN VIEW: ATG BUILD MAKER ==================== -->
-    <div id="mainView" class="view-screen view-screen--active">
-      <!-- ATG Brand Header (matching atgtierlistmaker.netlify.app) -->
-      <header class="atg-header">
-        <div class="atg-header__brand">
-          <div class="atg-crest" aria-hidden="true">
-            <svg viewBox="0 0 80 80" width="54" height="54">
-              <circle cx="40" cy="40" r="37" fill="#0d0d0f" stroke="#f5d55b" stroke-width="2" />
-              <circle cx="40" cy="40" r="31" fill="none" stroke="rgba(245,213,91,0.45)" stroke-width="1" stroke-dasharray="3 2" />
-              <text x="40" y="44" text-anchor="middle" fill="#f5d55b" font-family="Be Vietnam Pro, sans-serif" font-weight="900" font-size="21" letter-spacing="1.5">ATG</text>
-              <text x="40" y="57" text-anchor="middle" fill="#a1a1aa" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="6.5" letter-spacing="1">AOV GUIDES</text>
-            </svg>
+  <div id="mainView" class="wrap view-screen">
+    <!-- Exact Header from ATG Tier List Maker -->
+    <header class="top">
+      <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
+      <div class="brand">
+        <h1>BUILD MAKER</h1>
+        <p>AoV Tactics &amp; Guides · Phân tích – Giải thích – Bình luận AoV</p>
+      </div>
+      <nav class="social">
+        <a href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6V14h2.8v8h3.1z"/></svg>AoV Tactics &amp; Guides
+        </a>
+        <a href="https://www.tiktok.com/@aov.tactics.guides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.2v12.4a2.6 2.6 0 1 1-1.8-2.5V9.6a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>@aov.tactics.guides
+        </a>
+      </nav>
+    </header>
+
+    <!-- Exact Bar (Presets + Tools) -->
+    <div class="bar">
+      <div class="tabs" id="presetTabs" role="tablist"></div>
+      <button class="btn icon-btn" id="btnRenamePreset" title="Đổi tên phương án">✎</button>
+      <button class="btn icon-btn" id="btnSoundToggle" title="Bật/tắt âm thanh UI">🔊</button>
+
+      <div class="tools">
+        <button class="btn" id="btnSavedList">Đã lưu <span id="savedBadge" class="badge">0</span></button>
+        <button class="btn" id="btnSaveBuild">+ Lưu</button>
+        <button class="btn" id="btnResetBuild">Làm lại</button>
+        <div class="dropdown-wrap">
+          <button class="btn" id="btnCopyMenu">Sao chép ▾</button>
+          <div id="copyDropdown" class="dropdown-menu hidden">
+            <button id="btnCopyText">📋 Copy văn bản phương án</button>
+            <button id="btnCopyLink">🔗 Sao chép link</button>
+            <button id="btnCopyImage">🖼️ Copy ảnh PNG vào bộ nhớ tạm</button>
           </div>
-          <div class="atg-header__titles">
-            <h1 class="atg-header__title">BUILD MAKER</h1>
-            <p class="atg-header__sub">AOV TACTICS &amp; GUIDES · PHÂN TÍCH - GIẢI THÍCH - BÌNH LUẬN AOV</p>
+        </div>
+        <div class="dropdown-wrap">
+          <button class="btn primary" id="btnDownloadMenu">Tải ảnh PNG ▾</button>
+          <div id="downloadDropdown" class="dropdown-menu dropdown-menu--right hidden">
+            <button id="btnDownloadPng">🖼️ Tải ảnh PNG</button>
+            <button id="btnDownloadJson">📄 Tải file dữ liệu (.JSON)</button>
+            <button id="btnImportJson">📥 Nhập từ file (.JSON)</button>
+          </div>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+      </div>
+    </div>
+
+    <!-- Exact 2-Column Main Layout: #board (Left) + .pool Kho Tướng (Right) -->
+    <div class="main">
+      <section id="board">
+        <div class="board-head">
+          <div class="titles">
+            <div class="bt" id="bTitle" contenteditable="true" spellcheck="false" data-ph="Tên phương án">CHUẨN BỊ TRANG BỊ</div>
+            <div class="bs" id="bSub" contenteditable="true" spellcheck="false" data-ph="Phiên bản / ghi chú / tác giả"></div>
+          </div>
+          <div class="stamp">
+            <img src="img/brand/atg-logo.webp" alt="">
+            <div><small>Build by</small><b>AoV Tactics &amp; Guides</b></div>
           </div>
         </div>
 
-        <div class="atg-header__socials">
-          <a class="social-pill" href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-              <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9v-2.89h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.89h-2.34v6.99C18.34 21.12 22 16.99 22 12z"/>
-            </svg>
-            <span>AoV Tactics &amp; Guides</span>
-          </a>
-          <a class="social-pill" href="https://www.tiktok.com/@aov.tactics.guides" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
-            </svg>
-            <span>@aov.tactics.guides</span>
-          </a>
-        </div>
-      </header>
+        <div class="board-stage">
+          <img class="wm" src="img/brand/atg-logo.webp" alt="">
 
-      <!-- Toolbar Row (Presets on left, Actions on right — exact Tier List Maker style) -->
-      <section class="atg-toolbar">
-        <div class="atg-toolbar__left">
-          <div id="presetTabs" class="preset-tabs"></div>
-          <button id="btnRenamePreset" class="tool-icon-btn" title="Đổi tên phương án">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 20h9"></path>
-              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-            </svg>
-          </button>
-          <button id="btnSoundToggle" class="tool-icon-btn" title="Bật/tắt âm thanh UI">🔊</button>
-        </div>
-
-        <div class="atg-toolbar__right">
-          <button id="btnSavedList" class="btn-dark" title="Quản lý các phương án đã lưu">
-            <span>Đã lưu</span>
-            <span id="savedBadge" class="badge">0</span>
-          </button>
-          <button id="btnSaveBuild" class="btn-dark" title="Lưu phương án vào trình duyệt">
-            + Lưu phương án
-          </button>
-          <button id="btnResetBuild" class="btn-dark" title="Đặt lại phương án hiện tại">
-            Làm lại
-          </button>
-          <div class="dropdown-wrap">
-            <button id="btnCopyMenu" class="btn-dark">Sao chép ▾</button>
-            <div id="copyDropdown" class="dropdown-menu hidden">
-              <button id="btnCopyText">📋 Copy văn bản phương án</button>
-              <button id="btnCopyLink">🔗 Sao chép link chia sẻ</button>
-              <button id="btnCopyImage">🖼️ Copy ảnh PNG vào bộ nhớ tạm</button>
-            </div>
-          </div>
-          <div class="dropdown-wrap">
-            <button id="btnDownloadMenu" class="btn-gold">Tải ảnh PNG ▾</button>
-            <div id="downloadDropdown" class="dropdown-menu dropdown-menu--right hidden">
-              <button id="btnDownloadPng">🖼️ Tải ảnh phương án (.PNG)</button>
-              <button id="btnDownloadJson">📄 Tải file dữ liệu (.JSON)</button>
-              <button id="btnImportJson">📥 Nhập từ file (.JSON)</button>
-            </div>
-          </div>
-          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
-        </div>
-      </section>
-
-      <!-- Main Framed ATG Card -->
-      <main class="atg-board">
-        <!-- Board Header -->
-        <div class="atg-board__header">
-          <div class="atg-board__title-col">
-            <h2 class="atg-board__title">CHUẨN BỊ TRANG BỊ</h2>
-            <input
-              id="buildNoteInput"
-              class="atg-board__note"
-              type="text"
-              placeholder="Phiên bản / ghi chú / tác giả..."
-              value="Mùa S4 2026 • Garena AoV VN"
-            />
-          </div>
-          <div class="atg-board__credit">
-            <div class="atg-crest atg-crest--sm" aria-hidden="true">
-              <svg viewBox="0 0 80 80" width="38" height="38">
-                <circle cx="40" cy="40" r="37" fill="#0d0d0f" stroke="#f5d55b" stroke-width="2.2" />
-                <text x="40" y="47" text-anchor="middle" fill="#f5d55b" font-family="Be Vietnam Pro, sans-serif" font-weight="900" font-size="22">ATG</text>
-              </svg>
-            </div>
-            <div>
-              <div class="atg-board__credit-top">BUILD BY</div>
-              <div class="atg-board__credit-name">AoV Tactics &amp; Guides</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3-Column Preparation Stage inside ATG Board -->
-        <div class="stage">
-          <!-- Subtle ATG Watermark -->
-          <div class="atg-watermark" aria-hidden="true">ATG</div>
-
-          <!-- Left Vertical Hero Rail -->
-          <aside class="hero-rail">
-            <div id="heroRailList" class="hero-rail__list"></div>
-            <button id="btnOpenHeroModal" class="hero-rail__switch" title="Tìm & chọn tất cả 130 tướng">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="17 1 21 5 17 9"></polyline>
-                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-                <polyline points="7 23 3 19 7 15"></polyline>
-                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-              </svg>
-            </button>
-          </aside>
-
-          <!-- Center Hero Showcase -->
-          <section class="hero-stage">
+          <!-- Left: Hero Showcase -->
+          <div class="hero-stage">
             <div class="hero-stage__frame" id="heroStageFrame">
-              <img id="heroSplashBg" class="hidden" alt="" />
-              <img id="heroSplashMain" class="hero-stage__splash" alt="Hero Splash" />
+              <img id="heroSplashBg" class="hidden" alt="">
+              <img id="heroSplashMain" class="hero-stage__splash" alt="Hero Splash">
               <div class="hero-stage__floor"></div>
             </div>
             <button id="btnHeroInfo" class="hero-nameplate" title="Xem chi tiết kỹ năng tướng">
@@ -148,10 +89,10 @@
               <span class="hero-nameplate__name" id="heroNameDisplay">Triệu Vân</span>
               <span class="hero-nameplate__role" id="heroRoleDisplay">Đấu sĩ</span>
             </button>
-          </section>
+          </div>
 
-          <!-- Right Build Loadout Panel -->
-          <section class="loadout-panel" id="loadoutPanel">
+          <!-- Right: 4 Loadout Cards -->
+          <div class="loadout-panel" id="loadoutPanel">
             <!-- 1. Trang bị -->
             <div class="loadout-card" id="cardEquipments">
               <div class="loadout-card__header">
@@ -161,9 +102,7 @@
               <div class="loadout-card__body">
                 <div class="equip-slots" id="equipSlots"></div>
                 <button class="card-chevron" data-open="equipments" title="Mở màn hình Trang bị">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
               </div>
             </div>
@@ -177,9 +116,7 @@
               <div class="loadout-card__body">
                 <div class="ench-preview" id="enchPreview"></div>
                 <button class="card-chevron" data-open="enchantments" title="Mở màn hình Phù hiệu">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
               </div>
             </div>
@@ -194,15 +131,13 @@
                 <div class="arcana-preview" id="arcanaPreview"></div>
                 <div class="card-actions-right">
                   <button id="btnViewArcanaStats" class="eye-btn" title="Xem tổng chỉ số ngọc">
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                       <circle cx="12" cy="12" r="3"></circle>
                     </svg>
                   </button>
                   <button class="card-chevron" data-open="arcanas" title="Mở màn hình Bảng Ngọc">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4">
-                      <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                   </button>
                 </div>
               </div>
@@ -217,50 +152,59 @@
               <div class="loadout-card__body">
                 <div class="talent-preview" id="talentPreview"></div>
                 <button class="card-chevron" data-open="talents" title="Mở màn hình Phép Phụ Trợ">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
               </div>
             </div>
-          </section>
-        </div>
-
-        <!-- Board Footer (matching Tier List Maker bottom bar) -->
-        <footer class="atg-board__footer">
-          <div class="atg-board__footer-left">
-            <span class="atg-mini-dot">ATG</span>
-            <span>fb.com/aovtacticsguides · TikTok @aov.tactics.guides</span>
           </div>
-          <div class="atg-board__footer-right" id="boardDateDisplay"></div>
-        </footer>
-      </main>
+        </div>
+
+        <div class="board-foot">
+          <span class="l"><img src="img/brand/atg-logo.webp" alt="">fb.com/aovtacticsguides · TikTok @aov.tactics.guides</span>
+          <span class="r" id="boardDateDisplay"></span>
+        </div>
+      </section>
+
+      <!-- Exact Right Panel: Kho Tướng (from ATG Tier List Maker) -->
+      <section class="pool">
+        <div class="pool-top">
+          <h2>Kho tướng</h2>
+          <span class="count" id="poolCount">130 tướng</span>
+          <input class="search" id="heroPoolSearch" type="search" placeholder="Tìm tên…">
+        </div>
+        <div class="chips" id="heroPoolChips"></div>
+        <div id="heroRailList" class="pool-grid"></div>
+        <p class="hint">Bấm tướng để chọn · Bấm vào Trang bị / Phù hiệu / Ngọc / Phụ trợ để chỉnh sửa · Tiêu đề và ghi chú trên bảng bấm vào để sửa trực tiếp.</p>
+      </section>
     </div>
 
-    <!-- ==================== FULL-SCREEN SUBVIEW OVERLAY ==================== -->
-    <div id="subView" class="subview hidden">
-      <header class="subview__header">
-        <div class="subview__left">
-          <button id="btnSubViewBack" class="icon-back-btn" title="Quay lại">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
-          <h2 id="subViewTitle" class="atg-board__title">TRANG BỊ</h2>
-          <div id="subViewHeroBadge" class="subview-hero-badge"></div>
-        </div>
-        <div id="subViewHeaderExtra" class="subview__extra"></div>
-      </header>
-      <div id="subViewBody" class="subview__body"></div>
-    </div>
+    <!-- Exact Footer from ATG Tier List Maker -->
+    <footer class="foot">
+      Công cụ cộng đồng của <b>AoV Tactics &amp; Guides (ATG)</b>. Ảnh tướng, trang bị, ngọc, phù hiệu và phụ trợ thuộc bản quyền Garena / Tencent, lấy trực tiếp từ
+      <a href="https://github.com/tienanhkz/ATG-Repository" target="_blank" rel="noopener">ATG-Repository</a> (máy chủ Việt Nam).
+      Phương án tự động lưu trên trình duyệt của bạn.
+    </footer>
+  </div>
+
+  <!-- ==================== FULL-SCREEN SUBVIEW OVERLAY ==================== -->
+  <div id="subView" class="subview hidden">
+    <header class="subview__header">
+      <div class="subview__left">
+        <button id="btnSubViewBack" class="btn icon-btn" title="Quay lại">◀</button>
+        <h2 id="subViewTitle" class="bt" style="font-size:24px;margin:0">TRANG BỊ</h2>
+        <div id="subViewHeroBadge" class="subview-hero-badge"></div>
+      </div>
+      <div id="subViewHeaderExtra" class="subview__extra"></div>
+    </header>
+    <div id="subViewBody" class="subview__body"></div>
   </div>
 
   <!-- Reusable Modal -->
   <div id="modalBackdrop" class="modal-backdrop hidden">
     <div class="modal-panel" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <h2 id="modalTitle" class="modal-title">Chọn</h2>
-        <button id="btnCloseModal" class="modal-close" aria-label="Đóng">✕</button>
+        <h2 id="modalTitle" class="modal-title">Chi tiết</h2>
+        <button id="btnCloseModal" class="btn icon-btn" aria-label="Đóng">✕</button>
       </div>
       <div id="modalToolbar" class="modal-toolbar"></div>
       <div id="modalBody" class="modal-body"></div>

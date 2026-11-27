@@ -304,12 +304,45 @@ function renderAll(animateHero = false, animateCards = false) {
   }
 }
 
+let heroPoolRole = "Tất cả";
+let heroPoolQuery = "";
+
+function renderHeroPoolChips() {
+  const chipsEl = document.getElementById("heroPoolChips");
+  if (!chipsEl) return;
+  const roles = ["Tất cả", "Đỡ đòn", "Đấu sĩ", "Sát thủ", "Pháp sư", "Xạ thủ", "Trợ thủ"];
+  chipsEl.innerHTML = "";
+  roles.forEach((r) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = r;
+    b.setAttribute("aria-pressed", r === heroPoolRole ? "true" : "false");
+    b.addEventListener("click", () => {
+      playSfx("click");
+      heroPoolRole = r;
+      renderHeroPoolChips();
+      renderHeroRail();
+    });
+    chipsEl.appendChild(b);
+  });
+}
+
 function renderHeroRail() {
   const list = document.getElementById("heroRailList");
+  if (!list) return;
   list.innerHTML = "";
-  for (const hero of state.data.heroes) {
+  const q = heroPoolQuery.toLowerCase();
+  const filtered = state.data.heroes.filter((h) => {
+    const matchRole = heroPoolRole === "Tất cả" || h.roles.includes(heroPoolRole);
+    const matchQ = !q || h.name.toLowerCase().includes(q) || h.slug.includes(q);
+    return matchRole && matchQ;
+  });
+  const countEl = document.getElementById("poolCount");
+  if (countEl) countEl.textContent = `${filtered.length}/${state.data.heroes.length} đang hiện`;
+
+  for (const hero of filtered) {
     const btn = document.createElement("button");
-    btn.className = `hero-rail__avatar${hero.slug === state.heroSlug ? " active" : ""}`;
+    btn.className = `hero-tile${hero.slug === state.heroSlug ? " active" : ""}`;
     btn.title = `${hero.name} (${hero.roles.join(", ")})`;
     btn.innerHTML = `<img src="./${hero.avatar}" alt="${escapeHtml(hero.name)}" loading="lazy" />`;
     btn.addEventListener("click", () => {
@@ -321,8 +354,6 @@ function renderHeroRail() {
     });
     list.appendChild(btn);
   }
-  const activeEl = list.querySelector(".active");
-  if (activeEl) activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 function renderHeroStage(animate = false) {
@@ -1452,50 +1483,68 @@ async function renderBuildCardCanvas() {
 
   const hero = state.maps.heroes[state.heroSlug];
   const preset = getCurrentPreset();
-  const noteText = document.getElementById("buildNoteInput")?.value?.trim() || preset.name;
+  const titleText = document.getElementById("bTitle")?.textContent?.trim() || "CHUẨN BỊ TRANG BỊ";
+  const noteText = document.getElementById("bSub")?.textContent?.trim() || preset.name;
   const todayStr = new Date().toLocaleDateString("vi-VN");
+  const atgLogo = await loadImg("./img/brand/atg-logo.webp");
 
-  // Matte Obsidian Black ATG Card (matching atgtierlistmaker.netlify.app)
-  ctx.fillStyle = "#0e0e11";
+  // Exact ATG Tier List Maker Board Colors (#151515, #181818, #FFE15A, #D8C7A0, #f4f0e6)
+  ctx.fillStyle = "#151515";
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#151518";
-  drawRoundedRect(ctx, 20, 20, W - 40, H - 40, 16);
+  ctx.fillStyle = "#181818";
+  drawRoundedRect(ctx, 18, 18, W - 36, H - 36, 14);
   ctx.fill();
-  ctx.strokeStyle = "#2a2a30";
+  ctx.strokeStyle = "#343434";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Header + Gold Divider Line
-  ctx.fillStyle = "#f5d55b";
-  ctx.font = "900 28px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText("CHUẨN BỊ TRANG BỊ", 44, 62);
-  ctx.fillStyle = "#9a9aa6";
-  ctx.font = "500 16px 'Be Vietnam Pro', sans-serif";
-  ctx.fillText(`${preset.name}  •  ${noteText}`, 44, 88);
-
-  // Right ATG Crest
-  ctx.beginPath();
-  ctx.arc(W - 230, 62, 22, 0, Math.PI * 2);
-  ctx.fillStyle = "#0d0d0f";
+  // Header bar gradient
+  const hGrad = ctx.createLinearGradient(0, 18, 0, 106);
+  hGrad.addColorStop(0, "#232323");
+  hGrad.addColorStop(1, "#1b1b1b");
+  ctx.fillStyle = hGrad;
+  drawRoundedRect(ctx, 18, 18, W - 36, 88, 14);
   ctx.fill();
-  ctx.strokeStyle = "#f5d55b";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = "#f5d55b";
-  ctx.font = "900 13px 'Be Vietnam Pro', sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("ATG", W - 230, 67);
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#9a9aa6";
-  ctx.font = "700 11px 'Be Vietnam Pro', sans-serif";
+
+  ctx.fillStyle = "#FFE15A";
+  ctx.font = "900 30px BVP, sans-serif";
+  ctx.fillText(titleText, 42, 62);
+  ctx.fillStyle = "#D8C7A0";
+  ctx.font = "700 15px BVP, sans-serif";
+  ctx.fillText(`${preset.name}${noteText && noteText !== preset.name ? " · " + noteText : ""}`, 42, 88);
+
+  // Right ATG Stamp with real logo
+  if (atgLogo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(W - 232, 62, 24, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(atgLogo, W - 256, 38, 48, 48);
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(W - 232, 62, 24, 0, Math.PI * 2);
+    ctx.strokeStyle = "#D8C7A0";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#a39d90";
+  ctx.font = "700 11px BVP, sans-serif";
   ctx.fillText("BUILD BY", W - 198, 54);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 16px 'Be Vietnam Pro', sans-serif";
+  ctx.fillStyle = "#f4f0e6";
+  ctx.font = "900 15px BVP, sans-serif";
   ctx.fillText("AoV Tactics & Guides", W - 198, 74);
 
-  // Gold horizontal line
-  ctx.fillStyle = "#eab308";
-  ctx.fillRect(20, 104, W - 40, 2);
+  // Signature 3px yellow bar
+  ctx.fillStyle = "#FFE15A";
+  ctx.fillRect(18, 104, W - 36, 3);
+
+  // Subtle center watermark
+  if (atgLogo) {
+    ctx.save();
+    ctx.globalAlpha = 0.05;
+    ctx.drawImage(atgLogo, W / 2 - 140, H / 2 - 140, 280, 280);
+    ctx.restore();
+  }
 
   if (hero?.splash) {
     const splash = await loadImg(`./${hero.splash}`);
@@ -1684,7 +1733,11 @@ function bindEvents() {
   });
 
   document.getElementById("btnSubViewBack").addEventListener("click", closeSubView);
-  document.getElementById("btnOpenHeroModal").addEventListener("click", openHeroModal);
+  document.getElementById("btnOpenHeroModal")?.addEventListener("click", openHeroModal);
+  document.getElementById("heroPoolSearch")?.addEventListener("input", (e) => {
+    heroPoolQuery = e.target.value.trim();
+    renderHeroRail();
+  });
   document.getElementById("btnHeroInfo").addEventListener("click", openHeroInfoModal);
   document.getElementById("btnViewArcanaStats").addEventListener("click", (e) => {
     e.stopPropagation();
@@ -1867,6 +1920,7 @@ async function init() {
 
     tryLoadFromHash();
     bindEvents();
+    renderHeroPoolChips();
     const dateEl = document.getElementById("boardDateDisplay");
     if (dateEl) dateEl.textContent = `Tạo ngày ${new Date().toLocaleDateString("vi-VN")}`;
     renderAll(true, true);
