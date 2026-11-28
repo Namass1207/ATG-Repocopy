@@ -486,7 +486,7 @@ function openBuildTotalStatsModal() {
        </table>`
     : `<p style="color:var(--muted)">${isEn ? "Equip items or arcanas to see total build stats." : "Hãy chọn trang bị hoặc ngọc để xem tổng chỉ số."}</p>`;
 
-  openModal(isEn ? "📊 Total Build Stats (AVIX DB)" : "📊 Tổng Chỉ Số Build (Trang bị + Ngọc)", html);
+  openModal(isEn ? "📊 Total Build Stats (AVIX DB)" : "📊 Tổng Chỉ Số Build (Trang bị + Ngọc)", "", html);
 }
 
 /* ==================== MAIN VIEW RENDERING ==================== */
