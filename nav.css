@@ -45,13 +45,66 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: visible;
   flex: 1;
 }
 
-.atg-nav__links::-webkit-scrollbar {
+.atg-nav__dropdown {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.atg-nav__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 240px;
+  background: #1d1d1d;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
   display: none;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 90;
+}
+
+.atg-nav__dropdown:hover .atg-nav__menu,
+.atg-nav__dropdown:focus-within .atg-nav__menu,
+.atg-nav__dropdown.open .atg-nav__menu {
+  display: flex;
+}
+
+.atg-nav__menu a,
+.atg-nav__menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f4f0e6;
+  text-decoration: none;
+  font-family: BVP, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.atg-nav__menu a:hover,
+.atg-nav__menu button:hover {
+  background: #2a2a2a;
+  color: #FFE15A;
+}
+
+.atg-nav__menu a.active {
+  background: rgba(255, 225, 90, 0.14);
+  color: #FFE15A;
 }
 
 .atg-nav__link {

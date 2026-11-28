@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATG Game Mechanic · Breakpoint Tốc Đánh Liên Quân Mobile</title>
+  <meta name="description" content="Bảng ô cờ Breakpoint tốc đánh theo Frame (Model C, E, F, G, H, H-1f), danh sách tướng theo Model và công cụ tra cứu mốc tốc đánh – AoV Tactics & Guides.">
+  <link rel="icon" href="img/brand/favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./nav.css">
+  <style>
+    .mech-subnav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 16px}
+    .mech-grid{display:grid;grid-template-columns:1fr;gap:18px}
+
+    /* Interactive Calculator Card */
+    .calc-card{
+      background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+      display:grid;grid-template-columns:minmax(240px,320px) minmax(240px,1fr) minmax(240px,320px);
+      gap:18px;align-items:center;
+    }
+    .calc-hero-box{display:flex;align-items:center;gap:12px}
+    .calc-hero-box img{width:62px;height:62px;border-radius:12px;object-fit:cover;border:2px solid var(--gold);background:#151515;flex-shrink:0}
+    .calc-hero-select{width:100%;background:#151515;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;font-weight:700}
+    .calc-hero-select:focus{outline:none;border-color:var(--yellow)}
+    .calc-model-tag{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;background:#262626;color:var(--yellow);border:1px solid var(--line)}
+
+    .calc-slider-box{display:flex;flex-direction:column;gap:8px}
+    .calc-slider-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .calc-num-input{width:86px;background:#151515;border:1px solid var(--gold);color:var(--yellow);border-radius:8px;padding:5px 8px;font:inherit;font-weight:900;font-size:15px;text-align:center}
+    .calc-range{width:100%;accent-color:var(--yellow);cursor:pointer;height:6px}
+
+    .calc-result{background:#151515;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+    .calc-result__main{font-size:18px;font-weight:900;color:var(--yellow)}
+    .calc-result__sub{font-size:12.5px;color:var(--ink);line-height:1.45}
+    .calc-result__sub b{color:var(--gold)}
+
+    /* Breakpoint Chessboard Table */
+    .bp-board{background:#181818;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .bp-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table.bp-table{width:100%;border-collapse:collapse;min-width:740px;text-align:center;font-size:13px}
+    table.bp-table th,table.bp-table td{padding:9px 8px;border:1px solid #2c2c2c}
+    table.bp-table thead th{background:#222;color:var(--gold);font-weight:900;font-size:13px;letter-spacing:.4px;cursor:pointer;transition:background .15s}
+    table.bp-table thead th:hover{background:#2d2d2d;color:var(--yellow)}
+    table.bp-table thead th.active-col{background:var(--yellow);color:var(--ink-dark)}
+    table.bp-table tbody td.frame-col{background:#1c1c1c;font-weight:900;color:var(--ink);width:76px}
+
+    /* Subtle tinted model columns */
+    .col-C{background:rgba(251,146,60,.07)}
+    .col-E{background:rgba(74,222,128,.07)}
+    .col-F{background:rgba(250,204,21,.08)}
+    .col-G{background:rgba(45,212,191,.07)}
+    .col-H{background:rgba(96,165,250,.08)}
+    .col-H1f{background:rgba(192,132,252,.08)}
+
+    .bp-cell-pct{font-weight:900;color:var(--ink);display:block;line-height:1.2}
+    .bp-cell-aps{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+    .bp-cell-empty{color:#4a4a4a}
+    td.bp-base .bp-cell-pct{color:var(--gold)}
+    td.bp-max{background:rgba(255,225,90,.22)!important;box-shadow:inset 0 0 0 1.5px rgba(255,225,90,.65)}
+    td.bp-max .bp-cell-pct{color:var(--yellow)}
+    td.bp-active-col{box-shadow:inset 0 0 0 1px rgba(255,225,90,.25)}
+    td.bp-current{background:var(--yellow)!important;color:var(--ink-dark)!important;box-shadow:0 0 16px rgba(255,225,90,.5)}
+    td.bp-current .bp-cell-pct,td.bp-current .bp-cell-aps{color:var(--ink-dark)!important;font-weight:900}
+    td.bp-next{box-shadow:inset 0 0 0 2px #2dd4bf!important}
+
+    /* Hero Groups by Model */
+    .model-groups{display:flex;flex-direction:column;gap:12px}
+    .model-group{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .16s}
+    .model-group.active{border-color:var(--yellow)}
+    .model-group__head{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:10px 14px;background:#232323;border-bottom:1px solid var(--line);
+    }
+    .model-group__title{font-weight:900;font-size:14px;color:var(--yellow);display:flex;align-items:center;gap:8px}
+    .model-group__dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+    .model-group__count{font-size:12px;color:var(--muted);font-weight:700}
+    .model-group__heroes{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
+    .m-hero-chip{
+      display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;
+      background:#161616;border:1px solid #303030;color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;transition:all .14s;
+    }
+    .m-hero-chip img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#2a2a2a}
+    .m-hero-chip:hover,.m-hero-chip.active{border-color:var(--yellow);background:#262319;color:var(--yellow)}
+
+    /* Exceptions list */
+    .exc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;padding:14px}
+    .exc-item{background:#181818;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:13px;line-height:1.5;color:var(--ink)}
+    .exc-item b{color:var(--yellow)}
+
+    @media (max-width:960px){
+      .calc-card{grid-template-columns:1fr}
+    }
+    @media (max-width:640px){
+      .calc-card{padding:14px}
+      .exc-list{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified ATG Tools Top Navigation Bar -->
+  <nav class="atg-nav" aria-label="ATG Tools">
+    <div class="atg-nav__inner">
+      <a class="atg-nav__brand" href="./index.html">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>ATG <b>TOOLS</b></span>
+      </a>
+      <div class="atg-nav__links">
+        <a class="atg-nav__link" href="./index.html">⚔️ Build Maker</a>
+        <a class="atg-nav__link" href="./tierlist.html">🏆 Tier List Maker</a>
+        <div class="atg-nav__dropdown">
+          <a class="atg-nav__link active" href="./mechanic.html">⚙️ Game Mechanic ▾</a>
+          <div class="atg-nav__menu">
+            <a class="active" href="./mechanic.html"><span>⚡ Breakpoint Tốc Đánh</span></a>
+            <button type="button" data-soon="Tính năng Công thức Giáp / Xuyên giáp sắp ra mắt!"><span>🛡️ Giáp &amp; Xuyên giáp</span><span class="soon-tag">Soon</span></button>
+          </div>
+        </div>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng Ban/Pick Draft 5v5 đang phát triển — sắp ra mắt!">🎯 Ban/Pick <span class="soon-tag">Soon</span></button>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="top">
+      <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
+      <div class="brand">
+        <h1>GAME MECHANIC</h1>
+        <p>AoV Tactics &amp; Guides · Phân tích – Giải thích – Bình luận AoV</p>
+      </div>
+      <nav class="social">
+        <a href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6V14h2.8v8h3.1z"/></svg>AoV Tactics &amp; Guides
+        </a>
+        <a href="https://www.tiktok.com/@aov.tactics.guides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.2v12.4a2.6 2.6 0 1 1-1.8-2.5V9.6a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>@aov.tactics.guides
+        </a>
+      </nav>
+    </header>
+
+    <!-- Sub-mechanic tabs -->
+    <div class="mech-subnav">
+      <button class="btn primary" type="button">⚡ Breakpoint Tốc Đánh</button>
+      <button class="btn" type="button" data-soon="Tính năng Công thức Giáp / Xuyên giáp sắp ra mắt!">🛡️ Giáp &amp; Xuyên giáp <span class="soon-tag">Soon</span></button>
+      <button class="btn" type="button" data-soon="Tính năng Cơ chế Kháng hiệu ứng sắp ra mắt!">🌀 Kháng hiệu ứng <span class="soon-tag">Soon</span></button>
+    </div>
+
+    <div class="mech-grid">
+      <!-- 1. Interactive Breakpoint Calculator -->
+      <section class="calc-card">
+        <div class="calc-hero-box">
+          <img id="calcHeroImg" src="img/brand/atg-logo.webp" alt="">
+          <div style="flex:1;min-width:0">
+            <select id="calcHeroSelect" class="calc-hero-select"></select>
+            <div id="calcModelTag" class="calc-model-tag">Model C</div>
+          </div>
+        </div>
+
+        <div class="calc-slider-box">
+          <div class="calc-slider-head">
+            <span style="font-size:13px;font-weight:700;color:var(--gold)">Nhập % Tốc đánh (AS) hiện tại:</span>
+            <div style="display:flex;align-items:center;gap:4px">
+              <input id="calcAsNum" class="calc-num-input" type="number" min="0" max="200" step="0.2" value="52">
+              <span style="font-weight:900;color:var(--yellow)">%</span>
+            </div>
+          </div>
+          <input id="calcAsRange" class="calc-range" type="range" min="0" max="200" step="0.2" value="52">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+            <span>0%</span><span>50%</span><span>100%</span><span>150%</span><span>200%</span>
+          </div>
+        </div>
+
+        <div class="calc-result" id="calcResult"></div>
+      </section>
+
+      <!-- 2. Bảng Ô Cờ Breakpoint Tốc Đánh -->
+      <section class="bp-board">
+        <div class="board-head">
+          <div class="titles">
+            <div class="bt">BREAKPOINT TỐC ĐÁNH / BÀN CỜ MODEL</div>
+            <div class="bs">Bảng ô cờ Breakpoint tốc đánh Liên Quân (bấm tiêu đề Model để lọc · ô vàng = mốc hiện tại · viền xanh = mốc kế tiếp)</div>
+          </div>
+          <div class="stamp">
+            <img src="img/brand/atg-logo.webp" alt="">
+            <div><small>Research by</small><b>AoV Tactics &amp; Guides</b></div>
+          </div>
+        </div>
+        <div class="bp-table-wrap">
+          <table class="bp-table" id="bpTable"></table>
+        </div>
+        <div class="board-foot">
+          <span class="l"><img src="img/brand/atg-logo.webp" alt="">fb.com/aovtacticsguides · TikTok @aov.tactics.guides</span>
+          <span class="r">1 giây = 15 Frame (logic game AoV)</span>
+        </div>
+      </section>
+
+      <!-- 3. Danh Sách Tướng Theo Model -->
+      <section class="bp-board">
+        <div class="board-head">
+          <div class="titles">
+            <div class="bt" style="font-size:24px">DANH SÁCH TƯỚNG THEO MODEL</div>
+            <div class="bs">Bấm vào bất kỳ vị tướng nào để tự động chọn Model và tra cứu mốc Breakpoint phía trên</div>
+          </div>
+          <input id="heroModelSearch" class="search" style="max-width:250px" type="search" placeholder="Tìm tên tướng…">
+        </div>
+        <div style="padding:14px" id="modelGroupsWrap" class="model-groups"></div>
+      </section>
+
+      <!-- 4. Ngoại Lệ / Trạng Thái Đặc Biệt -->
+      <section class="bp-board">
+        <div class="board-head">
+          <div class="titles">
+            <div class="bt" style="font-size:22px">NGOẠI LỆ / TRẠNG THÁI ĐẶC BIỆT</div>
+            <div class="bs">Các tướng có nhiều dạng tấn công hoặc cơ chế tốc đánh riêng</div>
+          </div>
+        </div>
+        <div class="exc-list" id="excList"></div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      Công cụ cộng đồng của <b>AoV Tactics &amp; Guides (ATG)</b>. Dữ liệu Breakpoint tốc đánh được tổng hợp và kiểm chứng bởi cộng đồng ATG.
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+  (() => {
+    const FRAMES = [19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5];
+    const MODELS = [
+      {
+        id: "C", name: "Model C", label: "Model C / mặc định", color: "#fb923c", colClass: "col-C",
+        rows: {
+          17:[0,"0.88"], 16:[1,"0.94"], 15:[8.2,"1.00"], 14:[16.6,"1.07"], 13:[26.2,"1.15"],
+          12:[37.6,"1.25"], 11:[51.4,"1.36"], 10:[68.2,"1.50"], 9:[89.2,"1.67"], 8:[116,"1.88"], 7:[152,"2.14"]
+        },
+        maxFrame: 7
+      },
+      {
+        id: "E", name: "Model E", label: "Model E", color: "#4ade80", colClass: "col-E",
+        rows: {
+          15:[0,"1.00"], 14:[1,"1.07"], 13:[10.2,"1.15"], 12:[21.2,"1.25"], 11:[34.6,"1.36"],
+          10:[51.4,"1.50"], 9:[72.8,"1.67"], 8:[101.6,"1.88"], 7:[141.8,"2.14"]
+        },
+        maxFrame: 7
+      },
+      {
+        id: "F", name: "Model F", label: "Model F", color: "#facc15", colClass: "col-F",
+        rows: {
+          19:[33.6,"0.79"], 18:[42,"0.83"], 17:[51.4,"0.88"], 16:[62.2,"0.94"], 15:[74.8,"1.00"],
+          14:[89.2,"1.07"], 13:[106.4,"1.15"], 12:[127,"1.25"], 11:[152.2,"1.36"], 10:[183.6,"1.50"]
+        },
+        maxFrame: 10
+      },
+      {
+        id: "G", name: "Model G", label: "Model G", color: "#2dd4bf", colClass: "col-G",
+        rows: {
+          16:[0,"0.94"], 15:[1.6,"1.00"], 14:[9.2,"1.07"], 13:[16.8,"1.15"], 12:[27.4,"1.25"],
+          11:[38,"1.36"], 10:[53.2,"1.50"], 9:[69.8,"1.67"], 8:[91,"1.88"], 7:[116.8,"2.14"], 6:[153.2,"2.50"]
+        },
+        maxFrame: 6
+      },
+      {
+        id: "H", name: "Model H", label: "Model H", color: "#60a5fa", colClass: "col-H",
+        rows: {
+          14:[0,"1.07"], 13:[1,"1.15"], 12:[10.2,"1.25"], 11:[21.2,"1.36"], 10:[34.6,"1.50"],
+          9:[51.4,"1.67"], 8:[72.8,"1.88"], 7:[101.6,"2.14"], 6:[141.8,"2.50"]
+        },
+        maxFrame: 6
+      },
+      {
+        id: "H1f", name: "Model H-1f", label: "Model H-1f", color: "#c084fc", colClass: "col-H1f",
+        rows: {
+          13:[0,"1.15"], 12:[1,"1.25"], 11:[10.2,"1.36"], 10:[21.2,"1.50"], 9:[34.6,"1.67"],
+          8:[51.4,"1.88"], 7:[72.8,"2.14"], 6:[101.6,"2.50"], 5:[141.8,"3.00"]
+        },
+        maxFrame: 5
+      }
+    ];
+
+    const HERO_GROUPS = [
+      {
+        id: "C", title: "Model C / mặc định", color: "#fb923c",
+        heroes: ["Airi","Aleister","Alice","Amily","Annette","Aoi","Arduin","Arthur","Arum","Astrid","Ata","Aya","Azzen'Ka","Baldum","Bijan","Bonnie","Butterfly","Chaugnar","Cresht","Dextra","Dirak","D'Arcy","Enzo","Erin","Errol","Florentino","Gildur","Grakk","Hayate","Helen","Iggy","Ignis","Ilumia","Ishar","Jinna","Kahlii","Kaine","Keera","Kil'Groth","Kriknak","Krixi","Krizzix","Lauriel","Laville","Lindis","Lorion","Lumburr","Lữ Bố","Maloch","Marja","Max","Mganga","Mina","Ming","Natalya","Ngộ Không","Omega","Omen","Ormarr","Paine","Qi","Quillen","Richter","Rouie","Rourke","Roxie","Ryoma","Sephera","Skud","Slimz","Stuart","Superman","Taara","Tachi","TeeMee","Thane","The Flash","Toro","Triệu Vân","Tulen","Veera","Veres","Wiro","Wonder Woman","Xeniel","Yan","Yue","Y'bneth","Zata","Zephys","Zill","Zip","Zuka","Điêu Thuyền"]
+      },
+      { id: "E", title: "Model E", color: "#4ade80", heroes: ["Eland'orr","Preyta"] },
+      { id: "F", title: "Model F", color: "#facc15", heroes: ["Elsu"] },
+      { id: "G", title: "Model G", color: "#2dd4bf", heroes: ["Bright"] },
+      { id: "H", title: "Model H", color: "#60a5fa", heroes: ["Bolt Baron","Teeri","Sinestrea","Thorne","Wisp","Moren","Tel'Annas","Murad","Nakroth","Yorn","Violet","Valhein"] },
+      { id: "H1f", title: "Model H-1f", color: "#c084fc", heroes: ["Liliana (dạng cáo)"] },
+      { id: "NONE", title: "Không hưởng AS kiểu thường", color: "#f87171", heroes: ["Raz","Capheny","Allain","Volkath (dạng cưỡi ngựa)"] },
+      { id: "TBD", title: "Chưa xác minh", color: "#9ca3af", heroes: ["Tamyn","Flowborn","Dyadia","Edras","Goverra","Billow","Biron","Dolia","Charlotte"] }
+    ];
+
+    const EXCEPTIONS = [
+      "<b>Yena:</b> bình thường theo <b>Model C</b>, dạng trọng kiếm → <b>Model F</b>.",
+      "<b>Celica:</b> bình thường theo <b>Model C</b>, khi dựng pháo → <b>Model F</b>.",
+      "<b>Liliana:</b> dạng người theo <b>Model C</b>, dạng cáo → <b>Model H-1f</b>.",
+      "<b>Wisp:</b> đánh thường theo <b>Model H</b>, đòn cường hóa được cộng đồng đo theo <b>Model G</b>.",
+      "<b>Fennik:</b> ngoại lệ dạng <b>Model F</b> mở rộng.",
+      "<b>Marja / Butterfly:</b> breakpoint theo <b>Model C</b> nhưng mốc cuối thực đo lệch bảng C chuẩn.",
+      "<b>Heino:</b> có kết quả đo riêng, chưa nên ép vào model chuẩn.",
+      "<b>Volkath cưỡi ngựa, Raz, Capheny, Allain:</b> không dùng hệ breakpoint AS thường."
+    ];
+
+    const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "");
+    let heroAvatarMap = {};
+    let activeModelId = "C";
+    let activeHeroName = "Triệu Vân";
+    let currentAS = 52;
+    let searchQuery = "";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function avatarFor(name) {
+      const base = name.replace(/\s*\(.*?\)\s*/g, "").trim();
+      return heroAvatarMap[norm(base)] || "img/brand/atg-logo.webp";
+    }
+
+    function evaluateModel(modelId, asVal) {
+      const m = MODELS.find(x => x.id === modelId);
+      if (!m) return null;
+      const entries = Object.entries(m.rows)
+        .map(([f, [pct, aps]]) => ({ frame: Number(f), pct, aps }))
+        .sort((a, b) => a.pct - b.pct);
+      let current = null;
+      let next = null;
+      for (const e of entries) {
+        if (asVal >= e.pct) current = e;
+        else if (!next) next = e;
+      }
+      return { model: m, current, next, entries };
+    }
+
+    function renderCalculator() {
+      document.getElementById("calcHeroImg").src = avatarFor(activeHeroName);
+      const grp = HERO_GROUPS.find(g => g.heroes.includes(activeHeroName));
+      const tagEl = document.getElementById("calcModelTag");
+      tagEl.textContent = grp ? grp.title : `Model ${activeModelId}`;
+      tagEl.style.borderColor = grp ? grp.color : "var(--gold)";
+      tagEl.style.color = grp ? grp.color : "var(--yellow)";
+
+      const resEl = document.getElementById("calcResult");
+      const ev = evaluateModel(activeModelId, currentAS);
+      if (!ev) {
+        resEl.innerHTML = `
+          <div class="calc-result__main">${grp?.title || "Đặc biệt"}</div>
+          <div class="calc-result__sub">Tướng này không áp dụng bảng Breakpoint chuẩn hoặc đang chờ xác minh thêm.</div>
+        `;
+        return;
+      }
+      const { current, next } = ev;
+      if (!current) {
+        resEl.innerHTML = `
+          <div class="calc-result__main">Dưới mốc khởi đầu</div>
+          <div class="calc-result__sub">Cần thêm <b>+${(next.pct - currentAS).toFixed(1)}% AS</b> để đạt mốc đầu tiên (${next.frame} Frame · ${next.aps} đ/s).</div>
+        `;
+        return;
+      }
+      const wasted = +(currentAS - current.pct).toFixed(1);
+      const nextHtml = next
+        ? `Cần thêm <b>+${(next.pct - currentAS).toFixed(1)}% AS</b> để lên mốc kế tiếp (<b>${next.frame} Frame</b> · ${next.aps} đ/s tại ${next.pct}%).`
+        : `<b style="color:#4ade80">Đã chạm mốc tối đa (Max Cap) của ${ev.model.name}!</b>`;
+      resEl.innerHTML = `
+        <div class="calc-result__main">${current.frame} Frame · ${current.aps} đòn/giây</div>
+        <div class="calc-result__sub">
+          Mốc hiện tại: <b>${current.pct}%</b> (đang dư <b>${wasted}%</b>)<br>${nextHtml}
+        </div>
+      `;
+    }
+
+    function renderTable() {
+      const table = document.getElementById("bpTable");
+      const ev = evaluateModel(activeModelId, currentAS);
+      const curFrame = ev?.current?.frame ?? null;
+      const nextFrame = ev?.next?.frame ?? null;
+
+      let html = `<thead><tr><th>Frame</th>`;
+      for (const m of MODELS) {
+        html += `<th data-model="${m.id}" class="${m.id === activeModelId ? "active-col" : ""}">${m.name}</th>`;
+      }
+      html += `</tr></thead><tbody>`;
+
+      for (const f of FRAMES) {
+        html += `<tr><td class="frame-col">${f}</td>`;
+        for (const m of MODELS) {
+          const cell = m.rows[f];
+          const isCol = m.id === activeModelId;
+          if (!cell) {
+            html += `<td class="${m.colClass}${isCol ? " bp-active-col" : ""}"><span class="bp-cell-empty">-</span></td>`;
+          } else {
+            const [pct, aps] = cell;
+            const cls = [
+              m.colClass,
+              isCol ? "bp-active-col" : "",
+              pct === 0 ? "bp-base" : "",
+              f === m.maxFrame ? "bp-max" : "",
+              isCol && f === curFrame ? "bp-current" : "",
+              isCol && f === nextFrame ? "bp-next" : ""
+            ].filter(Boolean).join(" ");
+            html += `<td class="${cls}"><span class="bp-cell-pct">${pct}%</span><span class="bp-cell-aps">${aps} đ/s</span></td>`;
+          }
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody>`;
+      table.innerHTML = html;
+
+      table.querySelectorAll("thead th[data-model]").forEach(th => {
+        th.addEventListener("click", () => {
+          activeModelId = th.dataset.model;
+          const firstHero = HERO_GROUPS.find(g => g.id === activeModelId)?.heroes[0];
+          if (firstHero) {
+            activeHeroName = firstHero;
+            document.getElementById("calcHeroSelect").value = activeHeroName;
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function renderGroups() {
+      const wrap = document.getElementById("modelGroupsWrap");
+      const q = norm(searchQuery);
+      wrap.innerHTML = "";
+
+      for (const g of HERO_GROUPS) {
+        const list = g.heroes.filter(h => !q || norm(h).includes(q));
+        if (q && !list.length) continue;
+        const card = document.createElement("div");
+        card.className = `model-group${g.id === activeModelId ? " active" : ""}`;
+        card.innerHTML = `
+          <div class="model-group__head">
+            <span class="model-group__title"><span class="model-group__dot" style="background:${g.color}"></span>${g.title}</span>
+            <span class="model-group__count">${list.length} tướng</span>
+          </div>
+          <div class="model-group__heroes"></div>
+        `;
+        const hWrap = card.querySelector(".model-group__heroes");
+        for (const h of list) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `m-hero-chip${h === activeHeroName ? " active" : ""}`;
+          btn.innerHTML = `<img src="${avatarFor(h)}" alt="" loading="lazy"><span>${h}</span>`;
+          btn.addEventListener("click", () => {
+            activeHeroName = h;
+            activeModelId = g.id;
+            document.getElementById("calcHeroSelect").value = h;
+            renderAll();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          hWrap.appendChild(btn);
+        }
+        wrap.appendChild(card);
+      }
+    }
+
+    function renderExceptions() {
+      document.getElementById("excList").innerHTML = EXCEPTIONS.map(t => `<div class="exc-item">• ${t}</div>`).join("");
+    }
+
+    function renderAll() {
+      renderCalculator();
+      renderTable();
+      renderGroups();
+    }
+
+    async function init() {
+      try {
+        const heroes = await fetch("./data/heroes.json?v=20261128c").then(r => r.json());
+        for (const h of heroes) {
+          heroAvatarMap[norm(h.name)] = `./${h.avatar}`;
+        }
+      } catch {}
+
+      const sel = document.getElementById("calcHeroSelect");
+      for (const g of HERO_GROUPS) {
+        const og = document.createElement("optgroup");
+        og.label = g.title;
+        for (const h of g.heroes) {
+          const opt = document.createElement("option");
+          opt.value = h;
+          opt.textContent = h;
+          og.appendChild(opt);
+        }
+        sel.appendChild(og);
+      }
+      sel.value = activeHeroName;
+      sel.addEventListener("change", () => {
+        activeHeroName = sel.value;
+        const g = HERO_GROUPS.find(x => x.heroes.includes(activeHeroName));
+        activeModelId = g ? g.id : "C";
+        renderAll();
+      });
+
+      const numIn = document.getElementById("calcAsNum");
+      const rangeIn = document.getElementById("calcAsRange");
+      const syncAS = (val) => {
+        currentAS = Math.max(0, Math.min(200, parseFloat(val) || 0));
+        numIn.value = currentAS;
+        rangeIn.value = currentAS;
+        renderCalculator();
+        renderTable();
+      };
+      numIn.addEventListener("input", () => syncAS(numIn.value));
+      rangeIn.addEventListener("input", () => syncAS(rangeIn.value));
+
+      document.getElementById("heroModelSearch").addEventListener("input", (e) => {
+        searchQuery = e.target.value.trim();
+        renderGroups();
+      });
+
+      document.querySelectorAll("[data-soon]").forEach(b =>
+        b.addEventListener("click", () => showToast(b.dataset.soon))
+      );
+
+      renderExceptions();
+      renderAll();
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
