@@ -2234,8 +2234,9 @@ async function renderBuildCardCanvas() {
   const buildPathItems = ensureBuildPath(preset)
     .map((sl) => (sl ? state.maps.equipments[sl] : null))
     .filter(Boolean);
+  const pathExtra = buildPathItems.length ? 76 : 0;
   const W = 1280;
-  const H = buildPathItems.length ? 806 : 720;
+  const H = 720 + pathExtra;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -2303,36 +2304,38 @@ async function renderBuildCardCanvas() {
     ctx.restore();
   }
 
+  const heroH = 520 + pathExtra;
   if (hero?.splash) {
     const splash = await loadImg(`./${hero.splash}`);
     if (splash) {
       const crop = getHeroCrop(state.heroSlug);
       ctx.save();
-      drawRoundedRect(ctx, 44, 124, 548, 520, 14);
+      drawRoundedRect(ctx, 44, 124, 548, heroH, 14);
       ctx.clip();
-      const baseScale = Math.max(548 / splash.width, 520 / splash.height);
+      const baseScale = Math.max(548 / splash.width, heroH / splash.height);
       const dw = splash.width * baseScale * crop.scale;
       const dh = splash.height * baseScale * crop.scale;
       const dx = 44 + (548 - dw) * (crop.x / 100);
-      const dy = 124 + (520 - dh) * (crop.y / 100);
+      const dy = 124 + (heroH - dh) * (crop.y / 100);
       ctx.drawImage(splash, dx, dy, dw, dh);
-      const fade = ctx.createLinearGradient(0, 420, 0, 644);
+      const fadeTop = 124 + heroH - 224;
+      const fade = ctx.createLinearGradient(0, fadeTop, 0, 124 + heroH);
       fade.addColorStop(0, "rgba(13,13,15,0)");
       fade.addColorStop(1, "rgba(13,13,15,0.92)");
       ctx.fillStyle = fade;
-      ctx.fillRect(44, 420, 548, 224);
+      ctx.fillRect(44, fadeTop, 548, 224);
       ctx.restore();
 
       ctx.strokeStyle = "#2a2a30";
       ctx.lineWidth = 1.5;
-      drawRoundedRect(ctx, 44, 124, 548, 520, 14);
+      drawRoundedRect(ctx, 44, 124, 548, heroH, 14);
       ctx.stroke();
     }
   }
 
   // Hero nameplate
   ctx.fillStyle = "rgba(20, 20, 20, 0.92)";
-  drawRoundedRect(ctx, 148, 582, 340, 46, 23);
+  drawRoundedRect(ctx, 148, 582 + pathExtra, 340, 46, 23);
   ctx.fill();
   ctx.strokeStyle = "#FFE15A";
   ctx.lineWidth = 1.5;
@@ -2340,7 +2343,7 @@ async function renderBuildCardCanvas() {
   ctx.fillStyle = "#f4f0e6";
   ctx.font = "900 20px BVP, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`${hero?.name || state.heroSlug}  •  ${(hero?.roles || []).join("/")}`, 318, 612);
+  ctx.fillText(`${hero?.name || state.heroSlug}  •  ${(hero?.roles || []).join("/")}`, 318, 612 + pathExtra);
   ctx.textAlign = "left";
 
   const rx = 616;
@@ -2365,7 +2368,7 @@ async function renderBuildCardCanvas() {
   }
 
   const totalGold = preset.equipments.reduce((s, sl) => s + (state.maps.equipments[sl]?.price || 0), 0);
-  cardBox(124, 128, "TRANG BỊ", `${totalGold.toLocaleString("vi-VN")} vàng`);
+  cardBox(124, 128 + pathExtra, "TRANG BỊ", `${totalGold.toLocaleString("vi-VN")} vàng`);
   for (let i = 0; i < 6; i++) {
     const ix = rx + 18 + i * 98;
     const iy = 160;
@@ -2389,11 +2392,59 @@ async function renderBuildCardCanvas() {
     ctx.stroke();
   }
 
+  if (buildPathItems.length) {
+    ctx.save();
+    ctx.strokeStyle = "#333333";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(rx + 18, 252);
+    ctx.lineTo(rx + rw - 18, 252);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#D8C7A0";
+    ctx.font = "900 10.5px BVP, sans-serif";
+    ctx.fillText(getLang() === "en" ? "BUILD PATH" : "LỘ TRÌNH LÊN ĐỒ", rx + 18, 268);
+
+    const iconSize = 36;
+    const gap = 13;
+    const iy = 277;
+    for (let i = 0; i < buildPathItems.length && i < 12; i++) {
+      const it = buildPathItems[i];
+      const ix = rx + 18 + i * (iconSize + gap);
+      if (i > 0) {
+        ctx.fillStyle = "#FFE15A";
+        ctx.font = "900 11px BVP, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("→", ix - gap / 2, iy + 22);
+        ctx.textAlign = "left";
+      }
+      ctx.fillStyle = "#101013";
+      drawRoundedRect(ctx, ix, iy, iconSize, iconSize, 7);
+      ctx.fill();
+      if (it.icon) {
+        const img = await loadImg(`./${it.icon}`);
+        if (img) {
+          ctx.save();
+          drawRoundedRect(ctx, ix, iy, iconSize, iconSize, 7);
+          ctx.clip();
+          ctx.drawImage(img, ix, iy, iconSize, iconSize);
+          ctx.restore();
+        }
+      }
+      ctx.strokeStyle = "#4a4538";
+      ctx.lineWidth = 1.2;
+      drawRoundedRect(ctx, ix, iy, iconSize, iconSize, 7);
+      ctx.stroke();
+    }
+  }
+
   const ench = normalizeEnchantments(preset.enchantments);
   const subHeaderLabel = ench.subFactions[0] === ench.subFactions[1]
     ? ench.subFactions[0]
     : `${ench.subFactions[0]} + ${ench.subFactions[1]}`;
-  cardBox(262, 118, "PHÙ HIỆU", `${ench.mainFaction} • ${subHeaderLabel}`);
+  cardBox(262 + pathExtra, 118, "PHÙ HIỆU", `${ench.mainFaction} • ${subHeaderLabel}`);
   const mainCol = FACTION_COLORS[ench.mainFaction] || "#22c55e";
   const drawCircleImg = async (cx, cy, r, src, border) => {
     ctx.beginPath();
@@ -2418,19 +2469,20 @@ async function renderBuildCardCanvas() {
     ctx.stroke();
   };
 
+  const ey = 332 + pathExtra;
   ctx.strokeStyle = mainCol;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(rx + 56, 332);
-  ctx.lineTo(rx + 242, 332);
+  ctx.moveTo(rx + 56, ey);
+  ctx.lineTo(rx + 242, ey);
   ctx.stroke();
 
-  const mainPos = [[rx + 56, 332, 25], [rx + 146, 332, 25], [rx + 242, 332, 33]];
+  const mainPos = [[rx + 56, ey, 25], [rx + 146, ey, 25], [rx + 242, ey, 33]];
   for (let i = 0; i < 3; i++) {
     const it = ench.main[i] ? state.maps.enchantments[ench.main[i]] : null;
     await drawCircleImg(mainPos[i][0], mainPos[i][1], mainPos[i][2], it?.icon, mainCol);
   }
-  const subPos = [[rx + 360, 332, 22], [rx + 428, 332, 22]];
+  const subPos = [[rx + 360, ey, 22], [rx + 428, ey, 22]];
   for (let i = 0; i < 2; i++) {
     const it = ench.sub[i] ? state.maps.enchantments[ench.sub[i]] : null;
     const sCol = FACTION_COLORS[ench.subFactions[i]] || "#38bdf8";
@@ -2438,9 +2490,9 @@ async function renderBuildCardCanvas() {
   }
 
   const arcSummary = computeArcanaSummary(preset.arcanas);
-  cardBox(390, 164, "NGỌC", `${arcSummary.totalCount}/30 viên`);
+  cardBox(390 + pathExtra, 164, "NGỌC", `${arcSummary.totalCount}/30 viên`);
   ctx.beginPath();
-  ctx.arc(rx + 48, 450, 23, 0, Math.PI * 2);
+  ctx.arc(rx + 48, 450 + pathExtra, 23, 0, Math.PI * 2);
   ctx.fillStyle = "#151515";
   ctx.fill();
   ctx.strokeStyle = "#FFE15A";
@@ -2449,7 +2501,7 @@ async function renderBuildCardCanvas() {
   ctx.fillStyle = "#FFE15A";
   ctx.font = "900 18px BVP, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(String(arcSummary.totalLevel), rx + 48, 456);
+  ctx.fillText(String(arcSummary.totalLevel), rx + 48, 456 + pathExtra);
 
   const distinctArcanas = getDistinctArcanaItems(arcSummary);
   if (distinctArcanas.length) {
@@ -2462,24 +2514,24 @@ async function renderBuildCardCanvas() {
     for (let i = 0; i < maxShow; i++) {
       const { color, arc, count } = distinctArcanas[i];
       const cx = startX + i * stepX;
-      await drawCircleImg(cx, 443, radius, arc.icon, color.ring);
+      await drawCircleImg(cx, 443 + pathExtra, radius, arc.icon, color.ring);
       ctx.fillStyle = "#f4f0e6";
       ctx.font = "700 11px BVP, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`x${count}`, cx, 474);
+      ctx.fillText(`x${count}`, cx, 474 + pathExtra);
       ctx.fillStyle = "#D8C7A0";
       ctx.font = abbrFont;
-      ctx.fillText(getArcanaShortName(arc), cx, 487);
+      ctx.fillText(getArcanaShortName(arc), cx, 487 + pathExtra);
     }
   } else {
     for (let i = 0; i < ARCANA_COLORS.length; i++) {
       const c = ARCANA_COLORS[i];
       const cx = rx + 122 + i * 74;
-      await drawCircleImg(cx, 443, 18, null, c.ring);
+      await drawCircleImg(cx, 443 + pathExtra, 18, null, c.ring);
       ctx.fillStyle = "#f4f0e6";
       ctx.font = "700 11.5px BVP, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("x0", cx, 474);
+      ctx.fillText("x0", cx, 474 + pathExtra);
     }
   }
   ctx.textAlign = "left";
@@ -2488,7 +2540,7 @@ async function renderBuildCardCanvas() {
   const arcEntries = Object.entries(arcSummary.statTotals);
   if (arcEntries.length) {
     let chipX = rx + 18;
-    let chipY = 498;
+    let chipY = 498 + pathExtra;
     const maxRight = rx + rw - 18;
     const chipH = 22;
     let rowCount = 0;
@@ -2527,8 +2579,8 @@ async function renderBuildCardCanvas() {
   }
 
   const talent = preset.talent ? state.maps.talents[preset.talent] : null;
-  cardBox(564, 90, "PHỤ TRỢ", talent?.name || "Chưa chọn");
-  await drawCircleImg(rx + 56, 618, 22, talent?.icon, "#FFE15A");
+  cardBox(564 + pathExtra, 90, "PHỤ TRỢ", talent?.name || "Chưa chọn");
+  await drawCircleImg(rx + 56, 618 + pathExtra, 22, talent?.icon, "#FFE15A");
   if (talent?.description) {
     ctx.fillStyle = "#a39d90";
     ctx.font = "500 12.5px BVP, sans-serif";
@@ -2553,55 +2605,8 @@ async function renderBuildCardCanvas() {
       }
     }
     if (cur && lines.length < 2) lines.push(cur);
-    const startY = lines.length === 2 ? 610 : 622;
+    const startY = (lines.length === 2 ? 610 : 622) + pathExtra;
     lines.forEach((ln, idx) => ctx.fillText(ln, rx + 94, startY + idx * 18));
-  }
-
-  if (buildPathItems.length) {
-    const py = 664;
-    const ph = 78;
-    ctx.fillStyle = "#1f1f1f";
-    drawRoundedRect(ctx, 38, py, W - 76, ph, 12);
-    ctx.fill();
-    ctx.strokeStyle = "#343434";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.fillStyle = "#D8C7A0";
-    ctx.font = "900 12px BVP, sans-serif";
-    ctx.fillText(getLang() === "en" ? "BUILD PATH" : "LỘ TRÌNH LÊN ĐỒ", 56, py + 21);
-
-    const iconSize = 42;
-    const gap = 36;
-    for (let i = 0; i < buildPathItems.length && i < 12; i++) {
-      const it = buildPathItems[i];
-      const ix = 56 + i * (iconSize + gap);
-      const iy = py + 28;
-      if (i > 0) {
-        ctx.fillStyle = "#FFE15A";
-        ctx.font = "900 16px BVP, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("→", ix - gap / 2, iy + 26);
-        ctx.textAlign = "left";
-      }
-      ctx.fillStyle = "#101013";
-      drawRoundedRect(ctx, ix, iy, iconSize, iconSize, 8);
-      ctx.fill();
-      if (it.icon) {
-        const img = await loadImg(`./${it.icon}`);
-        if (img) {
-          ctx.save();
-          drawRoundedRect(ctx, ix, iy, iconSize, iconSize, 8);
-          ctx.clip();
-          ctx.drawImage(img, ix, iy, iconSize, iconSize);
-          ctx.restore();
-        }
-      }
-      ctx.strokeStyle = "#4a4538";
-      ctx.lineWidth = 1.5;
-      drawRoundedRect(ctx, ix, iy, iconSize, iconSize, 8);
-      ctx.stroke();
-    }
   }
 
   // Footer Bar (matching Tier List Maker with real logo & BVP font)
