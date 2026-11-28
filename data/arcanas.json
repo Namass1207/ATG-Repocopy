@@ -1,10 +1,12 @@
 [
   {
     "slug": "do-i-cong-phep",
-    "name": "ĐỎ I CÔNG PHÉP",
+    "name": "Đỏ I Công phép",
     "color": "Ngọc Đỏ",
     "level": "Cấp I",
-    "stats": [],
+    "stats": [
+      "Công phép +1.5"
+    ],
     "icon": "arcanas/do-i-cong-phep.webp"
   },
   {
@@ -705,7 +707,9 @@
     "name": "Xanh I Giáp phép",
     "color": "Ngọc Xanh",
     "level": "Cấp I",
-    "stats": [],
+    "stats": [
+      "Giáp phép +3.6"
+    ],
     "icon": "arcanas/xanh-i-giap-phep.webp"
   },
   {
@@ -734,7 +738,10 @@
     "name": "Xanh I Máu/Hồi chiêu",
     "color": "Ngọc Xanh",
     "level": "Cấp I",
-    "stats": [],
+    "stats": [
+      "Máu tối đa +13.5",
+      "Giảm hồi chiêu +0.2%"
+    ],
     "icon": "arcanas/xanh-i-mau-hoi-chieu.webp"
   },
   {

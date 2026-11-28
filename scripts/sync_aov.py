@@ -521,19 +521,29 @@ def main() -> int:
     )
     parser.add_argument("--version", default="0.1.0", help="Release version in manifest.yaml")
     parser.add_argument("--workers", type=int, default=10, help="Concurrent download workers")
+    parser.add_argument(
+        "--sync-arcanas",
+        action="store_true",
+        help="Re-crawl arcanas from Garena (disabled by default to preserve curated static data/arcanas.json)",
+    )
     args = parser.parse_args()
 
     session = make_session()
+    data_dir = ROOT_DIR / "data"
     heroes = sync_heroes(session, args.workers)
     equipments = sync_equipments(session, args.workers)
-    arcanas = sync_arcanas(session, args.workers)
+    arcanas_path = data_dir / "arcanas.json"
+    if args.sync_arcanas or not arcanas_path.exists():
+        arcanas = sync_arcanas(session, args.workers)
+        write_json(arcanas_path, arcanas)
+    else:
+        print("[3/5] Skipping arcanas crawl — preserving static database data/arcanas.json.")
+        arcanas = json.loads(arcanas_path.read_text(encoding="utf-8"))
     enchantments = sync_enchantments(session, args.workers)
     talents = sync_talents(session, args.workers)
 
-    data_dir = ROOT_DIR / "data"
     write_json(data_dir / "heroes.json", heroes)
     write_json(data_dir / "equipments.json", equipments)
-    write_json(data_dir / "arcanas.json", arcanas)
     write_json(data_dir / "enchantments.json", enchantments)
     write_json(data_dir / "talents.json", talents)
 
