@@ -1,0 +1,40 @@
+name: Sync Esports Data from Liquipedia
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Runs daily at 02:00 UTC (09:00 GMT+7 Vietnam time)
+    - cron: "0 2 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requests
+        run: pip install --quiet requests
+
+      - name: Sync 7 AoV 2026 tournaments from Liquipedia
+        run: python -u scripts/sync_esports_liquipedia.py
+
+      - name: Commit and push updated data/esports.json
+        run: |
+          if git diff --quiet data/esports.json; then
+            echo "No changes in data/esports.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/esports.json
+          git commit -m "chore(esports): auto-sync 7 AoV 2026 tournaments from Liquipedia"
+          git push
