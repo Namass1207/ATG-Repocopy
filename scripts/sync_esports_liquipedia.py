@@ -142,45 +142,88 @@ TOURNAMENTS = [
     },
 ]
 
-TEAM_CODE_MAP = {
-    "saigon phantom": "SGP",
-    "team flash": "FL",
-    "fpt x flash": "FPT",
-    "fpt flash": "FPT",
-    "one star esports": "1S",
-    "1s": "1S",
-    "the daredevil team": "TDT",
-    "tdt esports": "TDT",
-    "box gaming": "BOX",
-    "heavy": "HEV",
-    "gg live": "GGL",
-    "black sarus sports": "BSS",
-    "super nova": "SPN",
-    "bacon time": "BAC",
-    "buriram united esports": "BRU",
-    "talon": "TLN",
-    "talon esports": "TLN",
-    "full sense": "FS",
-    "hydra": "HD",
-    "hydra esports": "HD",
-    "eaarena": "EA",
-    "earena": "EA",
-    "king of gamers club": "KOG",
-    "psg esports": "PSG",
-    "flash wolves": "FW",
-    "banmei gaming": "BMG",
-    "hong kong attitude": "HKA",
-    "deep cross gaming": "DCG",
-    "one team": "ONE",
-    "one team esports": "ONE",
-    "ank gaming": "ANK",
-    "cathay one team": "ONE",
-    "bikertopia esports": "BRO",
-    "bro esports": "BRO",
-    "kagendra": "KG",
-    "mahadewa": "MDW",
-    "bigetron by vitality": "BTR",
-    "homebois": "HB",
+# Canonical team normalization: alias (lowercase) -> (Code, Display Name, Region)
+TEAM_CANONICAL: dict[str, tuple[str, str, str]] = {
+    # VN (AOG)
+    "sp": ("SGP", "Saigon Phantom", "VN"),
+    "sgp": ("SGP", "Saigon Phantom", "VN"),
+    "saigon phantom": ("SGP", "Saigon Phantom", "VN"),
+    "fl": ("FPT", "FPT x Flash", "VN"),
+    "fpt": ("FPT", "FPT x Flash", "VN"),
+    "team flash": ("FPT", "FPT x Flash", "VN"),
+    "fpt x flash": ("FPT", "FPT x Flash", "VN"),
+    "fpt flash": ("FPT", "FPT x Flash", "VN"),
+    "1s": ("1S", "One Star Esports", "VN"),
+    "one star esports": ("1S", "One Star Esports", "VN"),
+    "box": ("BOX", "BOX Gaming", "VN"),
+    "box gaming": ("BOX", "BOX Gaming", "VN"),
+    "fpl": ("FPL", "FPT Polytechnic", "VN"),
+    "fp": ("FPL", "FPT Polytechnic", "VN"),
+    "fpt polytechnic": ("FPL", "FPT Polytechnic", "VN"),
+    "gam": ("GAM", "GAM Esports", "VN"),
+    "ge": ("GAM", "GAM Esports", "VN"),
+    "gam esports": ("GAM", "GAM Esports", "VN"),
+    "ts": ("TS", "Team Secret", "VN"),
+    "secret": ("TS", "Team Secret", "VN"),
+    "secr": ("TS", "Team Secret", "VN"),
+    "team secret": ("TS", "Team Secret", "VN"),
+    "spn": ("SPN", "Super Nova", "VN"),
+    "super nova": ("SPN", "Super Nova", "VN"),
+    "boom vn": ("BOOM", "BOOM Esports", "VN"),
+    "boom esports vn": ("BOOM", "BOOM Esports", "VN"),
+    "bv": ("BOOM", "BOOM Esports", "VN"),
+    "bev": ("BOOM", "BOOM Esports", "VN"),
+    "rrq vn": ("RRQ", "RRQ", "VN"),
+    "rv": ("RRQ", "RRQ", "VN"),
+    "tdt": ("TDT", "The DareDevil Team", "VN"),
+    "the daredevil team": ("TDT", "The DareDevil Team", "VN"),
+    # TH (RPL)
+    "bac": ("BAC", "Bacon Time", "TH"),
+    "bacon time": ("BAC", "Bacon Time", "TH"),
+    "bru": ("BRU", "Buriram United", "TH"),
+    "buriram united esports": ("BRU", "Buriram United", "TH"),
+    "fs": ("FS", "Full Sense", "TH"),
+    "full sense": ("FS", "Full Sense", "TH"),
+    "ea": ("eA", "eArena", "TH"),
+    "earena": ("eA", "eArena", "TH"),
+    "eaarena": ("eA", "eArena", "TH"),
+    "hd": ("HD", "Hydra", "TH"),
+    "hydra": ("HD", "Hydra", "TH"),
+    "hydra esports": ("HD", "Hydra", "TH"),
+    "kog": ("KOG", "King of Gamers", "TH"),
+    "king of gamers club": ("KOG", "King of Gamers", "TH"),
+    "godji check": ("GJC", "Godji Check", "TH"),
+    "gc": ("GJC", "Godji Check", "TH"),
+    "gjc": ("GJC", "Godji Check", "TH"),
+    "solyx": ("SLX", "Solyx", "TH"),
+    "soly": ("SLX", "Solyx", "TH"),
+    "slx": ("SLX", "Solyx", "TH"),
+    "tenacity": ("TEN", "Tenacity", "TH"),
+    "tena": ("TEN", "Tenacity", "TH"),
+    "ten": ("TEN", "Tenacity", "TH"),
+    "tln": ("TLN", "Talon", "TH"),
+    "talon": ("TLN", "Talon", "TH"),
+    "talon esports": ("TLN", "Talon", "TH"),
+    # TW (GCS)
+    "fw": ("FW", "Flash Wolves", "TW"),
+    "flash wolves": ("FW", "Flash Wolves", "TW"),
+    "hka": ("HKA", "Hong Kong Attitude", "TW"),
+    "hong kong attitude": ("HKA", "Hong Kong Attitude", "TW"),
+    "one": ("ONE", "ONE Team", "TW"),
+    "one team": ("ONE", "ONE Team", "TW"),
+    "one team esports": ("ONE", "ONE Team", "TW"),
+    "cathay one team": ("ONE", "ONE Team", "TW"),
+    "dcg": ("DCG", "Deep Cross Gaming", "TW"),
+    "deep cross gaming": ("DCG", "Deep Cross Gaming", "TW"),
+    "bmg": ("BMG", "BanMei Gaming", "TW"),
+    "banmei gaming": ("BMG", "BanMei Gaming", "TW"),
+    "ank": ("ANK", "ANK Gaming", "TW"),
+    "ank gaming": ("ANK", "ANK Gaming", "TW"),
+    "lit": ("LIT", "LIT Team", "TW"),
+    "lt": ("LIT", "LIT Team", "TW"),
+    "lit team": ("LIT", "LIT Team", "TW"),
+    "bro": ("BRO", "Bikertopia Esports", "TW"),
+    "bikertopia esports": ("BRO", "Bikertopia Esports", "TW"),
 }
 
 
@@ -188,14 +231,15 @@ def norm_key(s: str) -> str:
     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
 
 
-def team_to_code(name: str) -> str:
-    low = re.sub(r"\s+", " ", (name or "").strip()).lower()
-    if low in TEAM_CODE_MAP:
-        return TEAM_CODE_MAP[low]
-    words = [w for w in re.split(r"[^A-Za-z0-9]+", name.strip()) if w]
-    if len(words) == 1:
-        return words[0][:4].upper()
-    return "".join(w[0] for w in words[:4]).upper()
+def canonical_team(name: str, fallback_region: str = "") -> tuple[str, str, str]:
+    clean = re.sub(r"\s+", " ", (name or "").strip())
+    low = clean.lower()
+    if low in TEAM_CANONICAL:
+        return TEAM_CANONICAL[low]
+    words = [w for w in re.split(r"[^A-Za-z0-9]+", clean) if w]
+    code = words[0][:4].upper() if len(words) == 1 else "".join(w[0] for w in words[:4]).upper()
+    reg = fallback_region if fallback_region != "INTL" else ""
+    return (code, clean, reg)
 
 
 def extract_templates(text: str, tpl_name: str) -> list[str]:
@@ -421,14 +465,14 @@ def main() -> None:
 
     def get_or_create_team(name: str, region: str) -> dict[str, Any]:
         nonlocal next_team_id
-        clean = re.sub(r"\s+", " ", name.strip())
-        key = clean.lower()
+        code, disp_name, canon_reg = canonical_team(name, region)
+        key = code.lower()
         if key not in teams_by_name:
             teams_by_name[key] = {
                 "id": next_team_id,
-                "code": team_to_code(clean),
-                "name": clean,
-                "region": region if region != "INTL" else "",
+                "code": code,
+                "name": disp_name,
+                "region": canon_reg,
                 "score": 0,
                 "mw": 0,
                 "ml": 0,
@@ -436,8 +480,8 @@ def main() -> None:
                 "gl": 0,
             }
             next_team_id += 1
-        elif not teams_by_name[key]["region"] and region != "INTL":
-            teams_by_name[key]["region"] = region
+        elif not teams_by_name[key]["region"] and canon_reg:
+            teams_by_name[key]["region"] = canon_reg
         return teams_by_name[key]
 
     all_page_titles = [page for t in TOURNAMENTS for _, page in t["pages"]]
