@@ -2447,12 +2447,14 @@ function bindEvents() {
 /* ==================== INIT ==================== */
 async function init() {
   try {
+    const v = "20261128b";
+    const opts = { cache: "no-cache" };
     const [heroes, equipments, arcanas, enchantments, talents] = await Promise.all([
-      fetch("./data/heroes.json").then((r) => r.json()),
-      fetch("./data/equipments.json").then((r) => r.json()),
-      fetch("./data/arcanas.json").then((r) => r.json()),
-      fetch("./data/enchantments.json").then((r) => r.json()),
-      fetch("./data/talents.json").then((r) => r.json()),
+      fetch(`./data/heroes.json?v=${v}`, opts).then((r) => r.json()),
+      fetch(`./data/equipments.json?v=${v}`, opts).then((r) => r.json()),
+      fetch(`./data/arcanas.json?v=${v}`, opts).then((r) => r.json()),
+      fetch(`./data/enchantments.json?v=${v}`, opts).then((r) => r.json()),
+      fetch(`./data/talents.json?v=${v}`, opts).then((r) => r.json()),
     ]);
 
     state.data = { heroes, equipments, arcanas, enchantments, talents };
