@@ -41,13 +41,17 @@
     .mls-hero__head img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);background:#151515}
     .mls-hero__name{font-size:14px;font-weight:900;color:var(--ink)}
     .mls-hero__note{font-size:11px;color:var(--muted)}
-    .mls-skills{display:flex;flex-wrap:wrap;gap:6px}
-    .k-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px;font-size:11.5px;font-weight:700;background:#151515;border:1px solid #303030;color:var(--muted)}
-    .k-pill b{font-weight:900}
-    .k-100 b{color:#4ade80}
-    .k-50 b{color:var(--yellow)}
-    .k-35 b{color:#fb923c}
-    .k-0 b{color:#f87171}
+    .mls-skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+    .k-skill{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:56px;padding:6px 6px 5px;border-radius:10px;background:#151515;border:1px solid #2e2e2e;transition:transform .14s,border-color .14s}
+    .k-skill:hover{transform:translateY(-2px);border-color:var(--gold)}
+    .k-skill__icon{position:relative;width:38px;height:38px;border-radius:50%;overflow:hidden;border:2px solid var(--k-col,#FFE15A);background:#222;display:grid;place-items:center}
+    .k-skill__icon img{width:100%;height:100%;object-fit:cover}
+    .k-skill__pct{font-size:12px;font-weight:900;color:var(--k-col,#FFE15A);line-height:1}
+    .k-skill__lbl{font-size:10px;font-weight:700;color:var(--muted);line-height:1.1;text-align:center;white-space:nowrap}
+    .k-100{--k-col:#4ade80}
+    .k-50{--k-col:#FFE15A}
+    .k-35{--k-col:#fb923c}
+    .k-0{--k-col:#f87171}
 
     .mls-disclaimer{margin:12px 14px 0;padding:10px 14px;border-radius:10px;background:rgba(255,225,90,.09);border:1px solid rgba(255,225,90,.35);font-size:12.5px;color:var(--gold);line-height:1.5}
 
@@ -252,7 +256,7 @@
       { name: "Keera", skills: [["Nội tại", 100], ["Chiêu 1 (L1)", 50], ["Chiêu 1 (L2)", 100], ["Chiêu 2", 50]] },
       { name: "Krixi", skills: [["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
       { name: "Lauriel", skills: [["Chiêu 1", 35], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
-      { name: "Liliana", skills: [["Nội tại", 100], ["Các chiêu", 50]] },
+      { name: "Liliana", skills: [["Nội tại", 100], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
       { name: "Lorion", skills: [["Nội tại", 100], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 35]] },
       { name: "Mganga", skills: [["Nội tại", 35], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 35]] },
       { name: "Natalya", skills: [["Chiêu 1", 100], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
@@ -269,9 +273,21 @@
     ];
 
     const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "");
-    let avatarMap = {};
+    let heroDataMap = {};
     let filterK = "all";
     let query = "";
+
+    function getSkillInfo(heroName, label) {
+      const h = heroDataMap[norm(heroName)];
+      if (!h || !h.skills) return null;
+      const l = label.toLowerCase();
+      let idx = 0;
+      if (l.includes("chiêu 1")) idx = 1;
+      else if (l.includes("chiêu 2")) idx = 2;
+      else if (l.includes("chiêu 3")) idx = 3;
+      else idx = 0;
+      return h.skills[idx] || null;
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -324,20 +340,34 @@
         if (filterK !== "all" && !h.skills.some(([, v]) => String(v) === filterK)) return false;
         return true;
       });
-      wrap.innerHTML = list.map(h => `
+      wrap.innerHTML = list.map(h => {
+        const hd = heroDataMap[norm(h.name)];
+        const av = hd?.avatar ? `./${hd.avatar}` : "img/brand/atg-logo.webp";
+        return `
         <div class="mls-hero">
           <div class="mls-hero__head">
-            <img src="${avatarMap[norm(h.name)] || "img/brand/atg-logo.webp"}" alt="" loading="lazy">
+            <img src="${av}" alt="" loading="lazy">
             <div>
               <div class="mls-hero__name">${h.name}</div>
               ${h.note ? `<div class="mls-hero__note">${h.note}</div>` : ""}
             </div>
           </div>
           <div class="mls-skills">
-            ${h.skills.map(([lbl, val]) => `<span class="k-pill k-${val}">${lbl}: <b>${val}%</b></span>`).join("")}
+            ${h.skills.map(([lbl, val]) => {
+              const sk = getSkillInfo(h.name, lbl);
+              const iconHtml = sk?.icon_url
+                ? `<img src="${sk.icon_url}" alt="${sk.name || lbl}" loading="lazy">`
+                : `<span style="font-size:11px;font-weight:900;color:var(--muted)">${lbl.slice(0,2)}</span>`;
+              const tip = sk?.name ? `${lbl}: ${sk.name} — Hệ số ${val}%` : `${lbl} — Hệ số ${val}%`;
+              return `<div class="k-skill k-${val}" title="${tip}">
+                <div class="k-skill__icon">${iconHtml}</div>
+                <span class="k-skill__pct">${val}%</span>
+                <span class="k-skill__lbl">${lbl}</span>
+              </div>`;
+            }).join("")}
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
 
     document.getElementById("mlsSearch").addEventListener("input", e => { query = e.target.value.trim(); renderHeroes(); });
@@ -345,7 +375,7 @@
 
     renderFilters();
     fetch("./data/heroes.json?v=20261128c").then(r => r.json()).then(heroes => {
-      for (const h of heroes) avatarMap[norm(h.name)] = `./${h.avatar}`;
+      for (const h of heroes) heroDataMap[norm(h.name)] = h;
       renderHeroes();
     }).catch(renderHeroes);
   })();
