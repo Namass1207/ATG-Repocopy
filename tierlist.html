@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATG Tier List Maker · Liên Quân Mobile</title>
+<meta name="description" content="Tự xếp tier list tướng và trang bị Liên Quân Mobile – AoV Tactics & Guides.">
+<meta property="og:title" content="ATG Tier List Maker">
+<meta property="og:description" content="Kéo thả tướng và trang bị Liên Quân để tạo tier list của riêng bạn.">
+<meta property="og:image" content="img/brand/atg-cover.webp">
+<link rel="icon" href="img/brand/favicon.png">
+<link rel="stylesheet" href="./nav.css">
+<style>
+@font-face{font-family:BVP;font-weight:500;src:url(fonts/bvp-500.ttf) format('truetype');font-display:swap}
+@font-face{font-family:BVP;font-weight:700;src:url(fonts/bvp-700.ttf) format('truetype');font-display:swap}
+@font-face{font-family:BVP;font-weight:900;src:url(fonts/bvp-900.ttf) format('truetype');font-display:swap}
+:root{
+  --bg:#151515;--panel:#1f1f1f;--panel2:#262626;--line:#343434;
+  --ink:#f4f0e6;--muted:#a39d90;--yellow:#FFE15A;--gold:#D8C7A0;--ink-dark:#141414;
+  --tile:64px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:BVP,system-ui,sans-serif;font-weight:500;color:var(--ink);background:var(--bg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  min-height:100vh;
+}
+a{color:var(--yellow)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+
+/* Header */
+header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px 0 20px;border-bottom:2px solid var(--line)}
+header.top img{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 2px var(--gold)}
+.brand h1{margin:0;font-weight:900;font-size:clamp(26px,4.4vw,44px);line-height:1;letter-spacing:.5px;color:var(--yellow);
+  text-shadow:3px 3px 0 var(--ink-dark),4px 4px 0 var(--yellow)}
+.brand p{margin:8px 0 0;color:var(--gold);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase}
+.social{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.social a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;background:var(--panel)}
+.social a:hover{border-color:var(--yellow);color:var(--yellow)}
+.social svg{width:16px;height:16px}
+
+/* Tabs + toolbar */
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0 14px}
+.tabs{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;color:var(--muted);padding:9px 18px;border-radius:9px;font-weight:900;font-size:15px;letter-spacing:.5px}
+.tabs button[aria-selected=true]{background:var(--yellow);color:var(--ink-dark)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;border-radius:10px;font-weight:700;font-size:14px}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--yellow);color:var(--ink-dark);border-color:var(--yellow);font-weight:900}
+.btn.primary:hover{filter:brightness(1.05)}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding:0 4px;user-select:none}
+.toggle input{accent-color:var(--yellow)}
+
+/* Board (export target) */
+#board{background:#181818;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.board-head{display:flex;align-items:flex-end;gap:16px;padding:18px 20px 14px;background:linear-gradient(180deg,#232323,#1b1b1b);border-bottom:3px solid var(--yellow)}
+.board-head .titles{flex:1;min-width:0}
+.bt{font-weight:900;font-size:clamp(22px,3.2vw,34px);color:var(--yellow);line-height:1.1;outline:none;text-shadow:2px 2px 0 var(--ink-dark),3px 3px 0 rgba(255,225,90,.45);word-break:break-word}
+.bs{margin-top:6px;color:var(--gold);font-weight:700;font-size:14px;outline:none}
+.bt:empty:before,.bs:empty:before{content:attr(data-ph);opacity:.4}
+.board-head .stamp{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.board-head .stamp img{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 2px var(--gold)}
+.stamp small{display:block;color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.stamp b{display:block;font-weight:900;color:var(--ink);font-size:14px}
+.rows{position:relative}
+.rows .wm{position:absolute;left:50%;top:50%;width:min(46%,320px);transform:translate(-50%,-50%);opacity:.05;pointer-events:none;border-radius:50%;z-index:0}
+.row{z-index:1}
+.row{display:flex;border-bottom:1px solid #2c2c2c;min-height:calc(var(--tile) + 12px);position:relative}
+.label{width:110px;flex-shrink:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;
+  font-weight:900;font-size:26px;color:var(--ink-dark);outline:none;word-break:break-word;line-height:1.05}
+.label.long{font-size:15px}
+.drop{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:6px;min-height:calc(var(--tile) + 12px)}
+.rctl{width:52px;flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;align-content:center;justify-items:center;gap:1px;padding:2px;background:#1c1c1c;border-left:1px solid #2c2c2c}
+.rctl button,.rctl label{width:22px;height:20px;border:0;background:none;color:var(--muted);font-size:12px;border-radius:5px;display:grid;place-items:center;padding:0;cursor:pointer}
+.rctl button:hover,.rctl label:hover{background:#333;color:var(--yellow)}
+.rctl input[type=color]{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.board-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#111;color:var(--muted);font-size:12px;font-weight:700;flex-wrap:wrap}
+.board-foot .l{display:flex;align-items:center;gap:8px;color:var(--gold)}
+.board-foot .l img{width:22px;height:22px;border-radius:50%}
+.board-foot .r{letter-spacing:.5px}
+
+/* Tiles */
+.tile{width:var(--tile);position:relative;border-radius:8px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;flex-shrink:0}
+.tile img{display:block;width:var(--tile);height:var(--tile);border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.4);pointer-events:none;background:#2a2a2a}
+.tile.item img{border-radius:50%}
+.tile .nm{display:none;font-size:10px;line-height:1.15;text-align:center;margin-top:3px;color:var(--ink);font-weight:700;word-break:break-word}
+body.names .tile .nm{display:block}
+.tile:hover img{box-shadow:0 0 0 2px var(--yellow)}
+.sortable-ghost{opacity:.35}
+.sortable-chosen img{box-shadow:0 0 0 2px var(--yellow)!important}
+.tile.hide{display:none}
+
+/* Pool */
+.pool{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.pool-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pool-top h2{margin:0;font-weight:900;font-size:17px;color:var(--gold);letter-spacing:.5px;text-transform:uppercase}
+.count{color:var(--muted);font-size:13px}
+.search{flex:1;min-width:180px;max-width:280px;margin-left:auto;background:#151515;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px}
+.search:focus{outline:none;border-color:var(--yellow)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#181818;color:var(--muted);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink-dark)}
+#poolGrid{display:flex;flex-wrap:wrap;gap:6px;min-height:80px;max-height:420px;overflow:auto;padding:4px}
+.hint{color:var(--muted);font-size:13px;margin:10px 2px 0}
+
+@media (min-width:1100px){
+  .wrap{max-width:1440px}
+  .main{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;align-items:start}
+  .pool{margin-top:0;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+  #poolGrid{max-height:none;flex:1}
+}
+.tile.picked img{box-shadow:0 0 0 3px var(--yellow),0 0 14px rgba(255,225,90,.6)}
+body.picking .drop{outline:1px dashed rgba(255,225,90,.35);outline-offset:-3px;cursor:pointer}
+
+.tile .tag{position:absolute;left:0;right:0;top:calc(var(--tile) - 15px);height:15px;line-height:15px;font-size:9.5px;font-weight:900;text-align:center;color:#fff;background:var(--tc,#555);border-radius:0 0 8px 8px;letter-spacing:.3px;text-transform:uppercase;pointer-events:none;text-shadow:0 1px 1px rgba(0,0,0,.5);overflow:hidden;white-space:nowrap}
+.tile.item .tag{border-radius:0 0 6px 6px}
+#poolGrid .tile.used img{opacity:.55}
+#poolGrid .tile .cnt{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--yellow);color:var(--ink-dark);font-size:11px;font-weight:900;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--panel);pointer-events:none}
+#poolGrid.hideused .tile.used{display:none}
+#tagMenu{position:fixed;z-index:30;width:236px;background:#232323;border:1px solid #3a3a3a;border-radius:12px;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,.6);display:none}
+#tagMenu.on{display:block}
+#tagMenu .mh{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin:2px 2px 6px}
+#tagMenu .mname{font-weight:900;color:var(--yellow);font-size:14px;margin:0 2px 8px}
+#tagMenu .mrow{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+#tagMenu button{border:1px solid #3a3a3a;background:#1a1a1a;color:var(--ink);border-radius:8px;padding:5px 9px;font-size:12.5px;font-weight:700}
+#tagMenu button:hover{border-color:var(--gold)}
+#tagMenu button.on{background:var(--gold);color:var(--ink-dark);border-color:var(--gold)}
+#tagMenu button.lane{color:#fff;border-color:transparent}
+#tagMenu button.lane.on{box-shadow:0 0 0 2px var(--yellow)}
+#tagMenu button.danger{color:#ff8a8a;width:100%}
+
+.rctl .cdot{position:relative}
+.rctl .cdot::after{content:"";width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #1c1c1c,0 0 0 3px #555}
+.rctl .cdot:hover::after{box-shadow:0 0 0 2px #1c1c1c,0 0 0 3px var(--yellow)}
+#tagMenu .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:10px}
+#tagMenu .sw{width:100%;aspect-ratio:1;padding:0;border-radius:8px;border:2px solid rgba(255,255,255,.08)}
+#tagMenu .sw.on{border-color:var(--yellow);box-shadow:0 0 0 2px #232323 inset}
+#tagMenu .custom{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;border:1px solid #3a3a3a;border-radius:8px;padding:5px 8px}
+#tagMenu .custom input{width:36px;height:24px;border:0;padding:0;background:none;cursor:pointer}
+
+/* layout toggle */
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--muted);padding:6px 11px;border-radius:7px;font-weight:700;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink-dark)}
+/* lane columns */
+.lane-head{display:flex;position:relative;z-index:1;border-bottom:1px solid #2c2c2c}
+.lh-corner{width:110px;flex-shrink:0;background:#151515}
+.lh-cols{flex:1;display:grid;grid-template-columns:repeat(var(--ncol),minmax(0,1fr))}
+.lh{padding:8px 4px 7px;text-align:center;font-weight:900;color:#fff;background:var(--lc);font-size:16px;line-height:1.1;border-left:1px solid rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.lh small{display:block;font-weight:700;font-size:10.5px;opacity:.9;margin-top:2px}
+.lh-ctl{width:52px;flex-shrink:0;background:#151515}
+.cells{flex:1;display:grid;grid-template-columns:repeat(var(--ncol),minmax(0,1fr))}
+.cells .drop{border-left:1px solid #2c2c2c;background:color-mix(in srgb,var(--lc) 8%,transparent);padding:5px;gap:4px;justify-content:center;min-width:0}
+#rows.lanes .drop:not([data-lane=other]) .tag{display:none}
+.tile.swap-target img{box-shadow:0 0 0 3px var(--yellow),0 0 16px rgba(255,225,90,.8)!important;transform:scale(1.06)}
+.tile.swap-target::after{content:"⇄";position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--yellow);text-shadow:0 0 6px #000,0 0 2px #000;pointer-events:none}
+/* image export overlay (phones) */
+#shot{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:14px}
+#shot.on{display:flex}
+.shot-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;max-width:100%;max-height:100%;display:flex;flex-direction:column;gap:10px}
+.shot-box img{max-width:100%;max-height:62vh;object-fit:contain;border-radius:8px;display:block;margin:0 auto;-webkit-touch-callout:default;user-select:auto}
+.shot-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.shot-btns a{text-decoration:none;display:inline-flex;align-items:center}
+.shot-box p{margin:0;color:var(--muted);font-size:12.5px;text-align:center}
+
+/* lane cells: fixed 3 tiles per line, tiles scale with the cell */
+.cells .drop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;justify-content:stretch}
+.cells .drop .tile{width:auto;min-width:0}
+.cells .drop .tile img{width:100%;height:auto;aspect-ratio:1/1}
+.cells .drop .tile .tag{top:auto;bottom:0;height:13px;line-height:13px;font-size:8.5px}
+body.names .cells .drop .tile .nm{font-size:9px}
+
+.lh .lt{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.lh .li{width:22px;height:22px;flex-shrink:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+#tagMenu button.lane{display:inline-flex;align-items:center;gap:4px}
+#tagMenu button.lane .li{width:14px;height:14px}
+footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;border-top:1px solid var(--line);padding-top:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--yellow);color:var(--ink-dark);font-weight:900;padding:10px 18px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+body.exporting .rctl{display:none}
+
+@media (max-width:640px){
+  :root{--tile:52px}
+  .label{width:70px;font-size:20px}
+  .wrap{padding:12px 10px 32px}
+  header.top{gap:10px;padding-bottom:12px}
+  header.top img{width:48px;height:48px}
+  .brand h1{font-size:24px}
+  .brand p{font-size:9.5px;letter-spacing:.8px;margin-top:5px}
+  .social{margin-left:0;gap:6px}
+  .social a{padding:5px 10px;font-size:11.5px}
+  .bar{margin:12px 0 10px;gap:8px}
+  .tabs button{padding:7px 14px;font-size:14px}
+  .tools{margin-left:0;gap:6px}
+  .btn{padding:7px 10px;font-size:12.5px}
+  .board-head{padding:12px 12px 10px;gap:10px}
+  .board-head .stamp img{width:36px;height:36px}
+  .stamp div{display:none}
+  .rctl{width:44px}
+  .rctl button,.rctl label{width:19px}
+  .board-foot{padding:8px 12px;font-size:10.5px}
+  .pool{position:sticky;bottom:0;z-index:5;max-height:40vh;display:flex;flex-direction:column;padding:10px;border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.5);margin-top:10px}
+  .pool-top{margin-bottom:8px}
+  .pool-top h2{font-size:14px}
+  .search{min-width:0;max-width:none;flex-basis:100%;padding:7px 10px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}
+  .chip{white-space:nowrap;padding:5px 10px;font-size:12px}
+  #poolGrid{max-height:none;flex:1;min-height:0}
+  .hint{display:none}
+}
+
+@media (max-width:640px){
+  #rows.lanes .label,#rows.lanes .lh-corner{width:42px;font-size:15px;padding:4px}
+  #rows.lanes .label.long{font-size:9.5px}
+  #rows.lanes .rctl,#rows.lanes .lh-ctl{width:40px}
+  #rows.lanes{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #rows.lanes>.lane-head,#rows.lanes>.row{min-width:640px}
+  #rows.lanes .label,#rows.lanes .lh-corner{position:sticky;left:0;z-index:3}
+  #rows.lanes .rctl button{width:17px}
+  #rows.lanes .lh{font-size:11px;padding:6px 2px}
+  #rows.lanes .lh small{display:none}
+  #rows.lanes .lh .li{width:14px;height:14px}
+  #rows.lanes .lh .lt{gap:3px}
+  #rows.lanes .cells .drop{padding:3px;gap:3px}
+  .seg button{padding:5px 8px;font-size:12px}
+}
+/* export: fixed wide desktop layout regardless of screen (must come last) */
+#board.export-wide{width:1000px!important;max-width:none!important}
+#board.export-wide.export-lanes{width:1280px!important}
+#board.export-wide .board-head{flex-direction:row;align-items:flex-end;padding:18px 20px 14px;gap:16px}
+#board.export-wide .bt{font-size:34px}
+#board.export-wide .bs{font-size:14px}
+#board.export-wide .stamp div{display:block}
+#board.export-wide .board-head .stamp img{width:52px;height:52px}
+#board.export-wide #rows .label,#board.export-wide #rows .lh-corner{width:110px;font-size:26px;padding:8px}
+#board.export-wide #rows .label.long{font-size:15px}
+#board.export-wide #rows .lh{font-size:16px;padding:8px 4px 7px}
+#board.export-wide #rows .lh small{display:block}
+#board.export-wide #rows .lh .li{width:22px;height:22px}
+#board.export-wide #rows .lh .lt{gap:6px}
+#board.export-wide #rows .cells .drop{padding:5px;gap:4px}
+#board.export-wide #rows.lanes{overflow:visible}
+#board.export-wide #rows.lanes>.lane-head,#board.export-wide #rows.lanes>.row{min-width:0}
+#board.export-wide .board-foot{padding:10px 18px;font-size:12px}
+</style>
+</head>
+<body>
+<nav class="atg-nav" aria-label="ATG Tools">
+  <div class="atg-nav__inner">
+    <a class="atg-nav__brand" href="./index.html">
+      <img src="img/brand/atg-logo.webp" alt="ATG">
+      <span>ATG <b>TOOLS</b></span>
+    </a>
+    <div class="atg-nav__links">
+      <a class="atg-nav__link" href="./index.html">⚔️ Build Maker</a>
+      <a class="atg-nav__link active" href="./tierlist.html">🏆 Tier List Maker</a>
+      <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng Breakpoint Tốc Đánh đang phát triển — sắp ra mắt!">⚡ Breakpoint <span class="soon-tag">Soon</span></button>
+      <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng Ban/Pick Draft 5v5 đang phát triển — sắp ra mắt!">🎯 Ban/Pick <span class="soon-tag">Soon</span></button>
+      <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+    </div>
+  </div>
+</nav>
+<div class="wrap">
+  <header class="top">
+    <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
+    <div class="brand">
+      <h1>TIER LIST MAKER</h1>
+      <p>AoV Tactics &amp; Guides · Phân tích – Giải thích – Bình luận AoV</p>
+    </div>
+    <nav class="social">
+      <a href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6V14h2.8v8h3.1z"/></svg>AoV Tactics &amp; Guides</a>
+      <a href="https://www.tiktok.com/@aov.tactics.guides" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.2v12.4a2.6 2.6 0 1 1-1.8-2.5V9.6a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>@aov.tactics.guides</a>
+    </nav>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-mode="heroes" aria-selected="true">TƯỚNG</button>
+      <button role="tab" data-mode="items" aria-selected="false">TRANG BỊ</button>
+    </div>
+    <div class="seg" id="layout" title="Kiểu bảng">
+      <button data-layout="rows" aria-pressed="true">Theo hàng</button>
+      <button data-layout="lanes" aria-pressed="false">Chia theo đường</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="names"> Hiện tên</label>
+    <div class="tools">
+      <button class="btn" id="addRow">+ Thêm hàng</button>
+      <button class="btn" id="reset">Làm lại</button>
+      <button class="btn" id="share">Sao chép link</button>
+      <button class="btn primary" id="export">Tải ảnh PNG</button>
+    </div>
+  </div>
+
+  <div class="main">
+  <section id="board">
+    <div class="board-head">
+      <div class="titles">
+        <div class="bt" id="bTitle" contenteditable="true" spellcheck="false" data-ph="Tên tier list"></div>
+        <div class="bs" id="bSub" contenteditable="true" spellcheck="false" data-ph="Phiên bản / ghi chú / tác giả"></div>
+      </div>
+      <div class="stamp">
+        <img src="img/brand/atg-logo.webp" alt="">
+        <div><small>Tier list by</small><b>AoV Tactics &amp; Guides</b></div>
+      </div>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="board-foot">
+      <span class="l"><img src="img/brand/atg-logo.webp" alt="">fb.com/aovtacticsguides · TikTok @aov.tactics.guides</span>
+      <span class="r" id="stampDate"></span>
+    </div>
+  </section>
+
+  <section class="pool">
+    <div class="pool-top">
+      <h2 id="poolTitle">Kho tướng</h2>
+      <span class="count" id="poolCount"></span>
+      <label class="toggle"><input type="checkbox" id="hideUsed"> Ẩn đã xếp</label>
+      <input class="search" id="search" type="search" placeholder="Tìm tên…">
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="poolGrid"></div>
+    <p class="hint">Kéo ảnh vào hàng để xếp · Kéo 1 ô trên bảng thả đè lên ô khác để đổi chỗ · Một tướng xếp được ở nhiều hàng/cột · Bấm ảnh trên bảng để gắn vị trí, chuyển hàng hoặc xoá · "Chia theo đường" để xếp theo cột DSL/Rừng/Mid/AD/SP · Bấm chấm màu bên phải để đổi màu hàng.</p>
+  </section>
+  </div>
+
+  <footer class="foot">
+    Công cụ cộng đồng của <b>AoV Tactics &amp; Guides (ATG)</b>. Ảnh tướng và trang bị thuộc bản quyền Garena / Tencent, lấy từ
+    <a href="https://github.com/AoV-IndeX/avix-assets" target="_blank" rel="noopener">AVIX Assets v0.1.2</a> (máy chủ Việt Nam, 29/09/2026).
+    Tier list tự động lưu trên trình duyệt của bạn.
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<div id="tagMenu" role="dialog"></div>
+<div id="shot" role="dialog" aria-label="Ảnh tier list">
+  <div class="shot-box">
+    <img id="shotImg" alt="Ảnh tier list">
+    <div class="shot-btns">
+      <button class="btn primary" id="shotShare">Lưu / Chia sẻ ảnh</button>
+      <a class="btn" id="shotDl">Tải xuống</a>
+      <button class="btn" id="shotClose">Đóng</button>
+    </div>
+    <p>Nếu nút không chạy (ví dụ mở trong Messenger/Facebook): nhấn giữ vào ảnh → “Lưu ảnh”, hoặc mở trang bằng Chrome/Safari.</p>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="sortable.min.js"></script>
+<script src="html-to-image.js"></script>
+<script>
+(() => {
+const D = window.ATG_DATA;
+const HERO_ROLES = [['all','Tất cả'],['Ta','Đỡ đòn'],['Wa','Đấu sĩ'],['As','Sát thủ'],['Ma','Pháp sư'],['Mk','Xạ thủ'],['Sp','Trợ thủ']];
+const ITEM_CATS  = [['all','Tất cả'],['A','Công vật lý'],['B','Phép'],['C','Phòng thủ'],['D','Giày'],['E','Đi rừng'],['G','Trợ thủ'],['full','Chỉ đồ hoàn chỉnh']];
+const LANES = [['DSL','#D9483B','Đường Caesar','dsl'],['Rừng','#2F9E4F','Đi rừng','rung'],['Mid','#7B5CF0','Đường giữa','mid'],['AD','#E08A12','Đường Rồng','ad'],['SP','#2493E0','Trợ thủ','sp']];
+const laneIcon = k => k ? `<img class="li" src="img/lanes/lane-${k}.png" alt="">` : '';
+const LANE_NAMES = LANES.map(l=>l[0]);
+const laneColor = t => (LANES.find(l=>l[0]===t)||[0,'#6b6255'])[1];
+const PALETTE = ['#FF3B3B','#FF5A5F','#FF7F50','#FF9F45','#FFC93C','#FFE15A','#D8C7A0','#A6E35C','#4CD07D','#2EC4B6','#5CB8FF','#3D7DFF','#8E6CFF','#C77DFF','#FF6FB5','#B9B2A3','#7A7A7A','#F4F0E6','#2B2B2B','#111111'];
+const textOn = hex => { const n=parseInt(hex.slice(1),16), r=n>>16&255, g=n>>8&255, b=n&255; return (0.299*r+0.587*g+0.114*b) > 150 ? '#141414' : '#ffffff'; };
+const DEF_ROWS = [['S','#FF5A5F'],['A','#FF9F45'],['B','#FFE15A'],['C','#A6E35C'],['D','#5CB8FF']];
+const MODES = {
+  heroes:{list:D.heroes.map(([id,name,role])=>({id,name,role,img:`img/heroes/${id}.webp`})), title:'TIER LIST TƯỚNG', pool:'Kho tướng', chips:HERO_ROLES},
+  items:{list:D.items.map(([id,name,cat,tier])=>({id,name,cat,tier,img:`img/items/${id}.webp`})), title:'TIER LIST TRANG BỊ', pool:'Kho trang bị', chips:ITEM_CATS},
+};
+for (const m of Object.values(MODES)) { m.byId = new Map(m.list.map((x,i)=>[x.id,{...x,i}])); }
+const isFull = it => it.tier===3 || (it.cat==='D' && it.tier===2);
+const KEY = 'atg-tierlist-v1';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
+const isMobile = () => matchMedia('(max-width:640px)').matches;
+const coarse = matchMedia('(pointer:coarse)').matches;
+const rowsEl = $('#rows'), poolEl = $('#poolGrid'), menu = $('#tagMenu');
+
+let store = load();
+let mode = 'heroes';
+let filter = {heroes:new Set(['all']), items:new Set(['all','full'])};
+const sortables = [];
+const lanesOn = () => store[mode].layout === 'lanes';
+
+function blank(m){ return {title:MODES[m].title, sub:'', layout:'rows', rows:DEF_ROWS.map(([l,c])=>({l,c,items:[]}))}; }
+function migrate(S){ S.rows.forEach(r => { if (!r.items) r.items = (r.ids||[]).map(id=>({id,tag:''})); delete r.ids; }); if (!S.layout) S.layout='rows'; return S; }
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.heroes && s.items) { migrate(s.heroes); migrate(s.items); return s; } } catch(e){}
+  return {heroes:blank('heroes'), items:blank('items'), names:false, hideUsed:false};
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+
+function tileEl(it, tag, eager){
+  const d = document.createElement('div');
+  d.className = 'tile' + (mode==='items' ? ' item' : '');
+  d.dataset.id = it.id; d.title = it.name;
+  d.innerHTML = `<img src="${it.img}" alt="${esc(it.name)}" loading="${eager?'eager':'lazy'}" draggable="false"><span class="nm">${esc(it.name)}</span>`;
+  if (tag !== undefined) setTag(d, tag);
+  return d;
+}
+function setTag(t, tag){
+  t.dataset.tag = tag || '';
+  let b = t.querySelector('.tag');
+  if (!tag) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('span'); b.className = 'tag'; t.insertBefore(b, t.querySelector('.nm')); }
+  b.textContent = tag; b.style.setProperty('--tc', laneColor(tag));
+}
+function tileSize(){
+  const it = mode==='items';
+  return isMobile() ? (it?'46px':'52px') : (it?'56px':'64px');
+}
+
+function render(){
+  unpick(); closeMenu();
+  const M = MODES[mode], S = store[mode], lanes = lanesOn();
+  sortables.splice(0).forEach(s=>s.destroy());
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.mode===mode));
+  document.querySelectorAll('#layout button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.layout===S.layout));
+  $('#bTitle').textContent = S.title; $('#bSub').textContent = S.sub || '';
+  $('#poolTitle').textContent = M.pool;
+  document.documentElement.style.setProperty('--tile', tileSize());
+
+  // columns for lane layout: 5 lanes + "Khác" only when needed
+  S.rows.forEach(r => r.items = r.items.filter(x => M.byId.has(x.id)));
+  const needOther = lanes && S.rows.some(r => r.items.some(x => !LANE_NAMES.includes(x.tag)));
+  const cols = lanes ? [...LANES, ...(needOther ? [['other','#6b6255','Chưa chia']] : [])] : [];
+  rowsEl.classList.toggle('lanes', lanes);
+  rowsEl.style.setProperty('--ncol', cols.length || 1);
+  rowsEl.innerHTML = '<img class="wm" src="img/brand/atg-logo.webp" alt="">';
+  if (lanes) {
+    const h = document.createElement('div'); h.className = 'lane-head';
+    h.innerHTML = `<div class="lh-corner"></div><div class="lh-cols">${cols.map(([n,c,full,ic])=>
+      `<div class="lh" style="--lc:${c}"><span class="lt">${laneIcon(ic)}${n==='other'?'Khác':esc(n)}</span><small>${esc(full)}</small></div>`).join('')}</div><div class="lh-ctl"></div>`;
+    rowsEl.appendChild(h);
+  }
+
+  S.rows.forEach((r, ri) => {
+    const row = document.createElement('div'); row.className = 'row';
+    const lab = document.createElement('div');
+    lab.className = 'label' + (r.l.length > 3 ? ' long' : ''); lab.contentEditable = 'true'; lab.spellcheck = false;
+    lab.style.background = r.c; lab.style.color = textOn(r.c); lab.textContent = r.l;
+    lab.addEventListener('keydown', e => { if (e.key==='Enter'){ e.preventDefault(); lab.blur(); } });
+    lab.addEventListener('blur', () => { r.l = lab.textContent.trim() || '?'; lab.classList.toggle('long', r.l.length>3); save(); });
+    let body;
+    if (!lanes) {
+      body = document.createElement('div'); body.className = 'drop'; body.dataset.row = ri;
+      r.items.forEach(x => body.appendChild(tileEl(M.byId.get(x.id), x.tag, true)));
+      makeDrop(body);
+    } else {
+      body = document.createElement('div'); body.className = 'cells';
+      cols.forEach(([n,c]) => {
+        const cell = document.createElement('div'); cell.className = 'drop'; cell.dataset.row = ri; cell.dataset.lane = n;
+        cell.style.setProperty('--lc', c);
+        r.items.filter(x => n==='other' ? !LANE_NAMES.includes(x.tag) : x.tag===n)
+               .forEach(x => cell.appendChild(tileEl(M.byId.get(x.id), x.tag, true)));
+        body.appendChild(cell); makeDrop(cell);
+      });
+    }
+    const ctl = document.createElement('div'); ctl.className = 'rctl';
+    ctl.innerHTML = `<button data-a="color" class="cdot" title="Đổi màu hàng" style="--c:${r.c}"></button>
+      <button data-a="up" title="Lên">▲</button><button data-a="down" title="Xuống">▼</button>
+      <button data-a="clear" title="Bỏ hết khỏi hàng">↺</button><button data-a="del" title="Xoá hàng">✕</button>`;
+    const applyColor = c => { r.c = c; lab.style.background = c; lab.style.color = textOn(c); ctl.querySelector('.cdot').style.setProperty('--c', c); save(); };
+    lab.addEventListener('contextmenu', e => { e.preventDefault(); openColorMenu(ctl.querySelector('.cdot'), r, applyColor); });
+    ctl.addEventListener('click', e => {
+      const a = e.target.closest('button')?.dataset.a; if (!a) return;
+      if (a==='color') { e.stopPropagation(); return openColorMenu(e.target.closest('button'), r, applyColor); }
+      if (a==='up' && ri>0) [S.rows[ri-1], S.rows[ri]] = [S.rows[ri], S.rows[ri-1]];
+      if (a==='down' && ri<S.rows.length-1) [S.rows[ri+1], S.rows[ri]] = [S.rows[ri], S.rows[ri+1]];
+      if (a==='clear') r.items = [];
+      if (a==='del') { if (r.items.length && !confirm(`Xoá hàng "${r.l}"?`)) return; S.rows.splice(ri,1); }
+      save(); render();
+    });
+    row.append(lab, body, ctl); rowsEl.appendChild(row);
+  });
+
+  poolEl.innerHTML = '';
+  M.list.forEach(it => poolEl.appendChild(tileEl(it)));
+  sortables.push(new Sortable(poolEl, {...baseOpts(), sort:true,
+    group:{name:'atg', pull:'clone', put:true},
+    onAdd: e => { e.item.remove(); syncFromDom(); },
+    onEnd: () => { clearSwap(); syncFromDom(); }}));
+  renderChips(); refreshPool();
+  $('#stampDate').textContent = 'Tạo ngày ' + new Date().toLocaleDateString('vi-VN');
+}
+
+function baseOpts(){
+  return {animation:140, ghostClass:'sortable-ghost', chosenClass:'sortable-chosen', delay:150, delayOnTouchOnly:true,
+    filter:'.cnt', preventOnFilter:false};
+}
+
+/* ---- swap: drop a board tile ON another board tile -> they trade places ---- */
+let swapT = null, dragFromBoard = false;
+function setSwap(t){ if (swapT === t) return; clearSwap(); swapT = t; t.classList.add('swap-target'); }
+function clearSwap(){ if (swapT) swapT.classList.remove('swap-target'); swapT = null; }
+function ptOf(e){ const p = e && (e.touches?.[0] || e.changedTouches?.[0] || e); return p && p.clientX != null ? p : null; }
+function tileUnder(e, dragged){
+  const p = ptOf(e); if (!p) return null;
+  const el = document.elementFromPoint(p.clientX, p.clientY)?.closest('.tile');
+  return el && el !== dragged && rowsEl.contains(el) ? el : null;
+}
+function trackPointer(e){ if (!dragFromBoard || !swapT) return; const p = ptOf(e); if (!p) return;
+  const r = swapT.getBoundingClientRect();
+  if (p.clientX < r.left || p.clientX > r.right || p.clientY < r.top || p.clientY > r.bottom) clearSwap(); }
+['dragover','touchmove','pointermove','mousemove'].forEach(ev => document.addEventListener(ev, trackPointer, {passive:true}));
+
+function makeDrop(el){
+  sortables.push(new Sortable(el, {...baseOpts(), group:'atg',
+    onStart: () => { dragFromBoard = true; },
+    onMove: (evt, oe) => {
+      if (evt.from === poolEl) { clearSwap(); return true; }
+      const t = tileUnder(oe, evt.dragged);
+      if (t) { setSwap(t); return false; }
+      clearSwap(); return true;
+    },
+    onEnd: evt => {
+      dragFromBoard = false;
+      if (swapT && document.contains(swapT) && swapT !== evt.item) {
+        const a = evt.item, b = swapT, tmp = document.createComment('');
+        a.replaceWith(tmp); b.replaceWith(a); tmp.replaceWith(b);
+      }
+      clearSwap(); syncFromDom();
+    },
+    onAdd: syncFromDom}));
+}
+
+function syncFromDom(useTileTags){
+  const S = store[mode], lanes = lanesOn();
+  S.rows.forEach(r => r.items = []);
+  rowsEl.querySelectorAll('.drop').forEach(d => {
+    const r = S.rows[+d.dataset.row]; if (!r) return;
+    [...d.children].filter(t=>t.classList.contains('tile')).forEach(t => {
+      t.classList.remove('used','hide','picked','swap-target'); t.querySelector('.cnt')?.remove();
+      if (lanes && !useTileTags && d.dataset.lane && d.dataset.lane !== 'other') setTag(t, d.dataset.lane);
+      r.items.push({id:t.dataset.id, tag:t.dataset.tag||''});
+    });
+  });
+  const order = MODES[mode].byId, seen = new Set();
+  [...poolEl.children].forEach(t => { if (seen.has(t.dataset.id)) t.remove(); else seen.add(t.dataset.id); });
+  [...poolEl.children].sort((a,b)=>order.get(a.dataset.id).i - order.get(b.dataset.id).i).forEach(t=>poolEl.appendChild(t));
+  save(); refreshPool();
+}
+
+function refreshPool(){
+  const counts = new Map();
+  store[mode].rows.forEach(r => r.items.forEach(x => counts.set(x.id, (counts.get(x.id)||0)+1)));
+  [...poolEl.children].forEach(t => {
+    const n = counts.get(t.dataset.id) || 0;
+    t.classList.toggle('used', n>0);
+    let c = t.querySelector('.cnt');
+    if (n>0) { if (!c) { c = document.createElement('span'); c.className='cnt'; t.appendChild(c); } c.textContent = n>1 ? '×'+n : '✓'; }
+    else if (c) c.remove();
+  });
+  poolEl.classList.toggle('hideused', !!store.hideUsed);
+  applyFilter(counts);
+}
+
+function renderChips(){
+  const box = $('#chips'); box.innerHTML = '';
+  const f = filter[mode];
+  MODES[mode].chips.forEach(([k,label]) => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = label;
+    b.setAttribute('aria-pressed', f.has(k));
+    b.onclick = () => {
+      if (k==='full') { f.has('full') ? f.delete('full') : f.add('full'); }
+      else { [...f].forEach(x=>{ if (x!=='full') f.delete(x); }); f.add(k); }
+      renderChips(); applyFilter();
+    };
+    box.appendChild(b);
+  });
+}
+
+function applyFilter(counts){
+  if (!counts) { counts = new Map(); store[mode].rows.forEach(r => r.items.forEach(x => counts.set(x.id, 1))); }
+  const q = fold($('#search').value.trim());
+  const f = filter[mode], M = MODES[mode];
+  let shown = 0;
+  [...poolEl.children].forEach(t => {
+    const it = M.byId.get(t.dataset.id);
+    let ok = !q || fold(it.name + ' ' + it.id).includes(q);
+    if (mode==='heroes') { const r=[...f][0]; if (r!=='all' && it.role!==r) ok=false; }
+    else {
+      const c=[...f].find(x=>x!=='full') || 'all';
+      if (c!=='all' && it.cat!==c) ok=false;
+      if (f.has('full') && !isFull(it)) ok=false;
+    }
+    t.classList.toggle('hide', !ok); if (ok && !(store.hideUsed && t.classList.contains('used'))) shown++;
+  });
+  const total = M.list.length, placed = store[mode].rows.reduce((a,r)=>a+r.items.length,0);
+  $('#poolCount').textContent = `${shown} đang hiện · ${counts.size}/${total} đã xếp` + (placed>counts.size ? ` (${placed} ô)` : '');
+}
+
+/* editable titles */
+for (const [sel,key] of [['#bTitle','title'],['#bSub','sub']]) {
+  const el = $(sel);
+  el.addEventListener('keydown', e => { if (e.key==='Enter'){ e.preventDefault(); el.blur(); } });
+  el.addEventListener('blur', () => { store[mode][key] = el.textContent.trim(); save(); });
+}
+
+/* tile menu on the board: lane tag, move row, remove */
+let menuTile = null;
+function closeMenu(){ menu.classList.remove('on'); menuTile = null; }
+function openMenu(t){
+  menuTile = t; menu.onclick = null;
+  const it = MODES[mode].byId.get(t.dataset.id), cur = t.dataset.tag || '';
+  const ri = +t.parentElement.dataset.row, S = store[mode];
+  const lanes = (mode==='heroes' || lanesOn())
+    ? `<div class="mh">${lanesOn()?'Chuyển sang cột':'Vị trí'}</div><div class="mrow">${LANES.map(([n,c,,ic])=>`<button class="lane${cur===n?' on':''}" data-tag="${n}" style="background:${c}">${laneIcon(ic)}${n}</button>`).join('')}
+       <button data-tag="" class="${cur===''?'on':''}">Không</button><button data-act="custom">Khác…</button></div>`
+    : `<div class="mh">Ghi chú</div><div class="mrow"><button data-act="custom">${cur?'Sửa: '+esc(cur):'Thêm ghi chú…'}</button>${cur?'<button data-tag="">Bỏ ghi chú</button>':''}</div>`;
+  menu.innerHTML = `<div class="mname">${esc(it.name)}${cur?' · '+esc(cur):''}</div>${lanes}
+    <div class="mh">Chuyển sang hàng</div><div class="mrow">${S.rows.map((r,i)=>`<button data-row="${i}" class="${i===ri?'on':''}">${esc(r.l)}</button>`).join('')}</div>
+    <div class="mrow"><button data-act="dup">Nhân bản ô này</button></div>
+    <button class="danger" data-act="del">Xoá khỏi bảng</button>`;
+  menu.classList.add('on');
+  const rc = t.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
+  let x = Math.min(Math.max(8, rc.left + rc.width/2 - mw/2), innerWidth - mw - 8);
+  let y = rc.bottom + 8; if (y + mh > innerHeight - 8) y = Math.max(8, rc.top - mh - 8);
+  menu.style.left = x+'px'; menu.style.top = y+'px';
+}
+menu.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !menuTile || b.classList.contains('sw') || !menuTile.classList.contains('tile')) return;
+  const t = menuTile;
+  if (b.dataset.tag !== undefined) setTag(t, b.dataset.tag);
+  else if (b.dataset.row !== undefined) rowsEl.querySelector(`.drop[data-row="${b.dataset.row}"]`).appendChild(t);
+  else if (b.dataset.act === 'custom') {
+    const v = prompt(mode==='heroes' ? 'Nhãn vị trí / ghi chú ngắn (tối đa 8 ký tự):' : 'Ghi chú ngắn (tối đa 8 ký tự):', t.dataset.tag||'');
+    if (v === null) return; setTag(t, v.trim().slice(0,8));
+  }
+  else if (b.dataset.act === 'dup') { const c = tileEl(MODES[mode].byId.get(t.dataset.id), t.dataset.tag||'', true); t.after(c); }
+  else if (b.dataset.act === 'del') t.remove();
+  closeMenu();
+  if (lanesOn()) { syncFromDom(true); render(); } else syncFromDom();
+});
+
+/* row colour palette */
+function openColorMenu(btn, r, apply){
+  closeMenu(); unpick();
+  menu.innerHTML = `<div class="mname">Màu hàng "${esc(r.l)}"</div>
+    <div class="swatches">${PALETTE.map(c=>`<button class="sw${c.toLowerCase()===r.c.toLowerCase()?' on':''}" data-c="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div>
+    <label class="custom">Màu khác… <input type="color" value="${r.c}"></label>`;
+  menu.classList.add('on'); menuTile = btn;
+  const rc = btn.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
+  menu.style.left = Math.max(8, Math.min(rc.right - mw, innerWidth - mw - 8)) + 'px';
+  let y = rc.bottom + 6; if (y + mh > innerHeight - 8) y = Math.max(8, rc.top - mh - 6); menu.style.top = y + 'px';
+  menu.onclick = e => { const s = e.target.closest('.sw'); if (!s) return; e.stopPropagation(); apply(s.dataset.c); closeMenu(); };
+  menu.querySelector('input').oninput = e => apply(e.target.value);
+}
+
+/* tap-to-place from pool + open menu on board tiles */
+let picked = null;
+function unpick(){ if (picked) picked.classList.remove('picked'); picked = null; document.body.classList.remove('picking'); }
+document.addEventListener('click', e => {
+  if (e.target.closest('#tagMenu') || e.target.closest('#shot')) return;
+  const t = e.target.closest('.tile'), d = e.target.closest('.drop');
+  if (picked && d) {
+    const lane = d.dataset.lane && d.dataset.lane !== 'other' ? d.dataset.lane : '';
+    const c = tileEl(MODES[mode].byId.get(picked.dataset.id), lane, true);
+    t && t.parentElement===d ? d.insertBefore(c, t) : d.appendChild(c);
+    unpick(); syncFromDom(); return;
+  }
+  if (t && t.parentElement === poolEl) {
+    closeMenu();
+    if (picked === t) return unpick();
+    unpick(); picked = t; t.classList.add('picked'); document.body.classList.add('picking'); return;
+  }
+  if (t && d) { unpick(); menuTile === t ? closeMenu() : openMenu(t); return; }
+  closeMenu();
+  if (!e.target.closest('.pool')) unpick();
+});
+rowsEl.addEventListener('dblclick', e => { const t = e.target.closest('.tile'); if (t) { t.remove(); closeMenu(); syncFromDom(); } });
+addEventListener('keydown', e => { if (e.key==='Escape') { unpick(); closeMenu(); closeShot(); } });
+addEventListener('scroll', closeMenu, {passive:true});
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { mode = b.dataset.mode; $('#search').value=''; render(); });
+document.querySelectorAll('#layout button').forEach(b => b.onclick = () => { store[mode].layout = b.dataset.layout; save(); render(); });
+$('#search').addEventListener('input', () => applyFilter());
+$('#names').checked = !!store.names; document.body.classList.toggle('names', !!store.names);
+$('#names').onchange = e => { store.names = e.target.checked; document.body.classList.toggle('names', store.names); save(); };
+$('#hideUsed').checked = !!store.hideUsed;
+$('#hideUsed').onchange = e => { store.hideUsed = e.target.checked; save(); refreshPool(); };
+$('#addRow').onclick = () => { const S=store[mode]; const used=new Set(S.rows.map(r=>r.c.toUpperCase())); S.rows.push({l:'Mới', c:PALETTE.find(c=>!used.has(c))||'#B9B2A3', items:[]}); save(); render(); };
+$('#reset').onclick = () => { if (!confirm('Xoá toàn bộ tier list ' + (mode==='heroes'?'tướng':'trang bị') + ' hiện tại?')) return; const lay = store[mode].layout; store[mode] = blank(mode); store[mode].layout = lay; save(); render(); };
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2200); }
+
+/* share link: compact indices in URL hash. Cell = index, or [index, tag] */
+const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+$('#share').onclick = async () => {
+  const S = store[mode], M = MODES[mode];
+  const pack = {m:mode==='heroes'?'h':'i', t:S.title, s:S.sub, v:S.layout==='lanes'?1:0,
+    r:S.rows.map(r=>[r.l, r.c.replace('#',''), r.items.map(x=>{ const i=M.byId.get(x.id).i; return x.tag ? [i,x.tag] : i; })])};
+  const url = location.origin + location.pathname + '#t=' + b64e(JSON.stringify(pack));
+  try { await navigator.clipboard.writeText(url); toast('Đã chép link tier list'); }
+  catch(e){ prompt('Sao chép link này:', url); }
+};
+function readHash(){
+  const m = location.hash.match(/^#t=(.+)$/); if (!m) return;
+  try {
+    const p = JSON.parse(b64d(m[1])); const md = p.m==='i'?'items':'heroes'; const M = MODES[md];
+    const hasLocal = store[md].rows.some(r=>r.items.length);
+    if (hasLocal && !confirm('Mở tier list từ link? Bản ' + (md==='heroes'?'tướng':'trang bị') + ' đang lưu trên máy sẽ bị thay.')) { history.replaceState(null,'',location.pathname); return; }
+    store[md] = {title:p.t||M.title, sub:p.s||'', layout:p.v?'lanes':'rows', rows:p.r.map(([l,c,ix])=>({l, c:'#'+c,
+      items:ix.map(v => { const [i,tag] = Array.isArray(v) ? v : [v,'']; const it = M.list[i]; return it ? {id:it.id, tag:String(tag||'').slice(0,8)} : null; }).filter(Boolean)}))};
+    mode = md; save();
+  } catch(e){ console.warn('Link hỏng', e); }
+  history.replaceState(null,'',location.pathname);
+}
+
+/* PNG export: always rendered at a fixed wide size, so phone exports look like desktop ones */
+const shot = $('#shot'); let shotFile = null, shotUrl = null;
+function closeShot(){ shot.classList.remove('on'); if (shotUrl) { URL.revokeObjectURL(shotUrl); shotUrl = null; } }
+$('#shotClose').onclick = closeShot;
+shot.addEventListener('click', e => { if (e.target === shot) closeShot(); });
+$('#shotShare').onclick = async () => {
+  try { await navigator.share({files:[shotFile], title:'ATG Tier List'}); }
+  catch(e){ if (e.name !== 'AbortError') toast('Máy không hỗ trợ chia sẻ – nhấn giữ ảnh để lưu'); }
+};
+const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+
+$('#export').onclick = async () => {
+  const btn = $('#export'); btn.disabled = true; btn.textContent = 'Đang xuất…';
+  closeMenu(); unpick();
+  const board = $('#board');
+  board.classList.add('export-wide'); if (lanesOn()) board.classList.add('export-lanes');
+  board.style.setProperty('--tile', mode==='items'?'56px':'64px');
+  try {
+    await document.fonts.ready;
+    await Promise.all([...board.querySelectorAll('img')].map(i => (i.loading='eager', i.decode ? i.decode().catch(()=>{}) : 0)));
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const opts = {pixelRatio:2, backgroundColor:'#181818', cacheBust:false, width:board.offsetWidth, height:board.offsetHeight,
+      filter: n => !(n.classList && (n.classList.contains('rctl') || n.classList.contains('lh-ctl')))};
+    if (coarse) await htmlToImage.toBlob(board, opts).catch(()=>{});   // warm-up pass: iOS Safari drops images on the first render
+    const blob = await htmlToImage.toBlob(board, opts);
+    const slug = fold(store[mode].title||'tierlist').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    const name = `ATG-${slug || 'tierlist'}.png`;
+    if (!coarse) {
+      const u = URL.createObjectURL(blob), a = document.createElement('a');
+      a.download = name; a.href = u; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 4000);
+      toast('Đã tải ảnh PNG');
+    } else {
+      shotFile = new File([blob], name, {type:'image/png'});
+      shotUrl = URL.createObjectURL(blob);
+      $('#shotImg').src = await blobToDataURL(blob);
+      const dl = $('#shotDl'); dl.href = shotUrl; dl.download = name;
+      $('#shotShare').style.display = (navigator.canShare && navigator.canShare({files:[shotFile]})) ? '' : 'none';
+      shot.classList.add('on');
+    }
+  } catch(e){ console.error(e); toast('Xuất ảnh lỗi, thử lại nhé'); }
+  board.classList.remove('export-wide','export-lanes'); board.style.removeProperty('--tile');
+  btn.disabled = false; btn.textContent = 'Tải ảnh PNG';
+};
+
+document.querySelectorAll('[data-soon]').forEach(b => b.addEventListener('click', () => toast(b.dataset.soon)));
+readHash();
+render();
+render.w = isMobile();
+addEventListener('resize', () => { clearTimeout(render.r); render.r = setTimeout(()=>{ const w=isMobile(); if (w!==render.w){ render.w=w; render(); } },200); });
+})();
+</script>
+</body>
+</html>

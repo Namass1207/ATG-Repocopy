@@ -2303,6 +2303,12 @@ function bindEvents() {
   }
 
   document.getElementById("btnSubViewBack").addEventListener("click", closeSubView);
+  document.querySelectorAll("[data-soon]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playSfx("click");
+      showToast(btn.dataset.soon);
+    });
+  });
   document.getElementById("btnOpenHeroModal")?.addEventListener("click", openHeroModal);
   document.getElementById("heroPoolSearch")?.addEventListener("input", (e) => {
     heroPoolQuery = e.target.value.trim();

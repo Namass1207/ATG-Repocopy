@@ -1,0 +1,124 @@
+/* Unified ATG Tools Top Navigation Bar (shared by Build Maker, Tier List Maker & future tools) */
+.atg-nav {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: rgba(17, 17, 17, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #2e2e2e;
+}
+
+.atg-nav__inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 16px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.atg-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #f4f0e6;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+  flex-shrink: 0;
+}
+
+.atg-nav__brand img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #D8C7A0;
+}
+
+.atg-nav__brand b {
+  color: #FFE15A;
+}
+
+.atg-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+}
+
+.atg-nav__links::-webkit-scrollbar {
+  display: none;
+}
+
+.atg-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #a39d90;
+  text-decoration: none;
+  font-family: BVP, system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  flex-shrink: 0;
+}
+
+.atg-nav__link:hover {
+  color: #f4f0e6;
+  background: #1f1f1f;
+  border-color: #343434;
+}
+
+.atg-nav__link.active {
+  background: #FFE15A;
+  color: #141414;
+  border-color: #FFE15A;
+  font-weight: 900;
+}
+
+.atg-nav__link--soon {
+  opacity: 0.72;
+}
+
+.atg-nav__link--soon:hover {
+  opacity: 1;
+}
+
+.soon-tag {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #262626;
+  color: #D8C7A0;
+  border: 1px solid #3a3a3a;
+}
+
+@media (max-width: 640px) {
+  .atg-nav__inner {
+    padding: 0 10px;
+    gap: 10px;
+    height: 48px;
+  }
+  .atg-nav__brand span {
+    display: none;
+  }
+  .atg-nav__link {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}

@@ -10,8 +10,26 @@
   <meta property="og:image" content="img/brand/atg-cover.webp">
   <link rel="icon" href="img/brand/favicon.png">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./nav.css">
 </head>
 <body>
+  <!-- Unified ATG Tools Top Navigation Bar -->
+  <nav class="atg-nav" aria-label="ATG Tools">
+    <div class="atg-nav__inner">
+      <a class="atg-nav__brand" href="./index.html">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>ATG <b>TOOLS</b></span>
+      </a>
+      <div class="atg-nav__links">
+        <a class="atg-nav__link active" href="./index.html">⚔️ Build Maker</a>
+        <a class="atg-nav__link" href="./tierlist.html">🏆 Tier List Maker</a>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng Breakpoint Tốc Đánh đang phát triển — sắp ra mắt!">⚡ Breakpoint <span class="soon-tag">Soon</span></button>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng Ban/Pick Draft 5v5 đang phát triển — sắp ra mắt!">🎯 Ban/Pick <span class="soon-tag">Soon</span></button>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+      </div>
+    </div>
+  </nav>
+
   <div id="mainView" class="wrap view-screen">
     <!-- Exact Header from ATG Tier List Maker -->
     <header class="top">
