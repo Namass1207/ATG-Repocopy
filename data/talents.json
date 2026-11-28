@@ -1,56 +1,79 @@
 [
   {
-    "slug": "boc-pha",
-    "name": "BỘC PHÁ",
-    "description": "90 giây hồi chiêu: Gây sát thương chuẩn tương đương 16% máu đã mất của kẻ địch",
-    "icon": "talents/boc-pha.webp"
-  },
-  {
     "slug": "cap-cuu",
-    "name": "CẤP CỨU",
-    "description": "120 giây hồi chiêu: hồi 15% máu cho bản thân và những đồng minh xung quanh, đồng thời tăng 15% tốc chạy cho cả nhóm trong 2 giây",
+    "name": "Cấp cứu",
+    "cooldown": "120 giây",
+    "description": "Hồi 15% máu cho bản thân và những đồng minh xung quanh, đồng thời tăng 15% tốc chạy cho cả nhóm trong 2 giây.",
     "icon": "talents/cap-cuu.webp"
   },
   {
+    "slug": "toc-hanh",
+    "name": "Tốc hành",
+    "cooldown": "90 giây",
+    "description": "Tăng 30% tốc chạy trong 10 giây. Kích hoạt lập tức xóa trạng thái bị làm chậm đang gánh chịu đồng thời giảm 50% hiệu ứng bị làm chậm khi đang chạy nhanh. Ngoài ra khi rời giao tranh được tăng 20% tốc chạy.",
+    "icon": "talents/toc-hanh.webp"
+  },
+  {
+    "slug": "dich-chuyen",
+    "name": "Dịch chuyển",
+    "cooldown": "90 giây",
+    "description": "Sau 2 giây niệm chú sẽ dịch chuyển tướng đến công trình phe ta (bao gồm trụ đã bị phá hủy) hoặc bên cạnh lính phe ta, đồng thời giúp đơn vị được chọn nhận hiệu ứng miễn chịu sát thương. Hủy dịch chuyển hoặc sử dụng cổng dịch chuyển trong vòng 30 giây sẽ giảm 30 giây hồi phụ trợ này.",
+    "icon": "talents/dich-chuyen.webp"
+  },
+  {
+    "slug": "ma-chung-hac-am",
+    "name": "Ma chủng hắc ám",
+    "cooldown": "100 giây",
+    "description": "Giảm 50% hồi chiêu của tất cả chiêu thức và nhận lá chắn đồng thời triệu hồi ma vật gây sát thương phép và làm chậm địch.",
+    "icon": "talents/ma-chung-hac-am.webp"
+  },
+  {
+    "slug": "trung-tri",
+    "name": "Trừng trị",
+    "cooldown": "10 giây (dự trữ 45 giây, tối đa 2 lần)",
+    "description": "Gây 1350 - 2750 sát thương chuẩn (+100 mỗi cấp tướng) và làm choáng 1 giây quái rừng lân cận. Khi lên trang bị đi rừng cấp 2+ sẽ nâng cấp thành Tê tái có thể dùng lên tướng địch và cướp 30% tốc chạy trong 2 giây.",
+    "icon": "talents/trung-tri.webp"
+  },
+  {
+    "slug": "boc-pha",
+    "name": "Bộc phá",
+    "cooldown": "60 giây",
+    "description": "Chuyển 16% máu đã mất của tướng địch thành sát thương chuẩn lên chúng trong phạm vi. Hạ gục tướng địch sẽ lập tức giảm 90% thời gian hồi chiêu.",
+    "icon": "talents/boc-pha.webp"
+  },
+  {
+    "slug": "toc-bien",
+    "name": "Tốc biến",
+    "cooldown": "120 giây",
+    "description": "Lập tức biến theo hướng chỉ định một khoảng ngắn.",
+    "icon": "talents/toc-bien.webp"
+  },
+  {
     "slug": "gam-thet",
-    "name": "GẦM THÉT",
-    "description": "60 giây hồi chiêu: Tăng 15% kháng hiệu ứng, 10% sát thương và 15% hút máu, 30% hút máu phép, kéo dài 7 giây",
+    "name": "Gầm thét",
+    "cooldown": "60 giây",
+    "description": "Tăng 15% kháng hiệu ứng, 10% sát thương, 15% hút máu và 30% hút máu phép, kéo dài 7 giây.",
     "icon": "talents/gam-thet.webp"
   },
   {
     "slug": "ngat-ngu",
-    "name": "NGẤT NGƯ",
-    "description": "90 giây hồi chiêu: làm choáng kẻ địch lân cận và làm chậm đồng thời giảm giao và giáp phép của chúng trong một khoảng thời gian",
+    "name": "Ngất ngư",
+    "cooldown": "90 giây",
+    "description": "Làm choáng tất cả kẻ địch lân cận trong 0.75 giây, làm chậm 20% đồng thời giảm 28 + 2×cấp tướng giáp và 14 + 1×cấp tướng giáp phép trong 2.5 giây.",
     "icon": "talents/ngat-ngu.webp"
   },
   {
-    "slug": "suy-nhuoc",
-    "name": "SUY NHƯỢC",
-    "description": "90 giây hồi chiêu: Giảm 20% sát thương của kẻ địch lân cận gây ra đồng thời tăng 20% miễn thương cho bản thân trong 4 giây.",
-    "icon": "talents/suy-nhuoc.webp"
-  },
-  {
     "slug": "thanh-tay",
-    "name": "THANH TẨY",
-    "description": "120 giây hồi chiêu: hóa giải tất cả hiệu ứng bất lợi và khống chế, đồng thời miễn dịch với khống chế trong 1.5 giây",
+    "name": "Thanh tẩy",
+    "cooldown": "120 giây",
+    "description": "Hóa giải tất cả hiệu ứng bất lợi và khống chế, đồng thời miễn dịch với khống chế trong 1.5 giây.",
     "icon": "talents/thanh-tay.webp"
   },
   {
-    "slug": "toc-bien",
-    "name": "TỐC BIẾN",
-    "description": "120 hồi chiêu: dịch chuyển trong 1 khoảng cách nhất định theo 1 hướng cụ thể",
-    "icon": "talents/toc-bien.webp"
-  },
-  {
-    "slug": "toc-hanh",
-    "name": "TỐC HÀNH",
-    "description": "Tăng tốc chạy trong một khoảng thời gian. Kích hoạt lập tức xóa trạng thái bị làm chậm đang gánh chịu và giảm hiệu ứng bị làm chậm khi đang chạy nhanh. Ngoài ra khi rời giao tranh được tăng tốc chạy",
-    "icon": "talents/toc-hanh.webp"
-  },
-  {
-    "slug": "trung-tri",
-    "name": "TRỪNG TRỊ",
-    "description": "30 giây hồi chiêu: Gây 800 sát thương lên quái xung quanh và làm choáng chúng trong 1 giây",
-    "icon": "talents/trung-tri.webp"
+    "slug": "suy-nhuoc",
+    "name": "Suy nhược",
+    "cooldown": "90 giây",
+    "description": "Giảm 20% sát thương của kẻ địch lân cận gây ra đồng thời tăng 20% miễn thương cho bản thân trong 4 giây.",
+    "icon": "talents/suy-nhuoc.webp"
   }
 ]

@@ -1625,8 +1625,11 @@ function openTalentSubView() {
           <div style="display:flex;align-items:center;gap:18px">
             <img src="./${cur.icon}" alt="${escapeHtml(cur.name)}" style="width:84px;height:84px;border-radius:50%;border:3px solid #ffe08a;box-shadow:0 0 24px rgba(255,224,138,0.45)" />
             <div>
-              <h3 style="font-size:1.5rem;color:#ffe08a">${escapeHtml(cur.name)}</h3>
-              <span style="font-size:0.84rem;color:#4ade80;font-weight:600">Đang sử dụng</span>
+              <h3 style="font-size:1.5rem;color:#FFE15A">${escapeHtml(cur.name)}</h3>
+              <div style="display:flex;gap:10px;align-items:center;margin-top:4px;flex-wrap:wrap">
+                <span style="font-size:0.84rem;color:#4ade80;font-weight:700">Đang sử dụng</span>
+                ${cur.cooldown ? `<span style="font-size:0.82rem;color:#D8C7A0;font-weight:700">⏱ Hồi chiêu: ${escapeHtml(cur.cooldown)}</span>` : ""}
+              </div>
             </div>
           </div>
           <p style="font-size:0.96rem;color:#dbeafe;line-height:1.65">${escapeHtml(cur.description)}</p>
