@@ -825,9 +825,9 @@
         <div class="es-elo-strip">
           <div class="es-arg-pills">
             <span style="font-size:12px;font-weight:900;color:var(--ink)">⚡ ${en ? "AER 2026 Region Avg (ARG):" : "Điểm TB Khu vực (ARG):"}</span>
-            <span class="es-arg-pill">🇻🇳 AOG <b>${(elo?.regionAvg?.AOG || 1200).toFixed(1)}</b></span>
-            <span class="es-arg-pill">🇹🇭 RPL <b>${(elo?.regionAvg?.RPL || 1200).toFixed(1)}</b></span>
-            <span class="es-arg-pill">🇹🇼 GCS <b>${(elo?.regionAvg?.GCS || 1200).toFixed(1)}</b></span>
+            <span class="es-arg-pill">🇻🇳 AOG <b>${(elo?.regionAvg?.AOG || 1200).toFixed(2)}</b></span>
+            <span class="es-arg-pill">🇹🇭 RPL <b>${(elo?.regionAvg?.RPL || 1200).toFixed(2)}</b></span>
+            <span class="es-arg-pill">🇹🇼 GCS <b>${(elo?.regionAvg?.GCS || 1200).toFixed(2)}</b></span>
           </div>
           <button type="button" class="es-act-btn" id="btnToggleEloFormula">📐 ${en ? "AER Elo Formula" : "Xem công thức Elo (AER 2026)"}</button>
         </div>
@@ -869,7 +869,7 @@
                     </div>
                   </div>
                   <div style="text-align:right;flex-shrink:0">
-                    <span class="es-elo-badge">${t.elo.toFixed(1)}</span>${deltaHtml}
+                    <span class="es-elo-badge">${t.elo.toFixed(2)}</span>${deltaHtml}
                   </div>
                 </div>
                 <div class="es-team-stats">
