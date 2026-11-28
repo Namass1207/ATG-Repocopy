@@ -524,7 +524,7 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
   .sv-equip-lines{display:none}
 
   /* Subview 2: Phù hiệu mobile */
-  .sv-ench-layout{display:flex;flex-direction:column;gap:14px;overflow:visible}
+  .sv-ench-layout{display:flex;flex-direction:column;flex:none;height:auto;gap:14px;overflow:visible}
   .sv-ench-canvas{min-height:0;height:auto;padding:22px 10px 36px;gap:46px}
   .ench-tree-row{gap:20px}
   .ench-tree-connector{left:26px;right:26px;height:3px}
@@ -534,18 +534,19 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
   .ench-orb__badge{font-size:9px;padding:1px 6px}
   .ench-orb__name{font-size:9.5px;top:calc(100% + 12px);max-width:74px;white-space:normal;text-align:center;line-height:1.2}
   .ench-fan-opt{width:50px;height:50px;left:-25px;top:-25px}
-  .sv-ench-layout .sv-detail-panel{display:flex;width:100%;overflow:visible}
+  .sv-ench-layout .sv-detail-panel{display:flex;width:100%;height:auto;overflow:visible}
 
   /* Subview 3: Ngọc 30-slot wheel mobile */
-  .sv-arcana-layout{display:flex;flex-direction:column;align-items:center;gap:12px;overflow:visible;width:100%}
+  .sv-arcana-layout{display:flex;flex-direction:column;flex:none;height:auto;align-items:center;gap:12px;overflow:visible;width:100%}
   .arcana-wheel-wrap{flex-shrink:0;margin:0;transform:scale(.72);transform-origin:top center;margin-bottom:-124px}
-  .sv-arcana-right{width:100%;max-width:100%;overflow:visible}
+  .sv-arcana-right{width:100%;max-width:100%;height:auto;flex:none;overflow:visible}
   .arcana-stats-box{width:100%}
   .arcana-stats-grid{grid-template-columns:1fr}
-  #svArcanaList{grid-template-columns:1fr}
+  #svArcanaList{grid-template-columns:1fr;flex:none;height:auto;overflow:visible;padding-bottom:18px}
 
   /* Subview 4: Phụ trợ mobile */
-  .sv-talent-grid{gap:12px;padding:14px}
+  .sv-talent-layout{display:flex;flex-direction:column;flex:none;height:auto;gap:14px;overflow:visible}
+  .sv-talent-grid{gap:12px;padding:14px;width:100%}
   .sv-talent-btn__orb{width:56px;height:56px}
-  .sv-talent-showcase{padding:18px}
+  .sv-talent-showcase{padding:18px;width:100%}
 }
