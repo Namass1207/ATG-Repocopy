@@ -2537,7 +2537,7 @@ function bindEvents() {
 /* ==================== INIT ==================== */
 async function init() {
   try {
-    const v = "20261128c";
+    const v = "20261128e";
     const opts = { cache: "no-cache" };
     const [heroes, equipments, arcanas, enchantments, talents] = await Promise.all([
       fetch(`./data/heroes.json?v=${v}`, opts).then((r) => r.json()),

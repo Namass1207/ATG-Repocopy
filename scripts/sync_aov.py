@@ -330,6 +330,20 @@ def sync_equipments(session: requests.Session, workers: int) -> list[dict[str, A
         for res in pool.map(process_item, parsed):
             results.append(res)
 
+    # Merge custom / patched equipments (e.g. new in-game items not yet on Garena website)
+    custom_path = DATA_DIR / "equipments_custom.json"
+    if custom_path.exists():
+        custom_items = json.loads(custom_path.read_text(encoding="utf-8"))
+        by_slug = {x["slug"]: x for x in results}
+        for c in custom_items:
+            slug = c["slug"]
+            if slug in by_slug:
+                by_slug[slug].update(c)
+            else:
+                by_slug[slug] = c
+        results = list(by_slug.values())
+        print(f"      Merged {len(custom_items)} custom equipment(s) from equipments_custom.json.")
+
     results.sort(key=lambda x: x["slug"])
     return results
 

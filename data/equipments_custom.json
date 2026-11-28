@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "khien-thanh-quang",
+    "name": "Khiên thánh quang",
+    "category": "Thủ",
+    "level": "Cấp 3",
+    "price": 2040,
+    "effects": [
+      "+10% Giảm hồi chiêu",
+      "+180 Giáp",
+      "+1000 Máu tối đa",
+      "Nội tại – Quang thuẫn: Đòn đánh thường hoặc tung chiêu gây sát thương trúng tướng địch sẽ nhận 250~530 (+4% máu tối đa bản thân) lá chắn (thêm 50% nếu không có tướng đồng minh cạnh bên) cho bản thân và tướng đồng minh thấp máu nhất lân cận, duy trì 3 giây. Hồi chiêu cận chiến/đánh xa: 10/12.5 giây."
+    ],
+    "icon": "equipments/khien-thanh-quang.webp",
+    "recipe": [
+      "gang-bach-kim",
+      "giap-chan"
+    ]
+  }
+]
