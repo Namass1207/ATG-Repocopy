@@ -80,8 +80,36 @@
     }
     .es-act-btn:hover{border-color:var(--yellow);color:var(--yellow);background:#252116}
 
-    /* Teams Grid */
-    .es-team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+    /* Teams Grid & AER Elo Banner */
+    .es-elo-strip{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      padding:10px 14px;border-radius:11px;background:#161616;border:1px solid #2f2f2f;margin-bottom:12px;
+    }
+    .es-arg-pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .es-arg-pill{
+      padding:4px 10px;border-radius:8px;background:#201e17;border:1px solid rgba(216,199,160,.35);
+      font-size:12px;font-weight:700;color:var(--gold);
+    }
+    .es-arg-pill b{color:var(--yellow);margin-left:4px}
+    .es-elo-formula{
+      margin-bottom:12px;padding:11px 14px;border-radius:11px;background:#141414;
+      border:1px dashed #3a3a3a;font-size:12px;color:var(--muted);line-height:1.55;
+    }
+    .es-elo-formula b{color:var(--yellow)}
+    .es-elo-badge{
+      display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:8px;
+      background:rgba(255,225,90,.14);border:1px solid rgba(255,225,90,.45);
+      color:var(--yellow);font-size:14px;font-weight:900;
+    }
+    .es-elo-rank{
+      display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+      border-radius:7px;background:#252525;color:var(--gold);font-size:11.5px;font-weight:900;flex-shrink:0;
+    }
+    .es-elo-rank--top{background:var(--yellow);color:var(--ink-dark)}
+    .es-elo-delta{font-size:11px;font-weight:900;margin-left:4px}
+    .es-elo-delta--pos{color:#4ade80}
+    .es-elo-delta--neg{color:#f87171}
+    .es-team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
     .es-team-card{
       background:#161616;border:1px solid var(--line);border-radius:12px;padding:14px;
       display:flex;flex-direction:column;gap:10px;transition:border-color .15s;
@@ -245,9 +273,183 @@
       heroLane: "ALL",
       heroSort: "presence",
       teamRegion: "ALL",
+      showFormula: false,
       matchQuery: "",
       openMatchIds: new Set(),
+      eloResult: null,
     };
+
+    /* ==================== AER 2026 ELO ENGINE (1:1 from EloCalculationService.java) ==================== */
+    const AER_TIER_CONF = { "0": 1.5, "1": 1.0, "2": 0.5 };
+    const AER_STAGE_CONF = { ck: 1.4, playoff: 1.0, bang: 0.7, vongloai: 0.5 };
+    const AER_INITIAL = 1200.0;
+
+    function computeAerElo(esports) {
+      const tMap = Object.fromEntries(esports.tournaments.map((t) => [t.id, t]));
+      const teamReg = {};
+      const regionMap = { VN: "AOG", TH: "RPL", TW: "GCS", AOG: "AOG", RPL: "RPL", GCS: "GCS" };
+      for (const tm of esports.teams) {
+        teamReg[tm.code] = regionMap[tm.region] || "OTHER";
+      }
+
+      // Find the final match (Grand Final = 'ck') of each tournament's Playoffs
+      const lastPlayoffMatchByTid = {};
+      for (const m of esports.matches) {
+        if (/playoff/i.test(m.stage || "")) {
+          const prev = lastPlayoffMatchByTid[m.tid];
+          if (!prev || (m.date || "") > (prev.date || "") || ((m.date || "") === (prev.date || "") && m.id > prev.id)) {
+            lastPlayoffMatchByTid[m.tid] = m;
+          }
+        }
+      }
+      const grandFinalIds = new Set(Object.values(lastPlayoffMatchByTid).map((m) => m.id));
+
+      const scores = {};
+      const matchWL = {};
+      const lastDelta = {};
+      const matchEloMeta = {};
+      for (const tm of esports.teams) {
+        scores[tm.code] = AER_INITIAL;
+        matchWL[tm.code] = { w: 0, l: 0 };
+      }
+
+      const getReg = (c) => teamReg[c] || "OTHER";
+      const calcArg = (reg) => {
+        const vals = Object.entries(scores).filter(([c]) => getReg(c) === reg).map(([, v]) => v);
+        return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : AER_INITIAL;
+      };
+      const calcSumReg = (reg) =>
+        Object.entries(scores).filter(([c]) => getReg(c) === reg).reduce((s, [, v]) => s + v, 0);
+      const isProtected = (w, l) => (w === 4 && l <= 1) || (w === 3 && l <= 1) || (w === 2 && l === 0);
+
+      // Process chronologically (date asc, id asc)
+      const ordered = [...esports.matches].sort(
+        (a, b) => (a.date || "").localeCompare(b.date || "") || a.id - b.id
+      );
+
+      for (const m of ordered) {
+        const doi1 = m.t1, doi2 = m.t2;
+        const ts1 = m.s1 || 0, ts2 = m.s2 || 0;
+        if (!doi1 || !doi2 || (ts1 === 0 && ts2 === 0)) continue;
+        if (scores[doi1] === undefined) { scores[doi1] = AER_INITIAL; matchWL[doi1] = { w: 0, l: 0 }; }
+        if (scores[doi2] === undefined) { scores[doi2] = AER_INITIAL; matchWL[doi2] = { w: 0, l: 0 }; }
+
+        const tInfo = tMap[m.tid];
+        const tierIn = tInfo && /aic|apl|international/i.test(`${tInfo.name} ${tInfo.split || ""}`) ? "0" : "1";
+        let stageIn = "bang";
+        if (grandFinalIds.has(m.id)) stageIn = "ck";
+        else if (/playoff/i.test(m.stage || "")) stageIn = "playoff";
+        else if (/wildcard|vongloai/i.test(m.stage || "")) stageIn = "vongloai";
+
+        const tierVal = AER_TIER_CONF[tierIn] ?? 1.0;
+        const stageVal = AER_STAGE_CONF[stageIn] ?? 1.0;
+
+        if (ts1 > ts2) { matchWL[doi1].w++; matchWL[doi2].l++; }
+        else if (ts2 > ts1) { matchWL[doi2].w++; matchWL[doi1].l++; }
+
+        const currentBase = 20.0 * tierVal * stageVal;
+        const sc1 = scores[doi1], sc2 = scores[doi2];
+        const totalGames = Math.max(1, ts1 + ts2);
+        let winner = "", loser = "", scWinner = 0, scLoser = 0, matchChange = 0;
+
+        if (ts1 > ts2) {
+          winner = doi1; loser = doi2; scWinner = sc1; scLoser = sc2;
+          const sf = 1.0 + ts1 / totalGames;
+          const adj = ((sc1 - sc2) / 12.0) * tierVal * stageVal;
+          matchChange = currentBase * sf - adj;
+          const minProt = tierIn === "2" ? 1.0 : 5.0;
+          if (isProtected(ts1, ts2) && matchChange < minProt) matchChange = minProt;
+        } else if (ts2 > ts1) {
+          winner = doi2; loser = doi1; scWinner = sc2; scLoser = sc1;
+          const sf = 1.0 + ts2 / totalGames;
+          const adj = ((sc2 - sc1) / 12.0) * tierVal * stageVal;
+          matchChange = currentBase * sf - adj;
+          const minProt = tierIn === "2" ? 1.0 : 5.0;
+          if (isProtected(ts2, ts1) && matchChange < minProt) matchChange = minProt;
+        }
+
+        const before1 = scores[doi1], before2 = scores[doi2];
+        const tags = [];
+
+        // Shockwave Zero-Sum (70/30)
+        const isShockwave = winner && scWinner < scLoser && matchChange > 0 && tierIn !== "2";
+        if (!isShockwave) {
+          if (winner) {
+            scores[winner] += matchChange;
+            scores[loser] -= matchChange;
+          }
+        } else {
+          tags.push("⚡ Shockwave");
+          scores[winner] += matchChange;
+          const victims = [];
+          let sumDist = 0;
+          for (const [t, s] of Object.entries(scores)) {
+            if (t !== winner && s > scWinner && s <= scLoser) {
+              if (tierIn === "0" || getReg(t) === getReg(loser)) {
+                const dist = s - scWinner;
+                if (dist > 0) { victims.push([t, dist]); sumDist += dist; }
+              }
+            }
+          }
+          if (victims.length && sumDist > 0) {
+            scores[loser] -= matchChange * 0.7;
+            const softPool = matchChange * 0.3;
+            for (const [vt, dist] of victims) {
+              scores[vt] -= softPool * (dist / sumDist);
+            }
+          } else {
+            scores[loser] -= matchChange;
+          }
+        }
+
+        // RDP (Regional Diff Pool — Tier 0 cross-region)
+        const r1 = getReg(doi1), r2 = getReg(doi2);
+        if (tierIn === "0" && r1 !== r2 && r1 !== "OTHER" && r2 !== "OTHER" && winner) {
+          tags.push("🌍 RDP");
+          const rw = winner === doi1 ? r1 : r2;
+          const rl = winner === doi1 ? r2 : r1;
+          const wg = winner === doi1 ? ts1 : ts2;
+          const kDiff = 1.0 - (calcArg(rw) - calcArg(rl)) / 1200.0;
+          const rdpTotal = Math.max(10.0, 30.0 * (1.0 + wg / totalGames) * kDiff);
+          const sumW = calcSumReg(rw), sumL = calcSumReg(rl);
+          for (const t of Object.keys(scores)) {
+            const tr = getReg(t);
+            if (tr === rw && sumW) scores[t] += rdpTotal * (scores[t] / sumW);
+            else if (tr === rl && sumL) scores[t] -= rdpTotal * (scores[t] / sumL);
+          }
+        }
+
+        // Champion Point (Grand Final)
+        if (stageIn === "ck" && winner) {
+          const cpVal = tierIn === "0" ? 75.0 : 50.0;
+          tags.push(`🏆 CP +${cpVal}`);
+          const winReg = getReg(winner);
+          const victimKeys = Object.keys(scores).filter((t) =>
+            t !== winner && (tierIn === "0" || getReg(t) === winReg)
+          );
+          const totalV = victimKeys.reduce((s, t) => s + scores[t], 0);
+          if (totalV > 0) {
+            scores[winner] += cpVal;
+            for (const t of victimKeys) {
+              scores[t] -= cpVal * (scores[t] / totalV);
+            }
+          }
+        }
+
+        const d1 = scores[doi1] - before1;
+        const d2 = scores[doi2] - before2;
+        lastDelta[doi1] = d1;
+        lastDelta[doi2] = d2;
+        matchEloMeta[m.id] = { d1, d2, stageIn, tierIn, tags };
+      }
+
+      const regionAvg = {
+        AOG: calcArg("AOG"),
+        RPL: calcArg("RPL"),
+        GCS: calcArg("GCS"),
+      };
+      return { scores, matchWL, lastDelta, matchEloMeta, regionAvg };
+    }
 
     const isEn = () => window.ATG_LANG === "en";
     const hName = (slug) => {
@@ -595,41 +797,74 @@
         }
       }
 
+      const elo = state.eloResult;
       const regions = ["ALL", ...new Set(state.esports.teams.map((t) => t.region).filter(Boolean))];
       let list = [...teamStats.values()]
         .filter((t) => (t.gW + t.gL) > 0)
         .filter((t) => state.teamRegion === "ALL" || t.region === state.teamRegion)
-        .map((t) => ({ ...t, wr: (t.gW / (t.gW + t.gL)) * 100 }))
-        .sort((a, b) => b.wr - a.wr || b.gW - a.gW);
+        .map((t) => ({
+          ...t,
+          wr: (t.gW / (t.gW + t.gL)) * 100,
+          elo: elo?.scores?.[t.code] ?? AER_INITIAL,
+          delta: elo?.lastDelta?.[t.code] ?? 0,
+          mWL: elo?.matchWL?.[t.code] || { w: 0, l: 0 },
+        }))
+        .sort((a, b) => b.elo - a.elo || b.wr - a.wr);
 
       const main = document.getElementById("esMain");
       main.innerHTML = `
+        <div class="es-elo-strip">
+          <div class="es-arg-pills">
+            <span style="font-size:12px;font-weight:900;color:var(--ink)">⚡ ${en ? "AER 2026 Region Avg (ARG):" : "Điểm TB Khu vực (ARG):"}</span>
+            <span class="es-arg-pill">🇻🇳 AOG <b>${(elo?.regionAvg?.AOG || 1200).toFixed(1)}</b></span>
+            <span class="es-arg-pill">🇹🇭 RPL <b>${(elo?.regionAvg?.RPL || 1200).toFixed(1)}</b></span>
+            <span class="es-arg-pill">🇹🇼 GCS <b>${(elo?.regionAvg?.GCS || 1200).toFixed(1)}</b></span>
+          </div>
+          <button type="button" class="es-act-btn" id="btnToggleEloFormula">📐 ${en ? "AER Elo Formula" : "Xem công thức Elo (AER 2026)"}</button>
+        </div>
+        ${
+          state.showFormula
+            ? `<div class="es-elo-formula">
+                <b>AER 2026 (AoV Elo Rating)</b> · ${en ? "Base" : "Khởi đầu"} <b>1200</b> · Base/trận <b>20 × Tier × Stage</b> (Tier Quốc tế <b>1.5</b>, Khu vực <b>1.0</b> · Chung kết <b>1.4</b>, Playoffs <b>1.0</b>, Vòng bảng <b>0.7</b>, Wildcard <b>0.5</b>).<br>
+                • <b>Dynamic Tax (Thuế Động Y=12):</b> <code>Δ = Base × (1 + W/Total) - (Diff / 12) × Tier × Stage</code><br>
+                • <b>Protected (Bảo hộ):</b> Thắng cách biệt (4-0, 4-1, 3-0, 3-1, 2-0) nhận tối thiểu <b>+5</b> điểm.<br>
+                • <b>Shockwave Zero-Sum (70/30):</b> Kèo dưới thắng phạt đội thua 70% và chia 30% phạt hội đồng cho các đội nằm giữa khoảng điểm.<br>
+                • <b>RDP (Regional Diff Pool) &amp; Champion Point:</b> Thưởng/phạt khu vực ở giải Quốc tế (Tier 0) + điểm vô địch (Quốc tế <b>+75</b>, Khu vực <b>+50</b>).
+              </div>`
+            : ""
+        }
         <div class="es-subbar">
           <div class="es-pills" id="esRegFilter">
             ${regions.map((r) => `<button class="es-pill${state.teamRegion === r ? " active" : ""}" data-reg="${esc(r)}">${r === "ALL" ? (en ? "All Regions" : "Tất cả khu vực") : esc(r)}</button>`).join("")}
           </div>
-          <span class="count">${list.length} ${en ? "Pro Teams" : "đội tuyển"}</span>
+          <span class="count">${list.length} ${en ? "Pro Teams · Ranked by AER Elo" : "đội tuyển · Xếp theo Elo AER 2026"}</span>
         </div>
         <div class="es-team-grid">
-          ${list.map((t) => {
+          ${list.map((t, idx) => {
             const bWr = t.bG ? `${((t.bW / t.bG) * 100).toFixed(0)}%` : "—";
             const rWr = t.rG ? `${((t.rW / t.rG) * 100).toFixed(0)}%` : "—";
             const avgD = t.durCnt ? fmtDur(t.durSum / t.durCnt) : "—";
             const sigs = Object.entries(t.picks).sort((a, b) => b[1].p - a[1].p).slice(0, 4);
+            const deltaHtml = Math.abs(t.delta) >= 0.05
+              ? `<span class="es-elo-delta ${t.delta >= 0 ? "es-elo-delta--pos" : "es-elo-delta--neg"}">${t.delta >= 0 ? "+" : ""}${t.delta.toFixed(1)}</span>`
+              : "";
             return `
               <div class="es-team-card">
                 <div class="es-team-top">
-                  <div style="display:flex;align-items:center;gap:10px">
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                    <span class="es-elo-rank${idx < 3 ? " es-elo-rank--top" : ""}">${idx + 1}</span>
                     <span class="es-team-badge">${esc(t.code)}</span>
-                    <div>
-                      <div class="es-team-name">${esc(t.name)}</div>
-                      <div class="es-team-reg">${esc(t.region || "Pro")} · ${t.gW + t.gL} ${en ? "Games" : "ván"}</div>
+                    <div style="min-width:0">
+                      <div class="es-team-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div>
+                      <div class="es-team-reg">${esc(t.region || "Pro")} · ${t.mWL.w}W-${t.mWL.l}L (${t.gW + t.gL} ${en ? "G" : "ván"})</div>
                     </div>
                   </div>
-                  <span class="${wrClass(t.wr)}" style="font-size:18px">${t.wr.toFixed(1)}%</span>
+                  <div style="text-align:right;flex-shrink:0">
+                    <span class="es-elo-badge">${t.elo.toFixed(1)}</span>${deltaHtml}
+                  </div>
                 </div>
                 <div class="es-team-stats">
-                  <div class="es-tstat"><small>${en ? "Record" : "Thắng - Thua"}</small><b>${t.gW}W - ${t.gL}L</b></div>
+                  <div class="es-tstat"><small>${en ? "Game WR" : "Tỷ lệ ván"}</small><b class="${wrClass(t.wr)}">${t.wr.toFixed(1)}%</b></div>
                   <div class="es-tstat"><small>${en ? "Blue / Red" : "Xanh / Đỏ"}</small><b><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></b></div>
                   <div class="es-tstat"><small>${en ? "Avg Time" : "TB Ván"}</small><b>${avgD}</b></div>
                 </div>
@@ -642,6 +877,10 @@
         </div>
       `;
 
+      document.getElementById("btnToggleEloFormula")?.addEventListener("click", () => {
+        state.showFormula = !state.showFormula;
+        renderTeamsView(fMatches, fGames);
+      });
       document.querySelectorAll("#esRegFilter button").forEach((b) =>
         b.addEventListener("click", () => { state.teamRegion = b.dataset.reg; renderTeamsView(fMatches, fGames); })
       );
@@ -678,6 +917,10 @@
         const isOpen = state.openMatchIds.has(m.id);
         const card = document.createElement("div");
         card.className = "es-match";
+        const em = state.eloResult?.matchEloMeta?.[m.id];
+        const eloTagHtml = em
+          ? `<span style="font-size:11px;color:var(--muted);margin-left:6px">(${em.d1 >= 0 ? "+" : ""}${em.d1.toFixed(1)} / ${em.d2 >= 0 ? "+" : ""}${em.d2.toFixed(1)}${em.tags.length ? " · " + em.tags.join(" ") : ""})</span>`
+          : "";
         card.innerHTML = `
           <div class="es-match__head">
             <div class="es-match__meta">
@@ -688,6 +931,7 @@
               <span style="color:${m.s1 > m.s2 ? "#4ade80" : "var(--ink)"}">${esc(m.t1)}</span>
               <span class="es-score-box">${m.s1} - ${m.s2}</span>
               <span style="color:${m.s2 > m.s1 ? "#4ade80" : "var(--ink)"}">${esc(m.t2)}</span>
+              ${eloTagHtml}
             </div>
             <span class="es-act-btn">${mGames.length} ${en ? "games" : "ván"} ${isOpen ? "▴" : "▾"}</span>
           </div>
@@ -738,7 +982,7 @@
     function renderAll() {
       const en = isEn();
       document.getElementById("tabHeroes").textContent = en ? "⚔️ Hero Meta" : "⚔️ Thống kê Tướng";
-      document.getElementById("tabTeams").textContent = en ? "🏆 Pro Teams" : "🏆 Đội tuyển";
+      document.getElementById("tabTeams").textContent = en ? "🏆 Elo & Pro Teams" : "🏆 BXH Elo & Đội tuyển";
       document.getElementById("tabMatches").textContent = en ? "📋 Match Drafts" : "📋 Lịch sử Draft";
 
       const tournEl = document.getElementById("tournPills");
@@ -772,6 +1016,7 @@
       ]);
       state.heroes = Object.fromEntries(heroes.map((h) => [h.slug, h]));
       state.esports = esports;
+      state.eloResult = computeAerElo(esports);
 
       document.querySelectorAll("#viewTabs button").forEach((b) =>
         b.addEventListener("click", () => { state.view = b.dataset.view; renderAll(); })
