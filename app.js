@@ -181,6 +181,7 @@ function makeEmptyPreset(index) {
   return {
     name: index === 0 ? "Mặc định" : `Phương án ${index + 1}`,
     equipments: [null, null, null, null, null, null],
+    buildPath: Array(12).fill(null),
     enchantments: {
       mainFaction: "Rừng nguyên sinh",
       main: [null, null, null],
@@ -191,6 +192,13 @@ function makeEmptyPreset(index) {
     arcanas: {},
     talent: null,
   };
+}
+
+function ensureBuildPath(preset) {
+  if (!Array.isArray(preset.buildPath)) preset.buildPath = Array(12).fill(null);
+  while (preset.buildPath.length < 12) preset.buildPath.push(null);
+  if (preset.buildPath.length > 12) preset.buildPath = preset.buildPath.slice(0, 12);
+  return preset.buildPath;
 }
 
 function normalizeEnchantments(ench) {
@@ -422,6 +430,9 @@ function applyBuildUiLang() {
   if (talLbl) talLbl.textContent = isEn ? "TALENT" : "PHỤ TRỢ";
   const btnSt = document.getElementById("btnBuildTotalStats");
   if (btnSt) btnSt.textContent = isEn ? "📊 Stats" : "📊 Chỉ số";
+  set("lblBuildPath", isEn ? "🗺️ BUILD PATH (12 STEPS)" : "🗺️ LỘ TRÌNH LÊN ĐỒ");
+  const btnBp = document.getElementById("btnEditBuildPath");
+  if (btnBp) btnBp.textContent = isEn ? "+ Edit Path" : "+ Xếp 12 bước";
 }
 
 function openBuildTotalStatsModal() {
@@ -676,6 +687,42 @@ function renderEquipmentsCard() {
     warnEl.innerHTML = conflicts
       .map((c) => `<div class="equip-warn-pill">⚠️ ${isEn ? "Duplicate Unique Passive" : "Trùng nội tại duy nhất"}: <b>${escapeHtml(c.label)}</b> (${c.items.map(escapeHtml).join(" + ")})</div>`)
       .join("");
+  }
+
+  // Render 12-step Build Path strip
+  const bpWrap = document.getElementById("buildPathNodes");
+  if (bpWrap) {
+    const bp = ensureBuildPath(preset);
+    const filled = bp.map((slug, idx) => ({ slug, idx, item: slug ? state.maps.equipments[slug] : null })).filter((x) => x.item);
+    bpWrap.innerHTML = "";
+    if (!filled.length) {
+      bpWrap.innerHTML = `<span class="build-path-empty">${isEn ? "+ Click to arrange sequential buy order (up to 12 steps)" : "+ Nhấn để xếp thứ tự mua từng mảnh đồ theo giai đoạn (tối đa 12 bước)"}</span>`;
+    } else {
+      filled.forEach((entry, i) => {
+        if (i > 0) {
+          const arrow = document.createElement("span");
+          arrow.className = "bp-arrow";
+          arrow.textContent = "→";
+          bpWrap.appendChild(arrow);
+        }
+        const node = document.createElement("div");
+        node.className = "bp-node";
+        const iName = L(entry.item, "name");
+        const iEffects = isEn && entry.item.effects_en?.length ? entry.item.effects_en : (entry.item.effects || []);
+        node.innerHTML = `<img src="./${entry.item.icon}" alt="${escapeHtml(iName)}" /><span class="bp-node__num">${i + 1}</span>`;
+        node.addEventListener("mouseenter", (e) =>
+          showTooltip(e, `#${i + 1} ${iName} (${entry.item.price || 0} ${isEn ? "gold" : "vàng"})`, iEffects)
+        );
+        node.addEventListener("mousemove", moveTooltip);
+        node.addEventListener("mouseleave", hideTooltip);
+        node.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openEquipmentSubView(entry.idx, "path");
+        });
+        bpWrap.appendChild(node);
+      });
+    }
+    bpWrap.onclick = () => openEquipmentSubView(null, "path");
   }
 }
 
@@ -944,29 +991,42 @@ function closeSubView() {
   }, 190);
 }
 
-/* ==================== SUBVIEW 1: TRANG BỊ (Flying Icon Animation) ==================== */
-function openEquipmentSubView(initialSlotIdx = null) {
+/* ==================== SUBVIEW 1: TRANG BỊ (6 Main + 12-Step Build Path) ==================== */
+function openEquipmentSubView(initialSlotIdx = null, initialMode = "main") {
   const preset = getCurrentPreset();
+  ensureBuildPath(preset);
   const categories = ["Công", "Phép", "Thủ", "Tốc độ", "Đi rừng", "Trợ thủ"];
   let activeCat = "Công";
   let query = "";
-  let activeSlot = initialSlotIdx !== null ? initialSlotIdx : preset.equipments.findIndex((x) => !x);
+  let mode = initialMode === "path" ? "path" : "main";
+  const getArr = () => (mode === "path" ? preset.buildPath : preset.equipments);
+  const maxSlot = () => (mode === "path" ? 11 : 5);
+
+  let activeSlot = initialSlotIdx !== null ? initialSlotIdx : getArr().findIndex((x) => !x);
   if (activeSlot < 0) activeSlot = 0;
-  let inspectedItem = preset.equipments[activeSlot]
-    ? state.maps.equipments[preset.equipments[activeSlot]]
+  let inspectedItem = getArr()[activeSlot]
+    ? state.maps.equipments[getArr()[activeSlot]]
     : state.data.equipments.find((x) => x.category === activeCat && x.level === "Cấp 3");
 
   openSubView(
-    "Trang bị",
-    `<input type="search" id="svEquipSearch" class="search" style="max-width:240px;margin:0" placeholder="Tìm nhanh trang bị…" />`,
+    getLang() === "en" ? "Equipments & Build Path" : "Trang bị & Lộ trình",
+    `<input type="search" id="svEquipSearch" class="search" style="max-width:240px;margin:0" placeholder="${getLang() === "en" ? "Quick search item…" : "Tìm nhanh trang bị…"}" />`,
     (body) => {
+      const isEn = getLang() === "en";
       body.innerHTML = `
         <div class="sv-equip-top">
-          <div class="sv-equip-slots" id="svEquipSlots"></div>
-          <div style="display:flex;align-items:center;gap:12px">
-            <span id="svEquipGold" style="color:#FFE15A;font-weight:900;font-size:15px">0 vàng</span>
-            <button class="btn" id="svEquipClearAll" style="padding:7px 12px;font-size:13px">Xóa hết</button>
+          <div class="sv-equip-mode-row">
+            <div class="sv-equip-mode-tabs">
+              <button type="button" class="sv-mode-tab${mode === "main" ? " active" : ""}" id="svModeMain">${isEn ? "🛡️ 6 Full Build Slots" : "🛡️ 6 Ô Cuối Game"}</button>
+              <button type="button" class="sv-mode-tab${mode === "path" ? " active" : ""}" id="svModePath">${isEn ? "🗺️ Build Path (12 Steps)" : "🗺️ Lộ trình lên đồ (12 bước)"}</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span id="svEquipGold" style="color:#FFE15A;font-weight:900;font-size:14px">0 vàng</span>
+              <button type="button" class="btn${mode === "path" ? "" : " hidden"}" id="svAutoFillPath" style="padding:6px 11px;font-size:12.5px" title="Tự tạo lộ trình mua mảnh ghép từ 6 trang bị chính">⚡ ${isEn ? "Auto-fill from 6 Items" : "Tự tạo từ 6 đồ chính"}</button>
+              <button type="button" class="btn" id="svEquipClearAll" style="padding:6px 11px;font-size:12.5px">${isEn ? "Clear" : "Xóa hết"}</button>
+            </div>
           </div>
+          <div class="sv-equip-slots${mode === "path" ? " sv-equip-slots--path" : ""}" id="svEquipSlots"></div>
         </div>
         <div class="sv-equip-main">
           <nav class="sv-cat-sidebar" id="svCatSidebar"></nav>
@@ -976,12 +1036,22 @@ function openEquipmentSubView(initialSlotIdx = null) {
       `;
 
       function drawTopSlots(landedIdx = -1) {
+        const arr = getArr();
         const wrap = document.getElementById("svEquipSlots");
+        wrap.className = `sv-equip-slots${mode === "path" ? " sv-equip-slots--path" : ""}`;
         wrap.innerHTML = "";
+        document.getElementById("svModeMain").classList.toggle("active", mode === "main");
+        document.getElementById("svModePath").classList.toggle("active", mode === "path");
+        document.getElementById("svAutoFillPath").classList.toggle("hidden", mode !== "path");
+
         let totalGold = 0;
-        preset.equipments.forEach((slug, idx) => {
+        let filledCount = 0;
+        arr.forEach((slug, idx) => {
           const it = slug ? state.maps.equipments[slug] : null;
-          if (it?.price) totalGold += it.price;
+          if (it) {
+            filledCount++;
+            if (it.price) totalGold += it.price;
+          }
           const slotWrap = document.createElement("div");
           slotWrap.className = `sv-equip-slot-wrap${idx === activeSlot ? " active" : ""}`;
           const slot = document.createElement("div");
@@ -989,11 +1059,12 @@ function openEquipmentSubView(initialSlotIdx = null) {
           slot.dataset.slotIdx = idx;
           slot.draggable = !!it;
           if (it) {
-            slot.innerHTML = `<img src="./${it.icon}" alt="${escapeHtml(it.name)}" draggable="false" /><button class="sv-equip-slot__x" title="Gỡ">✕</button>`;
+            const iName = L(it, "name");
+            slot.innerHTML = `<img src="./${it.icon}" alt="${escapeHtml(iName)}" draggable="false" /><button class="sv-equip-slot__x" title="Gỡ">✕</button>`;
             slot.querySelector(".sv-equip-slot__x").addEventListener("click", (e) => {
               e.stopPropagation();
               playSfx("remove");
-              preset.equipments[idx] = null;
+              arr[idx] = null;
               activeSlot = idx;
               persistPresets();
               drawTopSlots();
@@ -1002,7 +1073,7 @@ function openEquipmentSubView(initialSlotIdx = null) {
               e.dataTransfer.setData("text/plain", JSON.stringify({ kind: "slot", fromIdx: idx }));
             });
           } else {
-            slot.innerHTML = `<span style="color:var(--muted);font-size:1.6rem">+</span>`;
+            slot.innerHTML = `<span style="color:var(--muted);font-size:${mode === "path" ? "1.1rem" : "1.6rem"}">${mode === "path" ? idx + 1 : "+"}</span>`;
           }
           slot.addEventListener("dragover", (e) => {
             e.preventDefault();
@@ -1016,15 +1087,15 @@ function openEquipmentSubView(initialSlotIdx = null) {
               const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
               if (payload.kind === "equip" && payload.slug) {
                 playSfx("equip");
-                preset.equipments[idx] = payload.slug;
+                arr[idx] = payload.slug;
                 activeSlot = idx;
                 persistPresets();
                 drawTopSlots(idx);
               } else if (payload.kind === "slot" && payload.fromIdx !== idx) {
                 playSfx("equip");
-                const tmp = preset.equipments[idx];
-                preset.equipments[idx] = preset.equipments[payload.fromIdx];
-                preset.equipments[payload.fromIdx] = tmp;
+                const tmp = arr[idx];
+                arr[idx] = arr[payload.fromIdx];
+                arr[payload.fromIdx] = tmp;
                 activeSlot = idx;
                 persistPresets();
                 drawTopSlots(idx);
@@ -1039,13 +1110,15 @@ function openEquipmentSubView(initialSlotIdx = null) {
           });
           const lbl = document.createElement("span");
           lbl.className = "sv-equip-slot__label";
-          lbl.textContent = it ? it.name : `Ô ${idx + 1}`;
-          lbl.title = it ? it.name : `Ô trang bị ${idx + 1}`;
+          lbl.textContent = it ? L(it, "name") : (mode === "path" ? `#${idx + 1}` : `Ô ${idx + 1}`);
+          lbl.title = it ? L(it, "name") : (mode === "path" ? `Bước ${idx + 1}` : `Ô trang bị ${idx + 1}`);
           slotWrap.appendChild(slot);
           slotWrap.appendChild(lbl);
           wrap.appendChild(slotWrap);
         });
-        document.getElementById("svEquipGold").textContent = `${totalGold.toLocaleString("vi-VN")} vàng`;
+        document.getElementById("svEquipGold").textContent = mode === "path"
+          ? `${filledCount}/12 ${isEn ? "steps" : "bước"}`
+          : `${totalGold.toLocaleString("vi-VN")} ${isEn ? "gold" : "vàng"}`;
       }
 
       function drawSidebar() {
@@ -1203,11 +1276,12 @@ function openEquipmentSubView(initialSlotIdx = null) {
                 playSfx("equip");
 
                 flyIconToTarget(imgEl, targetEl, `./${it.icon}`, () => {
-                  preset.equipments[targetIdx] = it.slug;
+                  const arr = getArr();
+                  arr[targetIdx] = it.slug;
                   persistPresets();
-                  const nextEmpty = preset.equipments.findIndex((x, i) => i > targetIdx && !x);
+                  const nextEmpty = arr.findIndex((x, i) => i > targetIdx && !x);
                   if (nextEmpty !== -1) activeSlot = nextEmpty;
-                  else if (targetIdx < 5) activeSlot = targetIdx + 1;
+                  else if (targetIdx < maxSlot()) activeSlot = targetIdx + 1;
                   drawTopSlots(targetIdx);
                 });
               });
@@ -1223,13 +1297,48 @@ function openEquipmentSubView(initialSlotIdx = null) {
       drawColumns();
       drawDetail();
 
+      document.getElementById("svModeMain").addEventListener("click", () => {
+        if (mode === "main") return;
+        playSfx("click");
+        mode = "main";
+        activeSlot = preset.equipments.findIndex((x) => !x);
+        if (activeSlot < 0) activeSlot = 0;
+        drawTopSlots();
+      });
+      document.getElementById("svModePath").addEventListener("click", () => {
+        if (mode === "path") return;
+        playSfx("click");
+        mode = "path";
+        activeSlot = preset.buildPath.findIndex((x) => !x);
+        if (activeSlot < 0) activeSlot = 0;
+        drawTopSlots();
+      });
+      document.getElementById("svAutoFillPath").addEventListener("click", () => {
+        playSfx("equip");
+        const seq = [];
+        for (const sl of preset.equipments) {
+          const it = sl ? state.maps.equipments[sl] : null;
+          if (!it) continue;
+          if (it.recipe?.length && seq.length < 11) {
+            const firstComp = it.recipe.find((c) => state.maps.equipments[c]);
+            if (firstComp) seq.push(firstComp);
+          }
+          if (seq.length < 12) seq.push(it.slug);
+        }
+        preset.buildPath = Array.from({ length: 12 }, (_, i) => seq[i] || null);
+        activeSlot = Math.min(11, seq.length);
+        persistPresets();
+        drawTopSlots();
+        showToast(getLang() === "en" ? "Auto-generated build path from 6 main items!" : "Đã tự tạo lộ trình từ 6 trang bị chính!");
+      });
       document.getElementById("svEquipSearch").addEventListener("input", (e) => {
         query = e.target.value.trim();
         drawColumns();
       });
       document.getElementById("svEquipClearAll").addEventListener("click", () => {
         playSfx("remove");
-        preset.equipments = [null, null, null, null, null, null];
+        if (mode === "path") preset.buildPath = Array(12).fill(null);
+        else preset.equipments = [null, null, null, null, null, null];
         activeSlot = 0;
         persistPresets();
         drawTopSlots();
@@ -2120,15 +2229,17 @@ async function renderBuildCardCanvas() {
   if (document.fonts && document.fonts.ready) {
     try { await document.fonts.ready; } catch {}
   }
+  const hero = state.maps.heroes[state.heroSlug];
+  const preset = getCurrentPreset();
+  const buildPathItems = ensureBuildPath(preset)
+    .map((sl) => (sl ? state.maps.equipments[sl] : null))
+    .filter(Boolean);
   const W = 1280;
-  const H = 720;
+  const H = buildPathItems.length ? 806 : 720;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
-
-  const hero = state.maps.heroes[state.heroSlug];
-  const preset = getCurrentPreset();
   const titleText = document.getElementById("bTitle")?.textContent?.trim() || "CHUẨN BỊ TRANG BỊ";
   const noteText = document.getElementById("bSub")?.textContent?.trim() || preset.name;
   const todayStr = new Date().toLocaleDateString("vi-VN");
@@ -2446,6 +2557,53 @@ async function renderBuildCardCanvas() {
     lines.forEach((ln, idx) => ctx.fillText(ln, rx + 94, startY + idx * 18));
   }
 
+  if (buildPathItems.length) {
+    const py = 664;
+    const ph = 78;
+    ctx.fillStyle = "#1f1f1f";
+    drawRoundedRect(ctx, 38, py, W - 76, ph, 12);
+    ctx.fill();
+    ctx.strokeStyle = "#343434";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#D8C7A0";
+    ctx.font = "900 12px BVP, sans-serif";
+    ctx.fillText(getLang() === "en" ? "BUILD PATH" : "LỘ TRÌNH LÊN ĐỒ", 56, py + 21);
+
+    const iconSize = 42;
+    const gap = 36;
+    for (let i = 0; i < buildPathItems.length && i < 12; i++) {
+      const it = buildPathItems[i];
+      const ix = 56 + i * (iconSize + gap);
+      const iy = py + 28;
+      if (i > 0) {
+        ctx.fillStyle = "#FFE15A";
+        ctx.font = "900 16px BVP, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("→", ix - gap / 2, iy + 26);
+        ctx.textAlign = "left";
+      }
+      ctx.fillStyle = "#101013";
+      drawRoundedRect(ctx, ix, iy, iconSize, iconSize, 8);
+      ctx.fill();
+      if (it.icon) {
+        const img = await loadImg(`./${it.icon}`);
+        if (img) {
+          ctx.save();
+          drawRoundedRect(ctx, ix, iy, iconSize, iconSize, 8);
+          ctx.clip();
+          ctx.drawImage(img, ix, iy, iconSize, iconSize);
+          ctx.restore();
+        }
+      }
+      ctx.strokeStyle = "#4a4538";
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(ctx, ix, iy, iconSize, iconSize, 8);
+      ctx.stroke();
+    }
+  }
+
   // Footer Bar (matching Tier List Maker with real logo & BVP font)
   ctx.fillStyle = "#111111";
   ctx.fillRect(18, H - 56, W - 36, 38);
@@ -2571,6 +2729,10 @@ function bindEvents() {
     e.stopPropagation();
     playSfx("click");
     openBuildTotalStatsModal();
+  });
+  document.getElementById("btnEditBuildPath")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    openEquipmentSubView(null, "path");
   });
   window.addEventListener("atg-lang-change", () => {
     renderAll(false, false);
