@@ -1,0 +1,1907 @@
+{
+  "version": "1.0",
+  "tierScores": {
+    "S": 60,
+    "A": 52,
+    "B": 44,
+    "C": 36,
+    "D": 28
+  },
+  "heroes": {
+    "airi": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "mobile",
+        "anti_tank",
+        "late"
+      ]
+    },
+    "aleister": {
+      "lanes": [
+        "Mid",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "true_dmg",
+        "hard_cc",
+        "immobile",
+        "anti_tank"
+      ]
+    },
+    "alice": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "protect",
+        "cc"
+      ]
+    },
+    "allain": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "anti_tank",
+        "dive",
+        "late"
+      ]
+    },
+    "amily": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "sustain",
+        "tank"
+      ]
+    },
+    "annette": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "protect",
+        "cc",
+        "poke"
+      ]
+    },
+    "aoi": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "mobile",
+        "dive",
+        "early"
+      ]
+    },
+    "arduin": {
+      "lanes": [
+        "SP",
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "tank",
+        "cc",
+        "engage",
+        "sustain"
+      ]
+    },
+    "arthur": {
+      "lanes": [
+        "DSL",
+        "SP"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "tank",
+        "engage"
+      ]
+    },
+    "arum": {
+      "lanes": [
+        "SP",
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "tank",
+        "hard_cc",
+        "sustain",
+        "protect"
+      ]
+    },
+    "astrid": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "engage",
+        "tank"
+      ]
+    },
+    "ata": {
+      "lanes": [
+        "DSL",
+        "SP"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "tank",
+        "sustain",
+        "cc"
+      ]
+    },
+    "aya": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "protect"
+      ]
+    },
+    "azzen-ka": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "cc",
+        "immobile"
+      ]
+    },
+    "baldum": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "tank",
+        "hard_cc",
+        "engage",
+        "protect"
+      ]
+    },
+    "bijan": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "engage",
+        "cc",
+        "mobile"
+      ]
+    },
+    "billow": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "mobile",
+        "dive",
+        "sustain",
+        "early"
+      ]
+    },
+    "biron": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "tank",
+        "engage",
+        "sustain",
+        "early"
+      ]
+    },
+    "bolt-baron": {
+      "lanes": [
+        "Mid",
+        "DSL"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "mobile",
+        "dive",
+        "late"
+      ]
+    },
+    "bonnie": {
+      "lanes": [
+        "Mid",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "hard_cc",
+        "poke",
+        "immobile"
+      ]
+    },
+    "bright": {
+      "lanes": [
+        "Rừng",
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "anti_tank",
+        "late"
+      ]
+    },
+    "butterfly": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "dive",
+        "early"
+      ]
+    },
+    "capheny": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "mobile",
+        "late"
+      ]
+    },
+    "celica": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "immobile",
+        "late"
+      ]
+    },
+    "charlotte": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "mobile",
+        "sustain",
+        "anti_tank"
+      ]
+    },
+    "chaugnar": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "tank",
+        "protect"
+      ]
+    },
+    "cresht": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "tank",
+        "engage",
+        "protect"
+      ]
+    },
+    "d-arcy": {
+      "lanes": [
+        "Mid",
+        "Rừng"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "cc",
+        "dive"
+      ]
+    },
+    "dextra": {
+      "lanes": [
+        "DSL",
+        "Rừng"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "tank",
+        "sustain"
+      ]
+    },
+    "dieu-thuyen": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "cc",
+        "immobile"
+      ]
+    },
+    "dirak": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "cc",
+        "poke",
+        "immobile"
+      ]
+    },
+    "dolia": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "protect",
+        "sustain",
+        "cc"
+      ]
+    },
+    "dyadia": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "protect",
+        "sustain",
+        "cc"
+      ]
+    },
+    "edras": {
+      "lanes": [
+        "Rừng",
+        "DSL"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "mobile",
+        "dive",
+        "sustain"
+      ]
+    },
+    "eland-orr": {
+      "lanes": [
+        "Rừng",
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "mobile",
+        "poke",
+        "early"
+      ]
+    },
+    "elsu": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "poke",
+        "early"
+      ]
+    },
+    "enzo": {
+      "lanes": [
+        "Rừng",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "hard_cc",
+        "mobile",
+        "dive"
+      ]
+    },
+    "erin": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "ad",
+        "mobile",
+        "late"
+      ]
+    },
+    "errol": {
+      "lanes": [
+        "DSL",
+        "Rừng"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "sustain",
+        "engage"
+      ]
+    },
+    "evita": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "poke",
+        "cc"
+      ]
+    },
+    "fennik": {
+      "lanes": [
+        "Rừng",
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "mobile",
+        "early"
+      ]
+    },
+    "florentino": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "mobile",
+        "anti_tank",
+        "sustain",
+        "early"
+      ]
+    },
+    "flowborn": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "poke",
+        "cc"
+      ]
+    },
+    "flowborn-xa-thu": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "poke",
+        "late"
+      ]
+    },
+    "gildur": {
+      "lanes": [
+        "SP",
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "tank",
+        "hard_cc",
+        "poke",
+        "engage"
+      ]
+    },
+    "goverra": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "poke",
+        "cc"
+      ]
+    },
+    "grakk": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "tank",
+        "hard_cc",
+        "engage"
+      ]
+    },
+    "hayate": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "mobile",
+        "anti_tank",
+        "late"
+      ]
+    },
+    "heino": {
+      "lanes": [
+        "Mid",
+        "DSL"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "poke",
+        "sustain",
+        "late"
+      ]
+    },
+    "helen": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "sustain",
+        "protect"
+      ]
+    },
+    "iggy": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "poke",
+        "late"
+      ]
+    },
+    "ignis": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "cc",
+        "poke"
+      ]
+    },
+    "ilumia": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "cc",
+        "poke",
+        "immobile"
+      ]
+    },
+    "ishar": {
+      "lanes": [
+        "Mid",
+        "SP"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "cc"
+      ]
+    },
+    "jinna": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "dive",
+        "sustain"
+      ]
+    },
+    "kahlii": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "poke",
+        "immobile",
+        "late"
+      ]
+    },
+    "kaine": {
+      "lanes": [
+        "Rừng",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "mobile",
+        "dive",
+        "early"
+      ]
+    },
+    "keera": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "mobile",
+        "dive",
+        "early"
+      ]
+    },
+    "kil-groth": {
+      "lanes": [
+        "DSL",
+        "Rừng"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "sustain",
+        "late"
+      ]
+    },
+    "kriknak": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "mobile",
+        "dive",
+        "early"
+      ]
+    },
+    "krixi": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "cc",
+        "poke"
+      ]
+    },
+    "krizzix": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "tank",
+        "cc",
+        "engage"
+      ]
+    },
+    "lauriel": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "true_dmg",
+        "mobile",
+        "anti_tank",
+        "sustain",
+        "late"
+      ]
+    },
+    "laville": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "immobile",
+        "late"
+      ]
+    },
+    "liliana": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "mobile",
+        "poke",
+        "late"
+      ]
+    },
+    "lindis": {
+      "lanes": [
+        "AD",
+        "Rừng"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "mobile"
+      ]
+    },
+    "lorion": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "cc",
+        "engage",
+        "sustain"
+      ]
+    },
+    "lu-bo": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "sustain",
+        "early"
+      ]
+    },
+    "lumburr": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "tank",
+        "cc",
+        "engage",
+        "protect"
+      ]
+    },
+    "maloch": {
+      "lanes": [
+        "DSL",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "tank",
+        "engage",
+        "anti_tank"
+      ]
+    },
+    "marja": {
+      "lanes": [
+        "DSL",
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "sustain",
+        "poke",
+        "anti_tank"
+      ]
+    },
+    "max": {
+      "lanes": [
+        "DSL",
+        "SP"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "tank",
+        "dive",
+        "engage"
+      ]
+    },
+    "mganga": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "sustain",
+        "immobile"
+      ]
+    },
+    "mina": {
+      "lanes": [
+        "SP",
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "tank",
+        "hard_cc",
+        "engage",
+        "sustain"
+      ]
+    },
+    "ming": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "protect",
+        "sustain"
+      ]
+    },
+    "moren": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "late"
+      ]
+    },
+    "murad": {
+      "lanes": [
+        "Rừng",
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "mobile",
+        "poke",
+        "dive"
+      ]
+    },
+    "nakroth": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "mobile",
+        "dive",
+        "early"
+      ]
+    },
+    "natalya": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "poke",
+        "early",
+        "immobile"
+      ]
+    },
+    "ngo-khong": {
+      "lanes": [
+        "Rừng",
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "mobile",
+        "dive",
+        "late"
+      ]
+    },
+    "omega": {
+      "lanes": [
+        "SP",
+        "DSL"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "tank",
+        "cc",
+        "engage"
+      ]
+    },
+    "omen": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "tank",
+        "hard_cc",
+        "engage"
+      ]
+    },
+    "ormarr": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "tank",
+        "cc",
+        "engage"
+      ]
+    },
+    "paine": {
+      "lanes": [
+        "Rừng",
+        "Mid"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "mobile",
+        "dive",
+        "early"
+      ]
+    },
+    "preyta": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "poke"
+      ]
+    },
+    "qi": {
+      "lanes": [
+        "DSL",
+        "Rừng"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "cc",
+        "engage",
+        "sustain",
+        "dive"
+      ]
+    },
+    "quillen": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "mobile",
+        "dive"
+      ]
+    },
+    "raz": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "mobile",
+        "cc",
+        "dive",
+        "poke"
+      ]
+    },
+    "richter": {
+      "lanes": [
+        "DSL",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "mobile",
+        "engage",
+        "early"
+      ]
+    },
+    "rouie": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "protect",
+        "mobile"
+      ]
+    },
+    "rourke": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "dive",
+        "early"
+      ]
+    },
+    "roxie": {
+      "lanes": [
+        "DSL",
+        "SP"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "tank",
+        "hard_cc",
+        "sustain"
+      ]
+    },
+    "ryoma": {
+      "lanes": [
+        "DSL",
+        "Rừng"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "poke",
+        "mobile",
+        "early"
+      ]
+    },
+    "sephera": {
+      "lanes": [
+        "SP",
+        "Mid"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "poke",
+        "sustain",
+        "protect"
+      ]
+    },
+    "sinestrea": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "sustain",
+        "dive"
+      ]
+    },
+    "skud": {
+      "lanes": [
+        "DSL",
+        "Rừng",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "tank",
+        "engage",
+        "cc"
+      ]
+    },
+    "slimz": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "mobile",
+        "cc",
+        "late"
+      ]
+    },
+    "stuart": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "poke",
+        "early"
+      ]
+    },
+    "superman": {
+      "lanes": [
+        "DSL",
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "tank",
+        "mobile",
+        "cc",
+        "engage"
+      ]
+    },
+    "taara": {
+      "lanes": [
+        "DSL",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "tank",
+        "sustain",
+        "mobile"
+      ]
+    },
+    "tachi": {
+      "lanes": [
+        "DSL",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "tank",
+        "anti_tank"
+      ]
+    },
+    "tamyn": {
+      "lanes": [
+        "DSL",
+        "Rừng"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "mobile",
+        "engage"
+      ]
+    },
+    "teemee": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "tank",
+        "protect",
+        "cc",
+        "engage"
+      ]
+    },
+    "teeri": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "immobile",
+        "late"
+      ]
+    },
+    "tel-annas": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "ap",
+        "immobile",
+        "late"
+      ]
+    },
+    "thane": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "tank",
+        "cc",
+        "engage",
+        "protect"
+      ]
+    },
+    "the-flash": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "mobile",
+        "dive",
+        "engage"
+      ]
+    },
+    "thorne": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "anti_tank",
+        "late"
+      ]
+    },
+    "toro": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "tank",
+        "cc",
+        "engage"
+      ]
+    },
+    "trieu-van": {
+      "lanes": [
+        "Rừng",
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "dive",
+        "early"
+      ]
+    },
+    "tulen": {
+      "lanes": [
+        "Mid",
+        "Rừng"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "mobile",
+        "early",
+        "dive"
+      ]
+    },
+    "valhein": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "ap",
+        "cc",
+        "early"
+      ]
+    },
+    "veera": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "B",
+      "tags": [
+        "ap",
+        "hard_cc",
+        "immobile"
+      ]
+    },
+    "veres": {
+      "lanes": [
+        "DSL",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "sustain",
+        "cc",
+        "anti_tank"
+      ]
+    },
+    "violet": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "mobile",
+        "poke",
+        "late"
+      ]
+    },
+    "volkath": {
+      "lanes": [
+        "Rừng",
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "dive",
+        "engage",
+        "early"
+      ]
+    },
+    "wiro": {
+      "lanes": [
+        "SP",
+        "DSL"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "tank",
+        "cc",
+        "engage"
+      ]
+    },
+    "wisp": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "B",
+      "tags": [
+        "ad",
+        "late"
+      ]
+    },
+    "wonder-woman": {
+      "lanes": [
+        "Rừng",
+        "DSL",
+        "SP"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "tank",
+        "engage",
+        "cc"
+      ]
+    },
+    "xeniel": {
+      "lanes": [
+        "SP",
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "tank",
+        "protect",
+        "sustain"
+      ]
+    },
+    "y-bneth": {
+      "lanes": [
+        "SP",
+        "DSL"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "tank",
+        "cc",
+        "engage",
+        "sustain"
+      ]
+    },
+    "yan": {
+      "lanes": [
+        "Rừng",
+        "DSL"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "mobile",
+        "dive",
+        "late"
+      ]
+    },
+    "yena": {
+      "lanes": [
+        "DSL"
+      ],
+      "tier": "S",
+      "tags": [
+        "ad",
+        "mobile",
+        "cc",
+        "dive",
+        "early"
+      ]
+    },
+    "yorn": {
+      "lanes": [
+        "AD"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "true_dmg",
+        "anti_tank",
+        "immobile",
+        "late"
+      ]
+    },
+    "yue": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "S",
+      "tags": [
+        "ap",
+        "poke",
+        "late"
+      ]
+    },
+    "zata": {
+      "lanes": [
+        "Mid"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "mobile",
+        "dive",
+        "early"
+      ]
+    },
+    "zephys": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "tank",
+        "engage",
+        "dive"
+      ]
+    },
+    "zill": {
+      "lanes": [
+        "Rừng"
+      ],
+      "tier": "A",
+      "tags": [
+        "ap",
+        "mobile",
+        "dive"
+      ]
+    },
+    "zip": {
+      "lanes": [
+        "SP"
+      ],
+      "tier": "S",
+      "tags": [
+        "tank",
+        "protect",
+        "cc"
+      ]
+    },
+    "zuka": {
+      "lanes": [
+        "DSL",
+        "Rừng"
+      ],
+      "tier": "A",
+      "tags": [
+        "ad",
+        "mobile",
+        "dive",
+        "early"
+      ]
+    }
+  },
+  "synergies": [
+    [
+      "dolia",
+      "yan",
+      "Reset chiêu cuối Yan càn giao tranh cực mạnh"
+    ],
+    [
+      "dolia",
+      "tulen",
+      "Reset Lôi Điểu Tulen dồn sát thương liên tục"
+    ],
+    [
+      "dolia",
+      "zata",
+      "Reset Thiên Dực Zata bay 2 nhịp liên tiếp"
+    ],
+    [
+      "dolia",
+      "maloch",
+      "Reset Luyện Ngục Maloch mở giao tranh 2 lần"
+    ],
+    [
+      "dolia",
+      "bolt-baron",
+      "Reset chiêu cuối Bolt Baron càn quét giao tranh"
+    ],
+    [
+      "aya",
+      "taara",
+      "Combo bất tử càn lướt cực khó giết"
+    ],
+    [
+      "aya",
+      "skud",
+      "Giáp ảo + chống chịu siêu trâu"
+    ],
+    [
+      "aya",
+      "maloch",
+      "Càn giao tranh + sát thương chuẩn diện rộng"
+    ],
+    [
+      "aya",
+      "biron",
+      "Tạo lá chắn dày càn tuyến đầu cực mạnh"
+    ],
+    [
+      "helen",
+      "capheny",
+      "Hồi máu liên tục cho Capheny xả sát thương"
+    ],
+    [
+      "helen",
+      "stuart",
+      "Ép đường sớm & hồi phục không cần biến về"
+    ],
+    [
+      "helen",
+      "yorn",
+      "Bảo kê + hồi máu giúp Yorn bắn cuối trận"
+    ],
+    [
+      "rouie",
+      "elsu",
+      "Biến về hồi máu tức thì, ép trụ toàn bản đồ"
+    ],
+    [
+      "rouie",
+      "eland-orr",
+      "Combo biến về + nhảy bướm giữ vị trí"
+    ],
+    [
+      "rouie",
+      "laville",
+      "Ép đường & quay lại giao tranh siêu nhanh"
+    ],
+    [
+      "teemee",
+      "laville",
+      "Hack vàng giúp Laville đạt ngưỡng sức mạnh sớm"
+    ],
+    [
+      "teemee",
+      "yorn",
+      "Hack vàng + hồi sinh bảo kê Xạ thủ late game"
+    ],
+    [
+      "teemee",
+      "capheny",
+      "Hack vàng & hồi sinh cho Capheny bắn tự tin"
+    ],
+    [
+      "ming",
+      "hayate",
+      "Tăng mạnh tốc đánh/sát thương cho Hayate"
+    ],
+    [
+      "ming",
+      "capheny",
+      "Buff sát thương & tốc chạy bắn xuyên giáp"
+    ],
+    [
+      "ming",
+      "tel-annas",
+      "Tăng sát thương tay dài áp đảo đường Rồng"
+    ],
+    [
+      "zip",
+      "elsu",
+      "Hút lính + cứu Elsu khi bị sát thủ áp sát"
+    ],
+    [
+      "zip",
+      "yorn",
+      "Hút bảo kê Xạ thủ kém cơ động cực tốt"
+    ],
+    [
+      "zip",
+      "laville",
+      "Bảo kê tuyệt đối khỏi sát thủ lao vào"
+    ],
+    [
+      "lumburr",
+      "hayate",
+      "Giảm sát thương + mở giao tranh cho Hayate xoay"
+    ],
+    [
+      "baldum",
+      "krixi",
+      "Nhốt địa giam + dồn combo Krixi trúng 100%"
+    ],
+    [
+      "baldum",
+      "natalya",
+      "Nhốt địa giam + tia sáng tử vong dồn chết mục tiêu"
+    ]
+  ],
+  "hardCounters": [
+    [
+      "arum",
+      "florentino",
+      "Thú Khốn khóa cứng Florentino không thể múa"
+    ],
+    [
+      "arum",
+      "murad",
+      "Khóa cứng khi Murad lướt vào, không thể quay về"
+    ],
+    [
+      "arum",
+      "nakroth",
+      "Khóa cứng sát thủ cơ động cao lao vào"
+    ],
+    [
+      "arum",
+      "aoi",
+      "Bắt chết Aoi khi đu dây lao vào tuyến sau"
+    ],
+    [
+      "aleister",
+      "florentino",
+      "Ngục Tù Vĩnh Hằng ngắt chuỗi hoa Florentino"
+    ],
+    [
+      "aleister",
+      "nakroth",
+      "Khóa cứng sát thủ cơ động ngay khi lao vào"
+    ],
+    [
+      "aleister",
+      "aoi",
+      "Khóa cứng Aoi khi đang bay vào"
+    ],
+    [
+      "aleister",
+      "lauriel",
+      "Khống chế chỉ định chặn Lauriel múa"
+    ],
+    [
+      "aleister",
+      "murad",
+      "Khóa chết Murad trước khi kịp giật bóng về"
+    ],
+    [
+      "baldum",
+      "hayate",
+      "Địa Giam ngắt chiêu cuối Bão Phi Tiêu của Hayate"
+    ],
+    [
+      "baldum",
+      "lauriel",
+      "Địa Giam cắt nhịp múa & hồi chiêu của Lauriel"
+    ],
+    [
+      "chaugnar",
+      "grakk",
+      "Giải khống chế tập thể, vô hiệu hóa kéo & nuốt"
+    ],
+    [
+      "chaugnar",
+      "gildur",
+      "Phá chiêu cuối Vương Quốc Vàng của Gildur"
+    ],
+    [
+      "chaugnar",
+      "dieu-thuyen",
+      "Giải đóng băng toàn đội hình"
+    ],
+    [
+      "chaugnar",
+      "azzen-ka",
+      "Giải hóa đá & khống chế diện rộng"
+    ],
+    [
+      "hayate",
+      "taara",
+      "Sát thương chuẩn xuyên sạch giáp & máu dày của Taara"
+    ],
+    [
+      "hayate",
+      "toro",
+      "Sát thương chuẩn trị tướng đỡ đòn siêu trâu"
+    ],
+    [
+      "hayate",
+      "thane",
+      "Xuyên thẳng lượng giáp lớn của Thane"
+    ],
+    [
+      "lauriel",
+      "toro",
+      "Sát thương chuẩn + hồi máu khắc chế đội hình nhiều tank"
+    ],
+    [
+      "lauriel",
+      "thane",
+      "Múa sát thương chuẩn cực mạnh vào tướng chống chịu"
+    ],
+    [
+      "florentino",
+      "toro",
+      "Sát thương chuẩn theo % máu khắc chế hoàn toàn Tank"
+    ],
+    [
+      "florentino",
+      "skud",
+      "Đánh tay đôi & sát thương chuẩn áp đảo Skud"
+    ],
+    [
+      "stuart",
+      "violet",
+      "Miễn sát thương vật lý khắc chế AD dồn ST vật lý"
+    ],
+    [
+      "stuart",
+      "nakroth",
+      "Miễn ST vật lý chặn sát thủ vật lý dồn chết"
+    ],
+    [
+      "stuart",
+      "ngo-khong",
+      "Miễn ST vật lý vô hiệu hóa combo gõ chí mạng"
+    ],
+    [
+      "mina",
+      "capheny",
+      "Khiêu khích + xoay rìu phản đòn AD bắn liên tục"
+    ],
+    [
+      "mina",
+      "laville",
+      "Phản đòn mạnh khi Laville xả đạn nhanh"
+    ],
+    [
+      "mina",
+      "hayate",
+      "Hút & khiêu khích ngắt nhịp bắn của Hayate"
+    ],
+    [
+      "kaine",
+      "yorn",
+      "Tàng hình áp sát hạ gục AD kém cơ động"
+    ],
+    [
+      "kaine",
+      "tel-annas",
+      "Tàng hình bắt chết Xạ thủ thiếu chạy trốn"
+    ],
+    [
+      "kaine",
+      "elsu",
+      "Tàng hình vòng sau bắt Elsu khi đang ngắm bắn"
+    ],
+    [
+      "elsu",
+      "kaine",
+      "Ưng Trạm soi tàng hình vô hiệu hóa Kaine"
+    ],
+    [
+      "lindis",
+      "kaine",
+      "Chiêu 1 soi tầm nhìn phát hiện Kaine tàng hình"
+    ],
+    [
+      "max",
+      "elsu",
+      "Chiêu cuối bay thẳng bắt Elsu đứng ngắm từ xa"
+    ],
+    [
+      "max",
+      "helen",
+      "Giảm hồi máu diện rộng khắc chế Helen"
+    ]
+  ]
+}

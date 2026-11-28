@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATG Ban/Pick Assistant · Liên Quân Mobile</title>
+  <meta name="description" content="Hỗ trợ cấm chọn 5v5 Liên Quân Mobile: gợi ý tướng tối ưu theo Meta, bù đội hình, khắc chế địch, combo đồng đội và tướng tủ.">
+  <meta property="og:title" content="ATG Ban/Pick Assistant">
+  <meta property="og:description" content="Công cụ gợi ý Ban/Pick tối ưu 5v5 Liên Quân Mobile – AoV Tactics & Guides.">
+  <meta property="og:image" content="img/brand/atg-cover.webp">
+  <link rel="icon" href="img/brand/favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./nav.css">
+  <style>
+    /* ==================== BAN/PICK ASSISTANT STYLES ==================== */
+    .bp-controls{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      padding:12px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
+      margin-bottom:14px;
+    }
+    .bp-controls__group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .bp-mode-btn{
+      padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#151515;
+      color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;
+    }
+    .bp-mode-btn:hover{color:var(--ink);border-color:var(--gold)}
+    .bp-mode-btn.active{background:var(--yellow);color:var(--ink-dark);border-color:var(--yellow);font-weight:900}
+    .bp-mode-btn--ban.active{background:#ef4444;color:#fff;border-color:#ef4444}
+    .bp-toggle{
+      display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;
+      border:1px solid var(--line);background:#151515;color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;
+    }
+    .bp-toggle input{accent-color:var(--yellow);width:15px;height:15px;cursor:pointer}
+
+    /* 3-Column Draft Arena */
+    .bp-arena{
+      display:grid;grid-template-columns:255px 1fr 255px;gap:14px;align-items:start;
+    }
+    .bp-team{
+      background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .bp-team--blue{border-top:3px solid #38bdf8}
+    .bp-team--red{border-top:3px solid #f87171}
+    .bp-team__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .bp-team__title{font-size:14px;font-weight:900;letter-spacing:.5px;text-transform:uppercase}
+    .bp-team--blue .bp-team__title{color:#38bdf8}
+    .bp-team--red .bp-team__title{color:#f87171}
+    .bp-team__sub{font-size:11px;color:var(--muted);font-weight:700}
+
+    /* Ban Row */
+    .bp-bans{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+    .bp-ban-slot{
+      position:relative;height:52px;border-radius:9px;border:1.5px dashed #3a3a3a;background:#141414;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+      cursor:pointer;overflow:hidden;transition:all .15s;
+    }
+    .bp-ban-slot:hover{border-color:var(--gold)}
+    .bp-ban-slot.active{border-style:solid;border-color:var(--yellow);box-shadow:0 0 14px rgba(255,225,90,.4)}
+    .bp-ban-slot img{width:100%;height:100%;object-fit:cover;filter:grayscale(75%) brightness(.65)}
+    .bp-ban-slot__tag{
+      position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+      background:rgba(220,38,38,.9);color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:4px;
+      letter-spacing:.4px;pointer-events:none;
+    }
+    .bp-ban-slot__empty{font-size:10.5px;color:var(--muted);font-weight:700}
+
+    /* Pick Slots */
+    .bp-picks{display:flex;flex-direction:column;gap:8px}
+    .bp-pick-slot{
+      position:relative;display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:10px;
+      border:1.5px solid var(--line);background:#161616;cursor:pointer;transition:all .15s;min-height:60px;
+    }
+    .bp-pick-slot:hover{border-color:var(--gold);background:#1c1c1c}
+    .bp-pick-slot.active{
+      border-color:var(--yellow);background:#232015;
+      box-shadow:0 0 16px rgba(255,225,90,.35);
+    }
+    .bp-pick-slot__avatar{
+      width:44px;height:44px;border-radius:9px;border:1.5px solid var(--line);background:#101010;
+      overflow:hidden;display:grid;place-items:center;flex-shrink:0;font-size:16px;color:var(--muted);font-weight:900;
+    }
+    .bp-pick-slot__avatar img{width:100%;height:100%;object-fit:cover}
+    .bp-pick-slot__info{flex:1;min-width:0}
+    .bp-pick-slot__lane{
+      display:inline-block;font-size:10px;font-weight:900;padding:1px 6px;border-radius:5px;
+      background:#262626;color:var(--gold);letter-spacing:.4px;margin-bottom:2px;
+    }
+    .bp-pick-slot__name{font-size:13.5px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bp-pick-slot__placeholder{font-size:12px;color:var(--muted);font-weight:500}
+    .bp-slot-clear{
+      position:absolute;top:5px;right:5px;width:20px;height:20px;padding:0;line-height:1;
+      border-radius:50%;border:0;background:rgba(220,38,38,.9);color:#fff;font-size:10px;font-weight:900;
+      display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .14s;
+    }
+    .bp-pick-slot:hover .bp-slot-clear,
+    .bp-ban-slot:hover .bp-slot-clear{opacity:1}
+
+    /* Center Column: Recommendations + Hero Picker */
+    .bp-center{display:flex;flex-direction:column;gap:14px;min-width:0}
+    .bp-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+    .bp-panel__head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .bp-panel__title{margin:0;font-size:15px;font-weight:900;color:var(--gold);letter-spacing:.5px;text-transform:uppercase}
+    .bp-active-pill{
+      font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;
+      background:rgba(255,225,90,.14);border:1px solid rgba(255,225,90,.45);color:var(--yellow);
+    }
+
+    /* Recommendation Cards */
+    .bp-rec-list{display:flex;flex-direction:column;gap:8px}
+    .bp-rec-card{
+      display:grid;grid-template-columns:28px 48px 1fr auto;gap:10px;align-items:center;
+      padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:#161616;
+      transition:border-color .15s,background .15s;
+    }
+    .bp-rec-card:hover{border-color:var(--gold);background:#1c1b16}
+    .bp-rec-card--top1{border-color:rgba(255,225,90,.6);background:linear-gradient(90deg,rgba(255,225,90,.09),#161616 55%)}
+    .bp-rec-rank{font-size:14px;font-weight:900;color:var(--muted);text-align:center}
+    .bp-rec-card--top1 .bp-rec-rank{color:var(--yellow);font-size:16px}
+    .bp-rec-avatar{width:48px;height:48px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);position:relative;flex-shrink:0}
+    .bp-rec-avatar img{width:100%;height:100%;object-fit:cover}
+    .bp-rec-tier{
+      position:absolute;bottom:0;right:0;padding:0 5px;font-size:10px;font-weight:900;
+      border-top-left-radius:6px;color:#111;
+    }
+    .tier-S{background:#FFE15A}
+    .tier-A{background:#fb923c}
+    .tier-B{background:#38bdf8}
+    .tier-C{background:#a3a3a3}
+    .tier-D{background:#737373;color:#fff}
+    .bp-rec-body{min-width:0}
+    .bp-rec-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px}
+    .bp-rec-name{font-size:14.5px;font-weight:900;color:var(--ink)}
+    .bp-rec-lanes{font-size:11px;color:var(--muted);font-weight:700}
+    .bp-rec-score{
+      font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:999px;
+      background:rgba(255,225,90,.15);color:var(--yellow);border:1px solid rgba(255,225,90,.35);
+    }
+    .bp-rec-score--ban{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.4)}
+    .bp-rec-reasons{display:flex;flex-wrap:wrap;gap:4px}
+    .bp-reason{
+      font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;line-height:1.3;
+    }
+    .bp-reason--pos{background:rgba(34,197,94,.13);color:#86efac;border:1px solid rgba(34,197,94,.28)}
+    .bp-reason--syn{background:rgba(56,189,248,.13);color:#7dd3fc;border:1px solid rgba(56,189,248,.28)}
+    .bp-reason--neg{background:rgba(239,68,68,.13);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+    .bp-reason--pool{background:rgba(255,225,90,.16);color:var(--yellow);border:1px solid rgba(255,225,90,.4)}
+    .bp-rec-actions{display:flex;flex-direction:column;gap:5px}
+    .bp-rec-pick{
+      padding:6px 12px;border-radius:8px;border:0;background:var(--yellow);color:var(--ink-dark);
+      font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;
+    }
+    .bp-rec-pick:hover{filter:brightness(1.08)}
+    .bp-rec-pick--ban{background:#ef4444;color:#fff}
+    .bp-rec-build{
+      padding:4px 10px;border-radius:7px;border:1px solid var(--line);background:#1b1b1b;
+      color:var(--gold);font-size:11px;font-weight:700;text-align:center;text-decoration:none;white-space:nowrap;
+    }
+    .bp-rec-build:hover{border-color:var(--yellow);color:var(--yellow)}
+
+    /* Quick Hero Picker */
+    .bp-picker-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+    .bp-picker-tools .search{flex:1;min-width:160px;margin:0}
+    .bp-lane-pills{display:flex;gap:5px;flex-wrap:wrap}
+    .bp-lane-pill{
+      padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#151515;
+      color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;
+    }
+    .bp-lane-pill.active,.bp-lane-pill:hover{background:var(--gold);color:var(--ink-dark);border-color:var(--gold)}
+    .bp-hero-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;
+      max-height:260px;overflow-y:auto;padding:4px 2px;
+    }
+    .bp-hero-cell{
+      position:relative;border-radius:8px;overflow:hidden;border:1.5px solid #2b2b2b;background:#141414;
+      cursor:pointer;padding:0;display:flex;flex-direction:column;transition:transform .12s,border-color .12s;
+    }
+    .bp-hero-cell:hover{transform:translateY(-2px);border-color:var(--yellow)}
+    .bp-hero-cell img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+    .bp-hero-cell__name{
+      font-size:10px;font-weight:700;color:var(--ink);text-align:center;padding:2px 2px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#141414;
+    }
+    .bp-hero-cell.used{opacity:.32;pointer-events:none;filter:grayscale(80%)}
+    .bp-hero-cell__star{
+      position:absolute;top:2px;right:2px;font-size:10px;
+      text-shadow:0 1px 4px rgba(0,0,0,.95);pointer-events:none;
+    }
+
+    /* Team Comp Comparison */
+    .bp-comp{
+      margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;
+    }
+    .bp-comp__grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+    .bp-comp__bars{display:flex;flex-direction:column;gap:9px}
+    .bp-meter{display:grid;grid-template-columns:36px 1fr 125px 1fr 36px;align-items:center;gap:8px}
+    .bp-meter__label{font-size:12px;font-weight:700;color:var(--gold);text-align:center;white-space:nowrap}
+    .bp-meter__num{font-size:12px;font-weight:900;text-align:center}
+    .bp-meter__num--blue{color:#38bdf8}
+    .bp-meter__num--red{color:#f87171}
+    .bp-meter__track{height:9px;border-radius:999px;background:#141414;border:1px solid #2b2b2b;overflow:hidden;display:flex}
+    .bp-meter__track--left{justify-content:flex-end}
+    .bp-meter__fill--blue{background:linear-gradient(90deg,#0284c7,#38bdf8);height:100%;border-radius:999px;transition:width .25s}
+    .bp-meter__fill--red{background:linear-gradient(90deg,#f87171,#dc2626);height:100%;border-radius:999px;transition:width .25s}
+    .bp-warnings{display:flex;flex-direction:column;gap:7px}
+    .bp-warn-item{
+      padding:8px 11px;border-radius:9px;font-size:12.5px;font-weight:700;line-height:1.4;
+    }
+    .bp-warn-item--bad{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.32);color:#fca5a5}
+    .bp-warn-item--ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.32);color:#86efac}
+    .bp-warn-item--info{background:rgba(255,225,90,.1);border:1px solid rgba(255,225,90,.3);color:var(--yellow)}
+
+    /* Pool Modal */
+    .bp-modal-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;
+      max-height:56vh;overflow-y:auto;padding:4px;
+    }
+    .bp-pool-tile{
+      position:relative;border-radius:9px;overflow:hidden;border:2px solid var(--line);background:#151515;
+      cursor:pointer;padding:0;display:flex;flex-direction:column;
+    }
+    .bp-pool-tile.selected{border-color:var(--yellow);box-shadow:0 0 12px rgba(255,225,90,.45)}
+    .bp-pool-tile img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+    .bp-pool-tile span{font-size:10.5px;font-weight:700;color:var(--ink);padding:3px 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    @media (max-width:1060px){
+      .bp-arena{grid-template-columns:1fr}
+      .bp-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+      .bp-comp__grid{grid-template-columns:1fr}
+    }
+    @media (max-width:640px){
+      .bp-rec-card{grid-template-columns:22px 42px 1fr;gap:8px}
+      .bp-rec-actions{grid-column:1 / -1;flex-direction:row}
+      .bp-rec-pick,.bp-rec-build{flex:1}
+      .bp-meter{grid-template-columns:28px 1fr 96px 1fr 28px;gap:5px}
+      .bp-meter__label{font-size:11px}
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified ATG Tools Top Navigation Bar -->
+  <nav class="atg-nav" aria-label="ATG Tools">
+    <div class="atg-nav__inner">
+      <a class="atg-nav__brand" href="./index.html">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>ATG <b>TOOLS</b></span>
+      </a>
+      <div class="atg-nav__links">
+        <a class="atg-nav__link" href="./index.html">⚔️ Build Maker</a>
+        <a class="atg-nav__link" href="./tierlist.html">🏆 Tier List Maker</a>
+        <div class="atg-nav__dropdown">
+          <a class="atg-nav__link" href="./mechanic.html">⚙️ Game Mechanic ▾</a>
+          <div class="atg-nav__menu">
+            <a href="./mechanic.html"><span>⚡ Breakpoint Tốc Đánh</span></a>
+            <a href="./gold-efficiency.html"><span>💰 Hiệu Quả Vàng</span></a>
+            <a href="./magic-lifesteal.html"><span>🩸 Hút Máu Phép</span></a>
+          </div>
+        </div>
+        <a class="atg-nav__link active" href="./banpick.html">🎯 Ban/Pick</a>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="top">
+      <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
+      <div class="brand">
+        <h1>BAN/PICK ASSISTANT</h1>
+        <p>AoV Tactics &amp; Guides · Gợi ý cấm chọn tối ưu 5v5 theo đội hình &amp; khắc chế</p>
+      </div>
+      <nav class="social">
+        <a href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6V14h2.8v8h3.1z"/></svg>AoV Tactics &amp; Guides
+        </a>
+        <a href="https://www.tiktok.com/@aov.tactics.guides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.2v12.4a2.6 2.6 0 1 1-1.8-2.5V9.6a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>@aov.tactics.guides
+        </a>
+      </nav>
+    </header>
+
+    <!-- Controls Bar -->
+    <div class="bp-controls">
+      <div class="bp-controls__group">
+        <button class="bp-mode-btn active" id="btnModePick">🎯 Gợi ý Pick</button>
+        <button class="bp-mode-btn bp-mode-btn--ban" id="btnModeBan">🚫 Gợi ý Cấm (Ban)</button>
+        <button class="btn" id="btnMyPool">⭐ Tướng tủ (<span id="myPoolCount">0</span>)</button>
+        <label class="bp-toggle" title="Cộng thêm điểm ưu tiên cho các tướng nằm trong danh sách Tướng tủ của bạn">
+          <input type="checkbox" id="chkPreferPool" checked>
+          <span>Ưu tiên Tướng tủ</span>
+        </label>
+      </div>
+      <div class="bp-controls__group">
+        <button class="btn" id="btnSwapSides">🔄 Đổi bên</button>
+        <button class="btn" id="btnResetDraft">🗑️ Làm mới</button>
+      </div>
+    </div>
+
+    <!-- 3-Column Draft Arena -->
+    <div class="bp-arena">
+      <!-- LEFT: BLUE TEAM (ALLY) -->
+      <section class="bp-team bp-team--blue">
+        <div class="bp-team__head">
+          <span class="bp-team__title">🔵 Đội mình</span>
+          <span class="bp-team__sub">3 Cấm · 5 Chọn</span>
+        </div>
+        <div class="bp-bans" id="blueBans"></div>
+        <div class="bp-picks" id="bluePicks"></div>
+      </section>
+
+      <!-- CENTER: RECOMMENDATIONS + QUICK HERO PICKER -->
+      <section class="bp-center">
+        <div class="bp-panel">
+          <div class="bp-panel__head">
+            <h2 class="bp-panel__title" id="recTitle">✨ Top Gợi Ý Pick Tối Ưu</h2>
+            <span class="bp-active-pill" id="activeSlotPill">Đội mình · Đường DSL</span>
+          </div>
+          <div class="bp-rec-list" id="recList"></div>
+        </div>
+
+        <div class="bp-panel">
+          <div class="bp-panel__head">
+            <h2 class="bp-panel__title">⚔️ Kho Chọn Nhanh Tướng</h2>
+            <span class="count" id="pickerCount">130 tướng</span>
+          </div>
+          <div class="bp-picker-tools">
+            <input type="search" id="heroSearch" class="search" placeholder="Tìm nhanh tên tướng để điền vào ô đang chọn…">
+            <div class="bp-lane-pills" id="pickerLanePills"></div>
+          </div>
+          <div class="bp-hero-grid" id="heroGrid"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: RED TEAM (ENEMY) -->
+      <section class="bp-team bp-team--red">
+        <div class="bp-team__head">
+          <span class="bp-team__title">🔴 Đội địch</span>
+          <span class="bp-team__sub">3 Cấm · 5 Chọn</span>
+        </div>
+        <div class="bp-bans" id="redBans"></div>
+        <div class="bp-picks" id="redPicks"></div>
+      </section>
+    </div>
+
+    <!-- TEAM COMP COMPARISON -->
+    <section class="bp-comp">
+      <div class="bp-panel__head" style="margin-bottom:4px">
+        <h2 class="bp-panel__title">📊 Phân Tích &amp; So Sánh 2 Đội Hình</h2>
+        <span class="count">Đánh giá tự động theo 4 lớp chiến thuật</span>
+      </div>
+      <div class="bp-comp__grid">
+        <div class="bp-comp__bars" id="compBars"></div>
+        <div class="bp-warnings" id="compWarnings"></div>
+      </div>
+    </section>
+
+    <footer class="foot" style="margin-top:16px">
+      <div class="fbrand">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>fb.com/aovtacticsguides · TikTok @aov.tactics.guides</span>
+      </div>
+      <div>ATG Ban/Pick Assistant · 4-Layer Draft Scoring</div>
+    </footer>
+  </div>
+
+  <!-- My Hero Pool Modal -->
+  <div id="poolModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:760px">
+      <div class="modal__header">
+        <h3 class="modal__title">⭐ Chọn Tướng Tủ Của Bạn</h3>
+        <button id="btnClosePoolModal" class="btn icon-btn">✕</button>
+      </div>
+      <div class="modal__body">
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <input type="search" id="poolSearch" class="search" style="flex:1;margin:0" placeholder="Tìm tướng tủ…">
+          <button class="btn" id="btnClearPool">Bỏ chọn hết</button>
+        </div>
+        <div class="bp-modal-grid" id="poolModalGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const LANES = [
+      { key: "DSL", label: "Đường Tà Thần (DSL)" },
+      { key: "Rừng", label: "Đi Rừng" },
+      { key: "Mid", label: "Đường Giữa (Mid)" },
+      { key: "AD", label: "Xạ Thủ (AD)" },
+      { key: "SP", label: "Trợ Thủ (SP)" },
+    ];
+    const POOL_STORAGE_KEY = "atg_my_pool_v1";
+
+    const state = {
+      heroes: [],
+      heroMap: {},
+      meta: null,
+      mode: "pick", // "pick" | "ban"
+      blueBans: [null, null, null],
+      redBans: [null, null, null],
+      bluePicks: [null, null, null, null, null],
+      redPicks: [null, null, null, null, null],
+      activeSlot: { team: "blue", kind: "pick", idx: 0 },
+      pickerLane: "ALL",
+      pickerQuery: "",
+      myPool: new Set(),
+      preferPool: true,
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function getUsedSet() {
+      const s = new Set();
+      [...state.blueBans, ...state.redBans, ...state.bluePicks, ...state.redPicks].forEach((x) => {
+        if (x) s.add(x);
+      });
+      return s;
+    }
+
+    function getMeta(slug) {
+      return state.meta?.heroes?.[slug] || { lanes: ["DSL"], tier: "B", tags: ["ad"] };
+    }
+
+    function countTags(slugs) {
+      const counts = {};
+      for (const sl of slugs) {
+        if (!sl) continue;
+        for (const t of getMeta(sl).tags || []) {
+          counts[t] = (counts[t] || 0) + 1;
+        }
+      }
+      return counts;
+    }
+
+    /* ==================== 4-LAYER SCORING ENGINE ==================== */
+    function scorePickCandidate(slug, targetLane, allies, enemies) {
+      const hm = getMeta(slug);
+      const tags = new Set(hm.tags || []);
+      const reasons = [];
+
+      // Layer 1: Meta Tier Score
+      const tierScore = state.meta.tierScores[hm.tier] || 44;
+      let score = tierScore;
+
+      // Lane fit bonus / penalty
+      if (targetLane && hm.lanes.includes(targetLane)) {
+        score += 10;
+      } else if (targetLane) {
+        score -= 22;
+      }
+
+      const allyTags = countTags(allies);
+      const enemyTags = countTags(enemies);
+      const allyCount = allies.filter(Boolean).length;
+
+      // Layer 2: Team Comp Gap Fill (Ally)
+      if (allyCount >= 1) {
+        if ((allyTags.ap || 0) === 0 && tags.has("ap")) {
+          score += 12;
+          reasons.push({ type: "pos", text: "+12 Bù sát thương phép" });
+        }
+        if ((allyTags.ad || 0) === 0 && tags.has("ad")) {
+          score += 12;
+          reasons.push({ type: "pos", text: "+12 Bù sát thương vật lý" });
+        }
+        if (allyCount >= 2 && (allyTags.tank || 0) === 0 && (tags.has("tank") || tags.has("engage"))) {
+          score += 11;
+          reasons.push({ type: "pos", text: "+11 Bù chống chịu / mở combat" });
+        }
+        if (allyCount >= 2 && (allyTags.cc || 0) + (allyTags.hard_cc || 0) === 0 && (tags.has("cc") || tags.has("hard_cc"))) {
+          score += 10;
+          reasons.push({ type: "pos", text: "+10 Bù khống chế đội hình" });
+        }
+        if ((allyTags.immobile || 0) >= 1 && (allyTags.protect || 0) === 0 && tags.has("protect")) {
+          score += 9;
+          reasons.push({ type: "syn", text: "+9 Bảo kê chủ lực kém cơ động" });
+        }
+        // Imbalance penalties
+        if ((allyTags.ad || 0) >= 3 && (allyTags.ap || 0) === 0 && tags.has("ad") && !tags.has("ap") && !tags.has("true_dmg")) {
+          score -= 10;
+          reasons.push({ type: "neg", text: "-10 Đội hình dễ bị full ST vật lý" });
+        }
+        if ((allyTags.ap || 0) >= 3 && (allyTags.ad || 0) === 0 && tags.has("ap") && !tags.has("ad")) {
+          score -= 10;
+          reasons.push({ type: "neg", text: "-10 Đội hình dễ bị full ST phép" });
+        }
+      }
+
+      // Layer 3: Enemy Tag Counters & Risk Warnings
+      if ((enemyTags.tank || 0) >= 2 && (tags.has("anti_tank") || tags.has("true_dmg"))) {
+        score += 12;
+        reasons.push({ type: "pos", text: "+12 Xuyên giáp / ST chuẩn trị Tank địch" });
+      }
+      if ((enemyTags.mobile || 0) + (enemyTags.dive || 0) >= 2 && (tags.has("hard_cc") || tags.has("protect"))) {
+        score += 11;
+        reasons.push({ type: "pos", text: "+11 Khóa chặt sát thủ cơ động địch" });
+      }
+      if ((enemyTags.sustain || 0) >= 2 && (tags.has("anti_heal") || tags.has("burst"))) {
+        score += 8;
+        reasons.push({ type: "pos", text: "+8 Khắc chế hồi phục mạnh của địch" });
+      }
+      if ((enemyTags.immobile || 0) >= 2 && (tags.has("dive") || tags.has("engage"))) {
+        score += 9;
+        reasons.push({ type: "pos", text: "+9 Bắt chết chủ lực kém cơ động địch" });
+      }
+      if ((enemyTags.stealth || 0) >= 1 && tags.has("vision")) {
+        score += 12;
+        reasons.push({ type: "pos", text: "+12 Soi tàng hình cực tốt" });
+      }
+      if ((enemyTags.cc || 0) + (enemyTags.hard_cc || 0) >= 2 && tags.has("cleanse")) {
+        score += 11;
+        reasons.push({ type: "pos", text: "+11 Giải khống chế khắc chế team địch" });
+      }
+      if (tags.has("immobile") && (enemyTags.dive || 0) >= 2 && (allyTags.protect || 0) === 0) {
+        score -= 8;
+        reasons.push({ type: "neg", text: "-8 Kém cơ động trước nhiều tướng lao vào" });
+      }
+
+      // Layer 4: Hard Counters & Synergies
+      for (const [a, b, desc] of state.meta.synergies || []) {
+        if (a === slug && allies.includes(b)) {
+          score += 14;
+          reasons.push({ type: "syn", text: `+14 Combo ${state.heroMap[b]?.name || b}: ${desc}` });
+        } else if (b === slug && allies.includes(a)) {
+          score += 14;
+          reasons.push({ type: "syn", text: `+14 Combo ${state.heroMap[a]?.name || a}: ${desc}` });
+        }
+      }
+      for (const [counter, target, desc] of state.meta.hardCounters || []) {
+        if (counter === slug && enemies.includes(target)) {
+          score += 16;
+          reasons.push({ type: "pos", text: `+16 Khắc chế ${state.heroMap[target]?.name || target}: ${desc}` });
+        } else if (target === slug && enemies.includes(counter)) {
+          score -= 16;
+          reasons.push({ type: "neg", text: `-16 Bị ${state.heroMap[counter]?.name || counter} khắc chế cứng` });
+        }
+      }
+
+      // My Hero Pool Bonus
+      if (state.myPool.has(slug)) {
+        const bonus = state.preferPool ? 14 : 6;
+        score += bonus;
+        reasons.unshift({ type: "pool", text: `⭐ +${bonus} Tướng tủ` });
+      }
+
+      if (!reasons.length) {
+        reasons.push({ type: "pos", text: `Meta Tier ${hm.tier} · Ổn định ở ${hm.lanes.join("/")}` });
+      }
+
+      return { slug, score, tier: hm.tier, lanes: hm.lanes, reasons: reasons.slice(0, 4) };
+    }
+
+    function scoreBanCandidate(slug, allies, enemies) {
+      const hm = getMeta(slug);
+      const tags = new Set(hm.tags || []);
+      const reasons = [];
+      let score = (state.meta.tierScores[hm.tier] || 40) - 10;
+
+      if (hm.tier === "S") {
+        score += 14;
+        reasons.push({ type: "neg", text: "Tier S Meta — tỷ lệ áp đảo cao" });
+      }
+
+      const allyTags = countTags(allies);
+
+      // Threatens our picks via hard counter
+      for (const [counter, target, desc] of state.meta.hardCounters || []) {
+        if (counter === slug && allies.includes(target)) {
+          score += 22;
+          reasons.push({ type: "neg", text: `+22 Khắc chế cứng ${state.heroMap[target]?.name || target} bên mình` });
+        }
+      }
+      // Strong synergy with enemy picks
+      for (const [a, b] of state.meta.synergies || []) {
+        if (a === slug && enemies.includes(b)) {
+          score += 15;
+          reasons.push({ type: "neg", text: `+15 Combo cực mạnh với ${state.heroMap[b]?.name || b} bên địch` });
+        } else if (b === slug && enemies.includes(a)) {
+          score += 15;
+          reasons.push({ type: "neg", text: `+15 Combo cực mạnh với ${state.heroMap[a]?.name || a} bên địch` });
+        }
+      }
+      // Tag threats against our picked team
+      if ((allyTags.tank || 0) >= 2 && (tags.has("anti_tank") || tags.has("true_dmg"))) {
+        score += 12;
+        reasons.push({ type: "neg", text: "+12 Đe dọa đội hình nhiều Tank của mình" });
+      }
+      if ((allyTags.immobile || 0) >= 1 && (tags.has("dive") || tags.has("stealth"))) {
+        score += 10;
+        reasons.push({ type: "neg", text: "+10 Dễ bắt chủ lực kém cơ động của mình" });
+      }
+      if ((allyTags.mobile || 0) >= 2 && tags.has("hard_cc")) {
+        score += 11;
+        reasons.push({ type: "neg", text: "+11 Khóa cứng các tướng cơ động của mình" });
+      }
+
+      if (!reasons.length) {
+        reasons.push({ type: "pos", text: `Tướng mạnh Tier ${hm.tier} (${hm.lanes.join("/")})` });
+      }
+
+      return { slug, score, tier: hm.tier, lanes: hm.lanes, reasons: reasons.slice(0, 3) };
+    }
+
+    /* ==================== RENDERING ==================== */
+    function renderTeamSide(team) {
+      const bans = team === "blue" ? state.blueBans : state.redBans;
+      const picks = team === "blue" ? state.bluePicks : state.redPicks;
+
+      const banEl = document.getElementById(team === "blue" ? "blueBans" : "redBans");
+      banEl.innerHTML = "";
+      bans.forEach((slug, idx) => {
+        const hero = slug ? state.heroMap[slug] : null;
+        const isActive = state.activeSlot.team === team && state.activeSlot.kind === "ban" && state.activeSlot.idx === idx;
+        const slot = document.createElement("div");
+        slot.className = `bp-ban-slot${isActive ? " active" : ""}`;
+        if (hero) {
+          slot.innerHTML = `
+            <img src="./${hero.avatar}" alt="${escapeHtml(hero.name)}">
+            <span class="bp-ban-slot__tag">CẤM</span>
+            <button class="bp-slot-clear" title="Bỏ cấm">✕</button>
+          `;
+          slot.querySelector(".bp-slot-clear").addEventListener("click", (e) => {
+            e.stopPropagation();
+            bans[idx] = null;
+            renderAll();
+          });
+        } else {
+          slot.innerHTML = `<span class="bp-ban-slot__empty">Cấm ${idx + 1}</span>`;
+        }
+        slot.addEventListener("click", () => {
+          state.activeSlot = { team, kind: "ban", idx };
+          if (team === "blue") state.mode = "ban";
+          renderAll();
+        });
+        banEl.appendChild(slot);
+      });
+
+      const pickEl = document.getElementById(team === "blue" ? "bluePicks" : "redPicks");
+      pickEl.innerHTML = "";
+      picks.forEach((slug, idx) => {
+        const hero = slug ? state.heroMap[slug] : null;
+        const lane = LANES[idx];
+        const isActive = state.activeSlot.team === team && state.activeSlot.kind === "pick" && state.activeSlot.idx === idx;
+        const slot = document.createElement("div");
+        slot.className = `bp-pick-slot${isActive ? " active" : ""}`;
+        slot.innerHTML = `
+          <div class="bp-pick-slot__avatar">
+            ${hero ? `<img src="./${hero.avatar}" alt="${escapeHtml(hero.name)}">` : "+"}
+          </div>
+          <div class="bp-pick-slot__info">
+            <span class="bp-pick-slot__lane">${lane.key}</span>
+            ${
+              hero
+                ? `<div class="bp-pick-slot__name">${escapeHtml(hero.name)}</div>`
+                : `<div class="bp-pick-slot__placeholder">${lane.label}</div>`
+            }
+          </div>
+          ${hero ? `<button class="bp-slot-clear" title="Gỡ tướng">✕</button>` : ""}
+        `;
+        slot.querySelector(".bp-slot-clear")?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          picks[idx] = null;
+          renderAll();
+        });
+        slot.addEventListener("click", () => {
+          state.activeSlot = { team, kind: "pick", idx };
+          if (team === "blue") state.mode = "pick";
+          renderAll();
+        });
+        pickEl.appendChild(slot);
+      });
+    }
+
+    function assignHeroToActiveSlot(slug) {
+      const { team, kind, idx } = state.activeSlot;
+      const arr = kind === "ban"
+        ? (team === "blue" ? state.blueBans : state.redBans)
+        : (team === "blue" ? state.bluePicks : state.redPicks);
+      arr[idx] = slug;
+
+      // Auto-advance to next empty slot in same group if available
+      const nextEmpty = arr.findIndex((x, i) => !x && i > idx);
+      if (nextEmpty >= 0) {
+        state.activeSlot.idx = nextEmpty;
+      } else {
+        const anyEmpty = arr.findIndex((x) => !x);
+        if (anyEmpty >= 0) state.activeSlot.idx = anyEmpty;
+      }
+      renderAll();
+    }
+
+    function renderRecommendations() {
+      const used = getUsedSet();
+      const { team, kind, idx } = state.activeSlot;
+      const isBanMode = state.mode === "ban" || kind === "ban";
+      const targetLane = kind === "pick" ? LANES[idx].key : null;
+
+      document.getElementById("btnModePick").classList.toggle("active", !isBanMode);
+      document.getElementById("btnModeBan").classList.toggle("active", isBanMode);
+
+      const teamLabel = team === "blue" ? "Đội mình" : "Đội địch";
+      const slotLabel = kind === "ban" ? `Ô Cấm #${idx + 1}` : LANES[idx].label;
+      document.getElementById("activeSlotPill").textContent = `${teamLabel} · ${slotLabel}`;
+      document.getElementById("recTitle").textContent = isBanMode
+        ? "🚫 Top Gợi Ý Cấm (Ban) Nên Ưu Tiên"
+        : `✨ Top Gợi Ý Pick Tối Ưu (${targetLane || "Đa năng"})`;
+
+      // If user clicked a red pick slot, score from red's perspective; otherwise blue's perspective
+      const allies = team === "red" && !isBanMode ? state.redPicks : state.bluePicks;
+      const enemies = team === "red" && !isBanMode ? state.bluePicks : state.redPicks;
+
+      const candidates = state.heroes
+        .filter((h) => !used.has(h.slug))
+        .map((h) =>
+          isBanMode
+            ? scoreBanCandidate(h.slug, state.bluePicks, state.redPicks)
+            : scorePickCandidate(h.slug, targetLane, allies, enemies)
+        )
+        .filter((c) => isBanMode || !targetLane || c.lanes.includes(targetLane))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 8);
+
+      const listEl = document.getElementById("recList");
+      listEl.innerHTML = "";
+      candidates.forEach((c, rankIdx) => {
+        const hero = state.heroMap[c.slug];
+        if (!hero) return;
+        const card = document.createElement("div");
+        card.className = `bp-rec-card${rankIdx === 0 ? " bp-rec-card--top1" : ""}`;
+        card.innerHTML = `
+          <div class="bp-rec-rank">#${rankIdx + 1}</div>
+          <div class="bp-rec-avatar">
+            <img src="./${hero.avatar}" alt="${escapeHtml(hero.name)}" loading="lazy">
+            <span class="bp-rec-tier tier-${c.tier}">${c.tier}</span>
+          </div>
+          <div class="bp-rec-body">
+            <div class="bp-rec-head">
+              <span class="bp-rec-name">${escapeHtml(hero.name)}</span>
+              <span class="bp-rec-lanes">${c.lanes.join(" / ")}</span>
+              <span class="bp-rec-score${isBanMode ? " bp-rec-score--ban" : ""}">${c.score} điểm</span>
+            </div>
+            <div class="bp-rec-reasons">
+              ${c.reasons.map((r) => `<span class="bp-reason bp-reason--${r.type}">${escapeHtml(r.text)}</span>`).join("")}
+            </div>
+          </div>
+          <div class="bp-rec-actions">
+            <button class="bp-rec-pick${isBanMode ? " bp-rec-pick--ban" : ""}">${isBanMode ? "Cấm ngay" : "Chọn ngay"}</button>
+            <a class="bp-rec-build" href="./index.html?hero=${encodeURIComponent(hero.slug)}" target="_blank" rel="noopener">Xem Build</a>
+          </div>
+        `;
+        card.querySelector(".bp-rec-pick").addEventListener("click", () => {
+          if (isBanMode && state.activeSlot.kind !== "ban") {
+            const bIdx = state.blueBans.findIndex((x) => !x);
+            state.activeSlot = { team: "blue", kind: "ban", idx: bIdx >= 0 ? bIdx : 0 };
+          }
+          assignHeroToActiveSlot(hero.slug);
+          showToast(`Đã ${isBanMode ? "cấm" : "chọn"} ${hero.name}`);
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    function renderHeroPicker() {
+      const used = getUsedSet();
+      const q = state.pickerQuery.toLowerCase();
+      const filtered = state.heroes.filter((h) => {
+        if (q && !h.name.toLowerCase().includes(q) && !h.slug.includes(q)) return false;
+        if (state.pickerLane !== "ALL" && !getMeta(h.slug).lanes.includes(state.pickerLane)) return false;
+        return true;
+      });
+
+      document.getElementById("pickerCount").textContent = `${filtered.length} tướng`;
+      const grid = document.getElementById("heroGrid");
+      grid.innerHTML = "";
+      filtered.forEach((h) => {
+        const btn = document.createElement("button");
+        btn.className = `bp-hero-cell${used.has(h.slug) ? " used" : ""}`;
+        btn.title = `${h.name} (${getMeta(h.slug).lanes.join("/")}) — Nhấn để điền vào ô đang chọn`;
+        btn.innerHTML = `
+          <img src="./${h.avatar}" alt="${escapeHtml(h.name)}" loading="lazy">
+          ${state.myPool.has(h.slug) ? `<span class="bp-hero-cell__star">⭐</span>` : ""}
+          <span class="bp-hero-cell__name">${escapeHtml(h.name)}</span>
+        `;
+        btn.addEventListener("click", () => assignHeroToActiveSlot(h.slug));
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderCompComparison() {
+      const blueTags = countTags(state.bluePicks);
+      const redTags = countTags(state.redPicks);
+
+      const metrics = [
+        { label: "⚔️ ST Vật lý", b: blueTags.ad || 0, r: redTags.ad || 0 },
+        { label: "✨ ST Phép", b: blueTags.ap || 0, r: redTags.ap || 0 },
+        { label: "🛡️ Chống chịu", b: (blueTags.tank || 0) + (blueTags.sustain || 0) * 0.5, r: (redTags.tank || 0) + (redTags.sustain || 0) * 0.5 },
+        { label: "⚡ Khống chế", b: (blueTags.cc || 0) + (blueTags.hard_cc || 0) * 1.5, r: (redTags.cc || 0) + (redTags.hard_cc || 0) * 1.5 },
+        { label: "💨 Cơ động", b: (blueTags.mobile || 0) + (blueTags.dive || 0) * 0.6, r: (redTags.mobile || 0) + (redTags.dive || 0) * 0.6 },
+        { label: "⏳ Cuối trận", b: blueTags.late || 0, r: redTags.late || 0 },
+      ];
+
+      const barsEl = document.getElementById("compBars");
+      barsEl.innerHTML = metrics
+        .map((m) => {
+          const maxV = Math.max(4, m.b, m.r);
+          const bp = Math.min(100, Math.round((m.b / maxV) * 100));
+          const rp = Math.min(100, Math.round((m.r / maxV) * 100));
+          return `
+            <div class="bp-meter">
+              <span class="bp-meter__num bp-meter__num--blue">${Math.round(m.b * 10) / 10}</span>
+              <div class="bp-meter__track bp-meter__track--left"><div class="bp-meter__fill--blue" style="width:${bp}%"></div></div>
+              <span class="bp-meter__label">${m.label}</span>
+              <div class="bp-meter__track"><div class="bp-meter__fill--red" style="width:${rp}%"></div></div>
+              <span class="bp-meter__num bp-meter__num--red">${Math.round(m.r * 10) / 10}</span>
+            </div>
+          `;
+        })
+        .join("");
+
+      const warns = [];
+      const blueCount = state.bluePicks.filter(Boolean).length;
+      if (blueCount === 0) {
+        warns.push({ type: "info", text: "💡 Chọn tướng cho Đội mình và Đội địch để xem phân tích lỗ hổng đội hình & gợi ý khắc chế theo thời gian thực." });
+      } else {
+        if ((blueTags.ap || 0) === 0 && blueCount >= 2) {
+          warns.push({ type: "bad", text: "⚠️ Đội mình đang thiếu Sát thương phép — địch có thể lên full Giáp vật lý để khắc chế." });
+        }
+        if ((blueTags.ad || 0) === 0 && blueCount >= 2) {
+          warns.push({ type: "bad", text: "⚠️ Đội mình đang thiếu Sát thương vật lý — khó đẩy trụ và dễ bị địch lên Huân chương Troy." });
+        }
+        if ((blueTags.tank || 0) === 0 && blueCount >= 3) {
+          warns.push({ type: "bad", text: "⚠️ Đội mình thiếu Chống chịu / tuyến trước — dễ bị thua giao tranh tổng." });
+        }
+        if ((blueTags.cc || 0) + (blueTags.hard_cc || 0) === 0 && blueCount >= 3) {
+          warns.push({ type: "bad", text: "⚠️ Đội mình thiếu Khống chế — khó bắt các sát thủ cơ động cao của địch." });
+        }
+        if ((redTags.tank || 0) >= 2 && (blueTags.anti_tank || 0) + (blueTags.true_dmg || 0) === 0) {
+          warns.push({ type: "info", text: "🎯 Địch có từ 2 tướng chống chịu trở lên — nên ưu tiên tướng có Sát thương chuẩn / Xuyên Tank (Hayate, Florentino, Lauriel, Maloch…)." });
+        }
+        if ((redTags.stealth || 0) >= 1 && (blueTags.vision || 0) === 0) {
+          warns.push({ type: "info", text: "👁️ Địch có tướng tàng hình — nên chọn tướng soi tầm nhìn (Elsu, Lindis, Krizzix, Ilumia) hoặc phụ trợ Mắt." });
+        }
+        if (!warns.length) {
+          warns.push({ type: "ok", text: "✅ Đội hình hiện tại cân bằng tốt giữa sát thương vật lý, sát thương phép, chống chịu và khống chế!" });
+        }
+      }
+
+      document.getElementById("compWarnings").innerHTML = warns
+        .map((w) => `<div class="bp-warn-item bp-warn-item--${w.type}">${w.text}</div>`)
+        .join("");
+    }
+
+    function renderLanePills() {
+      const wrap = document.getElementById("pickerLanePills");
+      const pills = [{ key: "ALL", label: "Tất cả" }, ...LANES.map((l) => ({ key: l.key, label: l.key }))];
+      wrap.innerHTML = pills
+        .map((p) => `<button class="bp-lane-pill${state.pickerLane === p.key ? " active" : ""}" data-lane="${p.key}">${p.label}</button>`)
+        .join("");
+      wrap.querySelectorAll("button").forEach((b) =>
+        b.addEventListener("click", () => {
+          state.pickerLane = b.dataset.lane;
+          renderLanePills();
+          renderHeroPicker();
+        })
+      );
+    }
+
+    function renderPoolModal(query = "") {
+      const q = query.trim().toLowerCase();
+      const grid = document.getElementById("poolModalGrid");
+      grid.innerHTML = "";
+      state.heroes
+        .filter((h) => !q || h.name.toLowerCase().includes(q) || h.slug.includes(q))
+        .forEach((h) => {
+          const tile = document.createElement("button");
+          tile.className = `bp-pool-tile${state.myPool.has(h.slug) ? " selected" : ""}`;
+          tile.innerHTML = `<img src="./${h.avatar}" alt="${escapeHtml(h.name)}" loading="lazy"><span>${escapeHtml(h.name)}</span>`;
+          tile.addEventListener("click", () => {
+            if (state.myPool.has(h.slug)) state.myPool.delete(h.slug);
+            else state.myPool.add(h.slug);
+            localStorage.setItem(POOL_STORAGE_KEY, JSON.stringify([...state.myPool]));
+            document.getElementById("myPoolCount").textContent = state.myPool.size;
+            tile.classList.toggle("selected", state.myPool.has(h.slug));
+            renderRecommendations();
+            renderHeroPicker();
+          });
+          grid.appendChild(tile);
+        });
+    }
+
+    function renderAll() {
+      renderTeamSide("blue");
+      renderTeamSide("red");
+      renderRecommendations();
+      renderHeroPicker();
+      renderCompComparison();
+      document.getElementById("myPoolCount").textContent = state.myPool.size;
+    }
+
+    async function init() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(POOL_STORAGE_KEY) || "[]");
+        if (Array.isArray(saved)) state.myPool = new Set(saved);
+      } catch {}
+
+      const v = "20261128d";
+      const [heroes, meta] = await Promise.all([
+        fetch(`./data/heroes.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+        fetch(`./data/draft_meta.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+      ]);
+      state.heroes = heroes;
+      state.heroMap = Object.fromEntries(heroes.map((h) => [h.slug, h]));
+      state.meta = meta;
+
+      // Bind events
+      document.getElementById("btnModePick").addEventListener("click", () => {
+        state.mode = "pick";
+        if (state.activeSlot.kind === "ban") state.activeSlot = { team: "blue", kind: "pick", idx: 0 };
+        renderAll();
+      });
+      document.getElementById("btnModeBan").addEventListener("click", () => {
+        state.mode = "ban";
+        if (state.activeSlot.kind !== "ban") {
+          const emptyIdx = state.blueBans.findIndex((x) => !x);
+          state.activeSlot = { team: "blue", kind: "ban", idx: emptyIdx >= 0 ? emptyIdx : 0 };
+        }
+        renderAll();
+      });
+      document.getElementById("chkPreferPool").addEventListener("change", (e) => {
+        state.preferPool = e.target.checked;
+        renderRecommendations();
+      });
+      document.getElementById("btnSwapSides").addEventListener("click", () => {
+        [state.blueBans, state.redBans] = [state.redBans, state.blueBans];
+        [state.bluePicks, state.redPicks] = [state.redPicks, state.bluePicks];
+        renderAll();
+        showToast("Đã hoán đổi Đội mình ↔ Đội địch");
+      });
+      document.getElementById("btnResetDraft").addEventListener("click", () => {
+        state.blueBans = [null, null, null];
+        state.redBans = [null, null, null];
+        state.bluePicks = [null, null, null, null, null];
+        state.redPicks = [null, null, null, null, null];
+        state.activeSlot = { team: "blue", kind: "pick", idx: 0 };
+        state.mode = "pick";
+        renderAll();
+        showToast("Đã làm mới bảng Ban/Pick");
+      });
+      document.getElementById("heroSearch").addEventListener("input", (e) => {
+        state.pickerQuery = e.target.value.trim();
+        renderHeroPicker();
+      });
+
+      const modal = document.getElementById("poolModal");
+      document.getElementById("btnMyPool").addEventListener("click", () => {
+        renderPoolModal("");
+        document.getElementById("poolSearch").value = "";
+        modal.classList.remove("hidden");
+      });
+      document.getElementById("btnClosePoolModal").addEventListener("click", () => modal.classList.add("hidden"));
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+      document.getElementById("poolSearch").addEventListener("input", (e) => renderPoolModal(e.target.value));
+      document.getElementById("btnClearPool").addEventListener("click", () => {
+        state.myPool.clear();
+        localStorage.setItem(POOL_STORAGE_KEY, "[]");
+        renderPoolModal(document.getElementById("poolSearch").value);
+        renderAll();
+      });
+      document.querySelectorAll("[data-soon]").forEach((btn) =>
+        btn.addEventListener("click", () => showToast(btn.dataset.soon))
+      );
+
+      renderLanePills();
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>

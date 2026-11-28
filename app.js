@@ -608,6 +608,66 @@ function renderEnchantmentsCard() {
   wrap.onclick = () => openEnchantmentSubView();
 }
 
+function getArcanaShortName(arc) {
+  if (!arc?.name) return "";
+  let s = arc.name
+    .replace(/^(?:Đỏ|Tím|Xanh)\s+(?:III|II|I)\s+/i, "")
+    .replace(/1$/g, "")
+    .trim();
+
+  // Handle combined slash phrases first before per-part mapping
+  const fullMap = [
+    [/^công\/xuyên giáp phép$/i, "CP/XGP"],
+    [/^công\/hút máu phép$/i, "CP/HMP"],
+    [/^t[ỷỉ] lệ\/sát thương chí mạng$/i, "TL/STCM"],
+    [/^t[ỷỉ] lệ chí mạng\/sát thương chí mạng$/i, "TL/STCM"],
+    [/^tốc đánh\/chạy$/i, "TĐ/TC"],
+    [/^tốc đánh\/tốc chạy$/i, "TĐ/TC"],
+    [/^tốc đánh\/máu\/giáp$/i, "TĐ/Máu/G"],
+    [/^giáp\/giáp phép\/hồi chiêu$/i, "G/GP/GHC"],
+    [/^máu\/hồi máu\/tốc chạy$/i, "Máu/Hồi/TC"],
+  ];
+  for (const [re, out] of fullMap) {
+    if (re.test(s)) return out;
+  }
+
+  const partMap = [
+    [/^t[ỷỉ] lệ chí mạng$/i, "TLCM"],
+    [/^t[ỷỉ] lệ cm$/i, "TLCM"],
+    [/^sát thương chí mạng$/i, "STCM"],
+    [/^công vật lý$/i, "CVL"],
+    [/^công phép$/i, "CP"],
+    [/^xuyên giáp phép$/i, "XGP"],
+    [/^xuyên thủ phép$/i, "XGP"],
+    [/^xuyên giáp$/i, "XG"],
+    [/^tốc đánh$/i, "TĐ"],
+    [/^tốc chạy$/i, "TC"],
+    [/^chạy$/i, "TC"],
+    [/^hút máu phép$/i, "HMP"],
+    [/^hút phép$/i, "HMP"],
+    [/^hút máu$/i, "HM"],
+    [/^giảm hồi chiêu$/i, "GHC"],
+    [/^hồi chiêu$/i, "GHC"],
+    [/^máu tối đa$/i, "Máu"],
+    [/^máu$/i, "Máu"],
+    [/^hồi máu$/i, "Hồi"],
+    [/^giáp phép$/i, "GP"],
+    [/^thủ phép$/i, "GP"],
+    [/^giáp$/i, "Giáp"],
+  ];
+
+  return s
+    .split("/")
+    .map((p) => {
+      const t = p.trim();
+      for (const [re, abbr] of partMap) {
+        if (re.test(t)) return abbr;
+      }
+      return t;
+    })
+    .join("/");
+}
+
 function getDistinctArcanaItems(summary) {
   const list = [];
   for (const c of ARCANA_COLORS) {
@@ -636,6 +696,7 @@ function renderArcanasCard() {
   if (distinct.length) {
     for (const { color, arc, count } of distinct) {
       const lvlNum = ARCANA_LEVEL_NUM[arc.level] || 3;
+      const shortName = getArcanaShortName(arc);
       const pill = document.createElement("div");
       pill.className = "arcana-color-pill";
       pill.innerHTML = `
@@ -643,6 +704,7 @@ function renderArcanasCard() {
           <img src="./${arc.icon}" alt="${escapeHtml(arc.name)}" />
         </div>
         <span class="arcana-color-count">${ARCANA_LEVEL_ROMAN[lvlNum]} x${count}</span>
+        <span class="arcana-color-abbr">${escapeHtml(shortName)}</span>
       `;
       pill.addEventListener("mouseenter", (e) =>
         showTooltip(e, `${arc.name} (x${count})`, arc.stats || [arc.level])
@@ -2018,10 +2080,10 @@ async function renderBuildCardCanvas() {
   }
 
   const totalGold = preset.equipments.reduce((s, sl) => s + (state.maps.equipments[sl]?.price || 0), 0);
-  cardBox(124, 132, "TRANG BỊ", `${totalGold.toLocaleString("vi-VN")} vàng`);
+  cardBox(124, 128, "TRANG BỊ", `${totalGold.toLocaleString("vi-VN")} vàng`);
   for (let i = 0; i < 6; i++) {
     const ix = rx + 18 + i * 98;
-    const iy = 164;
+    const iy = 160;
     const it = preset.equipments[i] ? state.maps.equipments[preset.equipments[i]] : null;
     ctx.fillStyle = "#101013";
     drawRoundedRect(ctx, ix, iy, 80, 80, 9);
@@ -2046,7 +2108,7 @@ async function renderBuildCardCanvas() {
   const subHeaderLabel = ench.subFactions[0] === ench.subFactions[1]
     ? ench.subFactions[0]
     : `${ench.subFactions[0]} + ${ench.subFactions[1]}`;
-  cardBox(270, 124, "PHÙ HIỆU", `${ench.mainFaction} • ${subHeaderLabel}`);
+  cardBox(262, 118, "PHÙ HIỆU", `${ench.mainFaction} • ${subHeaderLabel}`);
   const mainCol = FACTION_COLORS[ench.mainFaction] || "#22c55e";
   const drawCircleImg = async (cx, cy, r, src, border) => {
     ctx.beginPath();
@@ -2074,16 +2136,16 @@ async function renderBuildCardCanvas() {
   ctx.strokeStyle = mainCol;
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(rx + 56, 344);
-  ctx.lineTo(rx + 242, 344);
+  ctx.moveTo(rx + 56, 332);
+  ctx.lineTo(rx + 242, 332);
   ctx.stroke();
 
-  const mainPos = [[rx + 56, 344, 26], [rx + 146, 344, 26], [rx + 242, 344, 34]];
+  const mainPos = [[rx + 56, 332, 25], [rx + 146, 332, 25], [rx + 242, 332, 33]];
   for (let i = 0; i < 3; i++) {
     const it = ench.main[i] ? state.maps.enchantments[ench.main[i]] : null;
     await drawCircleImg(mainPos[i][0], mainPos[i][1], mainPos[i][2], it?.icon, mainCol);
   }
-  const subPos = [[rx + 360, 344, 23], [rx + 428, 344, 23]];
+  const subPos = [[rx + 360, 332, 22], [rx + 428, 332, 22]];
   for (let i = 0; i < 2; i++) {
     const it = ench.sub[i] ? state.maps.enchantments[ench.sub[i]] : null;
     const sCol = FACTION_COLORS[ench.subFactions[i]] || "#38bdf8";
@@ -2091,43 +2153,48 @@ async function renderBuildCardCanvas() {
   }
 
   const arcSummary = computeArcanaSummary(preset.arcanas);
-  cardBox(396, 152, "NGỌC", `${arcSummary.totalCount}/30 viên`);
+  cardBox(390, 164, "NGỌC", `${arcSummary.totalCount}/30 viên`);
   ctx.beginPath();
-  ctx.arc(rx + 52, 452, 24, 0, Math.PI * 2);
+  ctx.arc(rx + 48, 450, 23, 0, Math.PI * 2);
   ctx.fillStyle = "#151515";
   ctx.fill();
   ctx.strokeStyle = "#FFE15A";
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.fillStyle = "#FFE15A";
-  ctx.font = "900 19px BVP, sans-serif";
+  ctx.font = "900 18px BVP, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(String(arcSummary.totalLevel), rx + 52, 459);
+  ctx.fillText(String(arcSummary.totalLevel), rx + 48, 456);
 
   const distinctArcanas = getDistinctArcanaItems(arcSummary);
   if (distinctArcanas.length) {
     const maxShow = Math.min(distinctArcanas.length, 9);
-    const availW = rw - 110;
-    const stepX = Math.min(64, Math.floor(availW / maxShow));
-    const radius = maxShow > 6 ? 16 : 19;
+    const startX = rx + (maxShow >= 7 ? 104 : 114);
+    const availW = rx + rw - 24 - startX;
+    const stepX = maxShow > 1 ? Math.min(76, Math.floor(availW / (maxShow - 1))) : 0;
+    const radius = maxShow > 6 ? 15 : 18;
+    const abbrFont = maxShow > 6 ? "700 9px BVP, sans-serif" : "700 10px BVP, sans-serif";
     for (let i = 0; i < maxShow; i++) {
       const { color, arc, count } = distinctArcanas[i];
-      const cx = rx + 114 + i * stepX;
-      await drawCircleImg(cx, 446, radius, arc.icon, color.ring);
+      const cx = startX + i * stepX;
+      await drawCircleImg(cx, 443, radius, arc.icon, color.ring);
       ctx.fillStyle = "#f4f0e6";
       ctx.font = "700 11px BVP, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`x${count}`, cx, 479);
+      ctx.fillText(`x${count}`, cx, 474);
+      ctx.fillStyle = "#D8C7A0";
+      ctx.font = abbrFont;
+      ctx.fillText(getArcanaShortName(arc), cx, 487);
     }
   } else {
     for (let i = 0; i < ARCANA_COLORS.length; i++) {
       const c = ARCANA_COLORS[i];
-      const cx = rx + 126 + i * 70;
-      await drawCircleImg(cx, 446, 19, null, c.ring);
+      const cx = rx + 122 + i * 74;
+      await drawCircleImg(cx, 443, 18, null, c.ring);
       ctx.fillStyle = "#f4f0e6";
       ctx.font = "700 11.5px BVP, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("x0", cx, 479);
+      ctx.fillText("x0", cx, 474);
     }
   }
   ctx.textAlign = "left";
@@ -2136,7 +2203,7 @@ async function renderBuildCardCanvas() {
   const arcEntries = Object.entries(arcSummary.statTotals);
   if (arcEntries.length) {
     let chipX = rx + 18;
-    let chipY = 490;
+    let chipY = 498;
     const maxRight = rx + rw - 18;
     const chipH = 22;
     let rowCount = 0;
@@ -2175,8 +2242,8 @@ async function renderBuildCardCanvas() {
   }
 
   const talent = preset.talent ? state.maps.talents[preset.talent] : null;
-  cardBox(558, 92, "PHỤ TRỢ", talent?.name || "Chưa chọn");
-  await drawCircleImg(rx + 56, 614, 23, talent?.icon, "#FFE15A");
+  cardBox(564, 90, "PHỤ TRỢ", talent?.name || "Chưa chọn");
+  await drawCircleImg(rx + 56, 618, 22, talent?.icon, "#FFE15A");
   if (talent?.description) {
     ctx.fillStyle = "#a39d90";
     ctx.font = "500 12.5px BVP, sans-serif";
@@ -2201,7 +2268,7 @@ async function renderBuildCardCanvas() {
       }
     }
     if (cur && lines.length < 2) lines.push(cur);
-    const startY = lines.length === 2 ? 606 : 618;
+    const startY = lines.length === 2 ? 610 : 622;
     lines.forEach((ln, idx) => ctx.fillText(ln, rx + 94, startY + idx * 18));
   }
 
@@ -2494,7 +2561,10 @@ async function init() {
       if (savedC) state.heroCrops = JSON.parse(savedC);
     } catch {}
 
-    if (!state.maps.heroes[state.heroSlug] && heroes.length) {
+    const urlHero = new URLSearchParams(location.search).get("hero");
+    if (urlHero && state.maps.heroes[urlHero]) {
+      state.heroSlug = urlHero;
+    } else if (!state.maps.heroes[state.heroSlug] && heroes.length) {
       state.heroSlug = heroes[0].slug;
     }
 

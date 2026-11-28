@@ -200,10 +200,11 @@ header.top img{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 2px var
 .arcana-preview{display:flex;align-items:center;gap:11px;flex:1;cursor:pointer;flex-wrap:wrap}
 .arcana-level-badge{width:46px;height:46px;border-radius:50%;border:2.5px solid var(--yellow);background:#151515;display:grid;place-items:center;flex-shrink:0}
 .arcana-level-badge__num{font-size:18px;font-weight:900;color:var(--yellow)}
-.arcana-color-pill{display:flex;flex-direction:column;align-items:center;gap:2px}
+.arcana-color-pill{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:46px}
 .arcana-color-circle{width:38px;height:38px;border-radius:50%;border:2px solid var(--ring-color);background:#151515;overflow:hidden;display:grid;place-items:center}
 .arcana-color-circle img{width:82%;height:82%;object-fit:contain}
-.arcana-color-count{font-size:11px;font-weight:700;color:var(--ink)}
+.arcana-color-count{font-size:11px;font-weight:700;color:var(--ink);line-height:1.15}
+.arcana-color-abbr{font-size:10px;font-weight:700;color:var(--gold);line-height:1.15;letter-spacing:-.2px;white-space:nowrap}
 .arcana-inline-stats{
   display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding-top:8px;
   border-top:1px solid #2c2c2c;
