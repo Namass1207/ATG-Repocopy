@@ -48,10 +48,10 @@
     .bp-team--red .bp-team__title{color:#f87171}
     .bp-team__sub{font-size:11px;color:var(--muted);font-weight:700}
 
-    /* Ban Row */
-    .bp-bans{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+    /* Ban Row (5 bans per team - Ranked) */
+    .bp-bans{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
     .bp-ban-slot{
-      position:relative;height:52px;border-radius:9px;border:1.5px dashed #3a3a3a;background:#141414;
+      position:relative;aspect-ratio:1/1;border-radius:8px;border:1.5px dashed #3a3a3a;background:#141414;
       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
       cursor:pointer;overflow:hidden;transition:all .15s;
     }
@@ -60,10 +60,10 @@
     .bp-ban-slot img{width:100%;height:100%;object-fit:cover;filter:grayscale(75%) brightness(.65)}
     .bp-ban-slot__tag{
       position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
-      background:rgba(220,38,38,.9);color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:4px;
-      letter-spacing:.4px;pointer-events:none;
+      background:rgba(220,38,38,.9);color:#fff;font-size:8.5px;font-weight:900;padding:0 4px;border-radius:3px;
+      letter-spacing:.3px;pointer-events:none;
     }
-    .bp-ban-slot__empty{font-size:10.5px;color:var(--muted);font-weight:700}
+    .bp-ban-slot__empty{font-size:10px;color:var(--muted);font-weight:700}
 
     /* Pick Slots */
     .bp-picks{display:flex;flex-direction:column;gap:8px}
@@ -302,7 +302,7 @@
       <section class="bp-team bp-team--blue">
         <div class="bp-team__head">
           <span class="bp-team__title">🔵 Đội mình</span>
-          <span class="bp-team__sub">3 Cấm · 5 Chọn</span>
+          <span class="bp-team__sub">5 Cấm · 5 Chọn</span>
         </div>
         <div class="bp-bans" id="blueBans"></div>
         <div class="bp-picks" id="bluePicks"></div>
@@ -335,7 +335,7 @@
       <section class="bp-team bp-team--red">
         <div class="bp-team__head">
           <span class="bp-team__title">🔴 Đội địch</span>
-          <span class="bp-team__sub">3 Cấm · 5 Chọn</span>
+          <span class="bp-team__sub">5 Cấm · 5 Chọn</span>
         </div>
         <div class="bp-bans" id="redBans"></div>
         <div class="bp-picks" id="redPicks"></div>
@@ -397,8 +397,8 @@
       heroMap: {},
       meta: null,
       mode: "pick", // "pick" | "ban"
-      blueBans: [null, null, null],
-      redBans: [null, null, null],
+      blueBans: [null, null, null, null, null],
+      redBans: [null, null, null, null, null],
       bluePicks: [null, null, null, null, null],
       redPicks: [null, null, null, null, null],
       activeSlot: { team: "blue", kind: "pick", idx: 0 },
@@ -636,7 +636,8 @@
             renderAll();
           });
         } else {
-          slot.innerHTML = `<span class="bp-ban-slot__empty">Cấm ${idx + 1}</span>`;
+          slot.title = `Ô Cấm ${idx + 1}`;
+          slot.innerHTML = `<span class="bp-ban-slot__empty">C${idx + 1}</span>`;
         }
         slot.addEventListener("click", () => {
           state.activeSlot = { team, kind: "ban", idx };
@@ -948,8 +949,8 @@
         showToast("Đã hoán đổi Đội mình ↔ Đội địch");
       });
       document.getElementById("btnResetDraft").addEventListener("click", () => {
-        state.blueBans = [null, null, null];
-        state.redBans = [null, null, null];
+        state.blueBans = [null, null, null, null, null];
+        state.redBans = [null, null, null, null, null];
         state.bluePicks = [null, null, null, null, null];
         state.redPicks = [null, null, null, null, null];
         state.activeSlot = { team: "blue", kind: "pick", idx: 0 };
