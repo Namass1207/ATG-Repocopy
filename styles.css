@@ -468,8 +468,8 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
   .board-stage{grid-template-columns:1fr}
   .hero-stage{min-height:300px}
   .sv-equip-main{grid-template-columns:120px 1fr}
-  .sv-detail-panel{display:none}
-  .sv-ench-layout,.sv-arcana-layout,.sv-talent-layout{grid-template-columns:1fr;overflow-y:auto}
+  .sv-equip-main .sv-detail-panel{display:none}
+  .sv-ench-layout,.sv-arcana-layout,.sv-talent-layout{grid-template-columns:1fr;overflow-y:auto;align-items:start}
 }
 @media (max-width:640px){
   :root{--tile:52px}
@@ -524,15 +524,17 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
   .sv-equip-lines{display:none}
 
   /* Subview 2: Phù hiệu mobile */
-  .sv-ench-canvas{min-height:360px;padding:24px 12px;gap:54px}
-  .ench-tree-row{gap:22px}
+  .sv-ench-layout{display:flex;flex-direction:column;gap:14px;overflow:visible}
+  .sv-ench-canvas{min-height:0;height:auto;padding:22px 10px 36px;gap:46px}
+  .ench-tree-row{gap:20px}
   .ench-tree-connector{left:26px;right:26px;height:3px}
   .ench-orb{width:54px;height:54px}
-  .ench-orb--faction{width:58px;height:58px}
-  .ench-orb--core{width:68px;height:68px}
+  .ench-orb--faction{width:56px;height:56px}
+  .ench-orb--core{width:66px;height:66px}
   .ench-orb__badge{font-size:9px;padding:1px 6px}
-  .ench-orb__name{font-size:10px;top:calc(100% + 12px)}
+  .ench-orb__name{font-size:9.5px;top:calc(100% + 12px);max-width:74px;white-space:normal;text-align:center;line-height:1.2}
   .ench-fan-opt{width:50px;height:50px;left:-25px;top:-25px}
+  .sv-ench-layout .sv-detail-panel{display:flex;width:100%;overflow:visible}
 
   /* Subview 3: Ngọc 30-slot wheel mobile */
   .sv-arcana-layout{display:flex;flex-direction:column;align-items:center;gap:12px;overflow:visible;width:100%}
