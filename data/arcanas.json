@@ -560,6 +560,16 @@
     "icon": "arcanas/tim-iii-cong-vat-ly-toc-chay.webp"
   },
   {
+    "slug": "tim-iii-hut-mau",
+    "name": "Tím III Hút máu",
+    "color": "Ngọc Tím",
+    "level": "Cấp III",
+    "stats": [
+      "Hút máu +1.6%"
+    ],
+    "icon": "arcanas/tim-iii-hut-mau.webp"
+  },
+  {
     "slug": "tim-iii-hut-mau-phep",
     "name": "Tím III Hút máu phép",
     "color": "Ngọc Tím",
@@ -623,6 +633,17 @@
       "Tốc chạy +1%"
     ],
     "icon": "arcanas/tim-iii-toc-danh-toc-chay.webp"
+  },
+  {
+    "slug": "tim-iii-ty-le-cm-mau",
+    "name": "Tím III Tỷ lệ CM/Máu",
+    "color": "Ngọc Tím",
+    "level": "Cấp III",
+    "stats": [
+      "Máu tối đa +60",
+      "Tỷ lệ chí mạng +0.5%"
+    ],
+    "icon": "arcanas/tim-iii-ty-le-cm-mau.webp"
   },
   {
     "slug": "xanh-i-cong-phep-hoi-chieu",
