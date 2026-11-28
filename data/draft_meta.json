@@ -61,7 +61,8 @@
     },
     "amily": {
       "lanes": [
-        "DSL"
+        "DSL",
+        "Rừng"
       ],
       "tier": "B",
       "tags": [
@@ -72,7 +73,8 @@
     },
     "annette": {
       "lanes": [
-        "SP"
+        "SP",
+        "Mid"
       ],
       "tier": "A",
       "tags": [
@@ -122,8 +124,7 @@
     },
     "arum": {
       "lanes": [
-        "SP",
-        "DSL"
+        "SP"
       ],
       "tier": "A",
       "tags": [
@@ -136,7 +137,8 @@
     },
     "astrid": {
       "lanes": [
-        "DSL"
+        "DSL",
+        "Rừng"
       ],
       "tier": "B",
       "tags": [
@@ -160,7 +162,8 @@
     },
     "aya": {
       "lanes": [
-        "SP"
+        "SP",
+        "Mid"
       ],
       "tier": "S",
       "tags": [
@@ -205,7 +208,8 @@
     },
     "billow": {
       "lanes": [
-        "Rừng"
+        "Rừng",
+        "DSL"
       ],
       "tier": "S",
       "tags": [
@@ -231,8 +235,8 @@
     },
     "bolt-baron": {
       "lanes": [
-        "Mid",
-        "DSL"
+        "DSL",
+        "Rừng"
       ],
       "tier": "S",
       "tags": [
@@ -258,7 +262,8 @@
     "bright": {
       "lanes": [
         "Rừng",
-        "AD"
+        "AD",
+        "DSL"
       ],
       "tier": "A",
       "tags": [
@@ -349,8 +354,7 @@
     },
     "dextra": {
       "lanes": [
-        "DSL",
-        "Rừng"
+        "DSL"
       ],
       "tier": "B",
       "tags": [
@@ -361,7 +365,8 @@
     },
     "dieu-thuyen": {
       "lanes": [
-        "Mid"
+        "Mid",
+        "SP"
       ],
       "tier": "B",
       "tags": [
@@ -384,7 +389,8 @@
     },
     "dolia": {
       "lanes": [
-        "SP"
+        "SP",
+        "Mid"
       ],
       "tier": "S",
       "tags": [
@@ -408,8 +414,8 @@
     },
     "edras": {
       "lanes": [
-        "Rừng",
-        "DSL"
+        "DSL",
+        "Rừng"
       ],
       "tier": "S",
       "tags": [
@@ -445,8 +451,8 @@
     },
     "enzo": {
       "lanes": [
-        "Rừng",
-        "SP"
+        "SP",
+        "Rừng"
       ],
       "tier": "A",
       "tags": [
@@ -458,7 +464,8 @@
     },
     "erin": {
       "lanes": [
-        "AD"
+        "AD",
+        "Mid"
       ],
       "tier": "A",
       "tags": [
@@ -470,8 +477,8 @@
     },
     "errol": {
       "lanes": [
-        "DSL",
-        "Rừng"
+        "Rừng",
+        "DSL"
       ],
       "tier": "B",
       "tags": [
@@ -493,8 +500,8 @@
     },
     "fennik": {
       "lanes": [
-        "Rừng",
-        "AD"
+        "AD",
+        "Rừng"
       ],
       "tier": "A",
       "tags": [
@@ -541,8 +548,8 @@
     },
     "gildur": {
       "lanes": [
-        "SP",
-        "Mid"
+        "Mid",
+        "SP"
       ],
       "tier": "A",
       "tags": [
@@ -649,8 +656,7 @@
     },
     "ishar": {
       "lanes": [
-        "Mid",
-        "SP"
+        "Mid"
       ],
       "tier": "B",
       "tags": [
@@ -684,6 +690,7 @@
     "kaine": {
       "lanes": [
         "Rừng",
+        "DSL",
         "SP"
       ],
       "tier": "A",
@@ -814,7 +821,8 @@
     },
     "lu-bo": {
       "lanes": [
-        "DSL"
+        "DSL",
+        "Rừng"
       ],
       "tier": "B",
       "tags": [
@@ -852,7 +860,7 @@
     "marja": {
       "lanes": [
         "DSL",
-        "Mid"
+        "Rừng"
       ],
       "tier": "A",
       "tags": [
@@ -865,6 +873,7 @@
     "max": {
       "lanes": [
         "DSL",
+        "Rừng",
         "SP"
       ],
       "tier": "B",
@@ -889,8 +898,7 @@
     },
     "mina": {
       "lanes": [
-        "SP",
-        "DSL"
+        "SP"
       ],
       "tier": "A",
       "tags": [
@@ -923,8 +931,8 @@
     },
     "murad": {
       "lanes": [
-        "Rừng",
-        "DSL"
+        "DSL",
+        "Rừng"
       ],
       "tier": "A",
       "tags": [
@@ -973,8 +981,7 @@
     },
     "omega": {
       "lanes": [
-        "SP",
-        "DSL"
+        "SP"
       ],
       "tier": "B",
       "tags": [
@@ -986,7 +993,8 @@
     },
     "omen": {
       "lanes": [
-        "DSL"
+        "DSL",
+        "SP"
       ],
       "tier": "S",
       "tags": [
@@ -1011,8 +1019,7 @@
     },
     "paine": {
       "lanes": [
-        "Rừng",
-        "Mid"
+        "Rừng"
       ],
       "tier": "S",
       "tags": [
@@ -1034,8 +1041,7 @@
     },
     "qi": {
       "lanes": [
-        "DSL",
-        "Rừng"
+        "DSL"
       ],
       "tier": "A",
       "tags": [
@@ -1086,6 +1092,7 @@
     },
     "rouie": {
       "lanes": [
+        "Mid",
         "SP"
       ],
       "tier": "S",
@@ -1108,8 +1115,8 @@
     },
     "roxie": {
       "lanes": [
-        "DSL",
-        "SP"
+        "SP",
+        "DSL"
       ],
       "tier": "B",
       "tags": [
@@ -1134,8 +1141,8 @@
     },
     "sephera": {
       "lanes": [
-        "SP",
-        "Mid"
+        "Mid",
+        "SP"
       ],
       "tier": "B",
       "tags": [
@@ -1158,9 +1165,7 @@
     },
     "skud": {
       "lanes": [
-        "DSL",
-        "Rừng",
-        "SP"
+        "DSL"
       ],
       "tier": "A",
       "tags": [
@@ -1210,6 +1215,7 @@
     "taara": {
       "lanes": [
         "DSL",
+        "Rừng",
         "SP"
       ],
       "tier": "A",
@@ -1222,8 +1228,8 @@
     },
     "tachi": {
       "lanes": [
-        "DSL",
-        "SP"
+        "Rừng",
+        "DSL"
       ],
       "tier": "A",
       "tags": [
@@ -1235,8 +1241,8 @@
     },
     "tamyn": {
       "lanes": [
-        "DSL",
-        "Rừng"
+        "Rừng",
+        "DSL"
       ],
       "tier": "A",
       "tags": [
@@ -1294,7 +1300,8 @@
     },
     "the-flash": {
       "lanes": [
-        "Mid"
+        "Mid",
+        "DSL"
       ],
       "tier": "A",
       "tags": [
@@ -1329,8 +1336,8 @@
     },
     "trieu-van": {
       "lanes": [
-        "Rừng",
-        "DSL"
+        "DSL",
+        "Rừng"
       ],
       "tier": "A",
       "tags": [
@@ -1379,7 +1386,7 @@
     "veres": {
       "lanes": [
         "DSL",
-        "SP"
+        "Rừng"
       ],
       "tier": "A",
       "tags": [
@@ -1404,8 +1411,8 @@
     },
     "volkath": {
       "lanes": [
-        "Rừng",
-        "DSL"
+        "DSL",
+        "Rừng"
       ],
       "tier": "A",
       "tags": [
@@ -1468,8 +1475,7 @@
     },
     "y-bneth": {
       "lanes": [
-        "SP",
-        "DSL"
+        "SP"
       ],
       "tier": "A",
       "tags": [
@@ -1556,7 +1562,9 @@
     },
     "zill": {
       "lanes": [
-        "Rừng"
+        "Rừng",
+        "DSL",
+        "Mid"
       ],
       "tier": "A",
       "tags": [
@@ -1578,8 +1586,8 @@
     },
     "zuka": {
       "lanes": [
-        "DSL",
-        "Rừng"
+        "Rừng",
+        "DSL"
       ],
       "tier": "A",
       "tags": [

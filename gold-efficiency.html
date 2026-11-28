@@ -212,33 +212,34 @@
       showToast._t = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
-    // Parse raw stat lines from data/equipments.json
+    // Read structured AVIX numeric stats directly from data/equipments.json (2_equipment-stats)
+    const AVIX_TO_RATE = {
+      attackDamage: "ad",
+      abilityPower: "ap",
+      attackSpeed: "as",
+      criticalRate: "crit",
+      magicLifesteal: "mls",
+      physicalLifesteal: "ls",
+      cooldownReduction: "cdr",
+      maxHp: "hp",
+      magicArmor: "mr",
+      physicalArmor: "armor",
+      manaRegen: "mp5",
+      hpRegen: "hp5",
+      maxMana: "mp",
+    };
+
     function parseItemStats(item) {
       const found = [];
-      const lines = (item.effects || []).filter(l => !/nội tại|kích hoạt|duy nhất|nhận được|đánh thường|tung chiêu/i.test(l) || /^\+/.test(l.trim()) || /^thuộc tính:/i.test(l.trim()));
-      const text = lines.join(" , ");
-      const patterns = [
-        ["ad", /\+\s*([\d.]+)\s*công vật lý/gi],
-        ["ap", /\+\s*([\d.]+)\s*công phép/gi],
-        ["as", /\+\s*([\d.]+)%\s*tốc đánh/gi],
-        ["crit", /\+\s*([\d.]+)%\s*t[ỷỉ] lệ chí mạng/gi],
-        ["mls", /\+\s*([\d.]+)%\s*hút máu phép/gi],
-        ["ls", /\+\s*([\d.]+)%\s*hút máu(?!\s*phép)/gi],
-        ["cdr", /\+\s*([\d.]+)%\s*giảm hồi chiêu/gi],
-        ["hp", /\+\s*([\d.]+)\s*máu(?:\s*tối đa)?(?!\s*\/)/gi],
-        ["msPct", /\+\s*([\d.]+)%\s*tốc chạy/gi],
-        ["msFlat", /\+\s*([\d.]+)\s*tốc chạy/gi],
-        ["mr", /\+\s*([\d.]+)\s*(?:giáp phép|kháng phép)/gi],
-        ["armor", /\+\s*([\d.]+)\s*giáp(?!\s*phép)/gi],
-        ["mp5", /\+\s*([\d.]+)\s*hồi năng lượng/gi],
-        ["hp5", /\+\s*([\d.]+)\s*hồi máu/gi],
-        ["mp", /\+\s*([\d.]+)\s*năng lượng(?:\s*tối đa)?(?!\s*\/)/gi],
-      ];
-      for (const [key, rx] of patterns) {
-        let m;
-        while ((m = rx.exec(text)) !== null) {
-          const val = parseFloat(m[1]);
-          if (val > 0) found.push({ key, val, gold: val * RATE_MAP[key].rate });
+      if (item.stats && Object.keys(item.stats).length) {
+        for (const [k, rawVal] of Object.entries(item.stats)) {
+          const val = Number(rawVal);
+          if (!val) continue;
+          let rk = AVIX_TO_RATE[k];
+          if (k === "movementSpeed") rk = val <= 20 ? "msPct" : "msFlat";
+          if (rk && RATE_MAP[rk]) {
+            found.push({ key: rk, val, gold: val * RATE_MAP[rk].rate });
+          }
         }
       }
       const totalGold = found.reduce((s, x) => s + x.gold, 0);
@@ -314,18 +315,21 @@
       else if (sortMode === "price-desc") list.sort((a, b) => (b.price || 0) - (a.price || 0));
       else if (sortMode === "val-desc") list.sort((a, b) => b._ge.totalGold - a._ge.totalGold);
 
+      const isEn = window.ATG_LANG === "en";
       wrap.innerHTML = list.map(it => {
         const { found, totalGold, eff } = it._ge;
         const cls = eff >= 100 ? "ge-pct--high" : eff >= 80 ? "ge-pct--mid" : "ge-pct--low";
         const barCol = eff >= 100 ? "#4ade80" : eff >= 80 ? "#FFE15A" : "#fb923c";
         const barW = Math.min(100, Math.round(eff));
+        const itName = isEn ? (it.name_en || it.name) : (it.name_vi || it.name);
+        const itCat = isEn ? (it.category_en || it.category) : it.category;
         return `
           <div class="ge-item">
             <div class="ge-item__top">
               <img src="./${it.icon}" alt="" loading="lazy">
               <div>
-                <div class="ge-item__name">${it.name}</div>
-                <div class="ge-item__meta">${it.category} · ${it.level} · Giá: ${it.price || 0}v · Thực: ${Math.round(totalGold)}v</div>
+                <div class="ge-item__name">${itName}</div>
+                <div class="ge-item__meta">${itCat} · ${it.level} · ${isEn ? "Price" : "Giá"}: ${it.price || 0}v · ${isEn ? "Value" : "Thực"}: ${Math.round(totalGold)}v</div>
               </div>
               <span class="ge-pct ${cls}">${eff.toFixed(1)}%</span>
             </div>
@@ -333,7 +337,7 @@
             <div class="ge-breakdown">
               ${found.length
                 ? found.map(f => `<span class="ge-pill">${RATE_MAP[f.key].label}: <b>+${f.val}</b> (${Math.round(f.gold)}v)</span>`).join("")
-                : `<span class="ge-pill">Chủ yếu giá trị ở Nội tại / Kích hoạt</span>`}
+                : `<span class="ge-pill">${isEn ? "Value mainly from Passive / Active" : "Chủ yếu giá trị ở Nội tại / Kích hoạt"}</span>`}
             </div>
           </div>
         `;
@@ -343,9 +347,10 @@
     document.getElementById("geSearch").addEventListener("input", (e) => { query = e.target.value.trim(); renderItemList(); });
     document.getElementById("geSort").addEventListener("change", (e) => { sortMode = e.target.value; renderItemList(); });
     document.querySelectorAll("[data-soon]").forEach(b => b.addEventListener("click", () => showToast(b.dataset.soon)));
+    window.addEventListener("atg-lang-change", () => renderItemList());
 
     renderCatPills();
-    fetch("./data/equipments.json?v=20261128c").then(r => r.json()).then(items => {
+    fetch("./data/equipments.json?v=20261128avix").then(r => r.json()).then(items => {
       allItems = items.map(it => ({ ...it, _ge: parseItemStats(it) }));
       renderItemList();
     });

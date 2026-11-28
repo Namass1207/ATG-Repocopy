@@ -128,8 +128,11 @@
             <!-- 1. Trang bị -->
             <div class="loadout-card" id="cardEquipments">
               <div class="loadout-card__header">
-                <span class="loadout-card__label">TRANG BỊ</span>
-                <span class="loadout-card__meta" id="equipTotalGold">0 vàng</span>
+                <span class="loadout-card__label" id="lblEquipCard">TRANG BỊ</span>
+                <div style="display:flex;align-items:center">
+                  <span class="loadout-card__meta" id="equipTotalGold">0 vàng</span>
+                  <button type="button" class="stats-pill-btn" id="btnBuildTotalStats" title="Xem tổng chỉ số Trang bị + Ngọc">📊 Chỉ số</button>
+                </div>
               </div>
               <div class="loadout-card__body">
                 <div class="equip-slots" id="equipSlots"></div>
@@ -137,12 +140,13 @@
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
               </div>
+              <div class="equip-warnings" id="equipWarnings"></div>
             </div>
 
             <!-- 2. Phù hiệu -->
             <div class="loadout-card" id="cardEnchantments">
               <div class="loadout-card__header">
-                <span class="loadout-card__label">PHÙ HIỆU</span>
+                <span class="loadout-card__label" id="lblEnchCard">PHÙ HIỆU</span>
                 <span class="loadout-card__meta" id="enchFactionLabel">Chưa chọn</span>
               </div>
               <div class="loadout-card__body">
@@ -156,7 +160,7 @@
             <!-- 3. Ngọc -->
             <div class="loadout-card" id="cardArcanas">
               <div class="loadout-card__header">
-                <span class="loadout-card__label">NGỌC</span>
+                <span class="loadout-card__label" id="lblArcanaCard">NGỌC</span>
                 <span class="loadout-card__meta" id="arcanaCountLabel">0/30 viên</span>
               </div>
               <div class="loadout-card__body">

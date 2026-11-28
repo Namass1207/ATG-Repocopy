@@ -916,7 +916,7 @@
         if (Array.isArray(saved)) state.myPool = new Set(saved);
       } catch {}
 
-      const v = "20261128d";
+      const v = "20261128avix";
       const [heroes, meta] = await Promise.all([
         fetch(`./data/heroes.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
         fetch(`./data/draft_meta.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
@@ -924,6 +924,13 @@
       state.heroes = heroes;
       state.heroMap = Object.fromEntries(heroes.map((h) => [h.slug, h]));
       state.meta = meta;
+      window.addEventListener("atg-lang-change", () => {
+        state.heroes.forEach((h) => { h.name = window.ATG_LANG === "en" ? (h.name_en || h.name_vi || h.name) : (h.name_vi || h.name); });
+        renderAll();
+      });
+      if (window.ATG_LANG === "en") {
+        state.heroes.forEach((h) => { h.name = h.name_en || h.name; });
+      }
 
       // Bind events
       document.getElementById("btnModePick").addEventListener("click", () => {

@@ -372,8 +372,115 @@ function formatStatVal(entry) {
   return entry.isPct ? `+${num}%` : `+${num}`;
 }
 
+const AVIX_STAT_LABELS = {
+  attackDamage: ["Công vật lý", "Attack Damage", false],
+  abilityPower: ["Công phép", "Ability Power", false],
+  attackSpeed: ["Tốc đánh", "Attack Speed", true],
+  criticalRate: ["Tỷ lệ chí mạng", "Critical Rate", true],
+  criticalDamage: ["ST chí mạng", "Critical Damage", true],
+  physicalPierce: ["Xuyên giáp", "Physical Pierce", false],
+  physicalPiercePct: ["Xuyên giáp %", "Physical Pierce %", true],
+  magicPierce: ["Xuyên giáp phép", "Magic Pierce", false],
+  magicPiercePct: ["Xuyên giáp phép %", "Magic Pierce %", true],
+  physicalLifesteal: ["Hút máu", "Life Steal", true],
+  lifesteal: ["Hút máu", "Life Steal", true],
+  magicLifesteal: ["Hút máu phép", "Magic Life Steal", true],
+  physicalArmor: ["Giáp", "Armor", false],
+  magicArmor: ["Giáp phép", "Magic Defense", false],
+  resistance: ["Kháng hiệu ứng", "Resistance", true],
+  maxHp: ["Máu tối đa", "Max HP", false],
+  hpRegen: ["Hồi máu/5s", "HP Regen/5s", false],
+  maxMana: ["Năng lượng tối đa", "Max Mana", false],
+  manaRegen: ["Hồi năng lượng/5s", "Mana Regen/5s", false],
+  movementSpeed: ["Tốc chạy", "Movement Speed", false],
+  movementSpeedPct: ["Tốc chạy %", "Movement Speed %", true],
+  cooldownReduction: ["Giảm hồi chiêu", "Cooldown Reduction", true],
+  damageDealt: ["ST gây ra", "Damage Dealt", true],
+  damageReduction: ["Miễn thương", "Damage Reduction", true],
+  healingEfficiency: ["Hiệu quả hồi máu", "Healing Efficiency", true],
+  slowEfficiency: ["Hiệu quả làm chậm", "Slow Efficiency", true],
+};
+
+function getLang() {
+  return window.ATG_LANG === "en" ? "en" : "vi";
+}
+function L(obj, field = "name") {
+  if (!obj) return "";
+  const lang = getLang();
+  if (lang === "en") return obj[`${field}_en`] || obj[field] || "";
+  return obj[`${field}_vi`] || obj[field] || "";
+}
+
+function applyBuildUiLang() {
+  const isEn = getLang() === "en";
+  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  set("bTitle", isEn ? "EQUIPMENT LOADOUT" : "CHUẨN BỊ TRANG BỊ");
+  set("lblEquipCard", isEn ? "EQUIPMENTS" : "TRANG BỊ");
+  set("lblEnchCard", isEn ? "ENCHANTMENTS" : "PHÙ HIỆU");
+  set("lblArcanaCard", isEn ? "ARCANAS" : "NGỌC");
+  const talLbl = document.querySelector("#cardTalent .loadout-card__label");
+  if (talLbl) talLbl.textContent = isEn ? "TALENT" : "PHỤ TRỢ";
+  const btnSt = document.getElementById("btnBuildTotalStats");
+  if (btnSt) btnSt.textContent = isEn ? "📊 Stats" : "📊 Chỉ số";
+}
+
+function openBuildTotalStatsModal() {
+  const preset = getCurrentPreset();
+  const isEn = getLang() === "en";
+  const eqTotals = {};
+  const arcTotals = {};
+  const allKeys = new Set();
+
+  const addStat = (bucket, k, v) => {
+    const num = Number(v);
+    if (!num) return;
+    let key = k;
+    if (k === "movementSpeed" && num <= 20) key = "movementSpeedPct";
+    if (k === "lifesteal") key = "physicalLifesteal";
+    bucket[key] = (bucket[key] || 0) + num;
+    allKeys.add(key);
+  };
+
+  for (const sl of preset.equipments) {
+    const it = sl ? state.maps.equipments[sl] : null;
+    if (it?.stats) {
+      for (const [k, v] of Object.entries(it.stats)) addStat(eqTotals, k, v);
+    }
+  }
+  for (const [sl, cnt] of Object.entries(preset.arcanas || {})) {
+    const a = state.maps.arcanas[sl];
+    if (a?.statsObj && cnt > 0) {
+      for (const [k, v] of Object.entries(a.statsObj)) addStat(arcTotals, k, Number(v) * cnt);
+    }
+  }
+
+  const fmt = (k, v) => {
+    if (!v) return "—";
+    const isPct = AVIX_STAT_LABELS[k]?.[2];
+    const n = Number.isInteger(v) ? v : Number(v.toFixed(1));
+    return `+${n}${isPct ? "%" : ""}`;
+  };
+
+  const rows = [...allKeys].map((k) => {
+    const lbl = AVIX_STAT_LABELS[k] ? AVIX_STAT_LABELS[k][isEn ? 1 : 0] : k;
+    const e = eqTotals[k] || 0;
+    const a = arcTotals[k] || 0;
+    return `<tr><td>${escapeHtml(lbl)}</td><td>${fmt(k, e)}</td><td>${fmt(k, a)}</td><td>${fmt(k, e + a)}</td></tr>`;
+  }).join("");
+
+  const html = rows
+    ? `<table class="build-stats-table">
+         <thead><tr><th>${isEn ? "Stat" : "Chỉ số"}</th><th>${isEn ? "Equip" : "Trang bị"}</th><th>${isEn ? "Arcana" : "Ngọc"}</th><th>${isEn ? "Total" : "Tổng"}</th></tr></thead>
+         <tbody>${rows}</tbody>
+       </table>`
+    : `<p style="color:var(--muted)">${isEn ? "Equip items or arcanas to see total build stats." : "Hãy chọn trang bị hoặc ngọc để xem tổng chỉ số."}</p>`;
+
+  openModal(isEn ? "📊 Total Build Stats (AVIX DB)" : "📊 Tổng Chỉ Số Build (Trang bị + Ngọc)", html);
+}
+
 /* ==================== MAIN VIEW RENDERING ==================== */
 function renderAll(animateHero = false, animateCards = false) {
+  applyBuildUiLang();
   renderHeroRail();
   renderHeroStage(animateHero);
   renderPresetTabs();
@@ -479,8 +586,9 @@ function renderHeroStage(animate = false) {
     void mainImg.offsetWidth;
     mainImg.classList.add("hero-anim-enter");
   }
-  document.getElementById("heroNameDisplay").textContent = hero.name;
-  document.getElementById("heroRoleDisplay").textContent = hero.roles.join(" / ") || "Tướng";
+  document.getElementById("heroNameDisplay").textContent = L(hero, "name");
+  const rolesArr = getLang() === "en" && hero.roles_en?.length ? hero.roles_en : hero.roles;
+  document.getElementById("heroRoleDisplay").textContent = rolesArr.join(" / ") || "Tướng";
   document.getElementById("heroRoleIcon").textContent = ROLE_ICONS[hero.roles[0]] || "⚔";
 }
 
@@ -509,6 +617,7 @@ function renderPresetTabs() {
 
 function renderEquipmentsCard() {
   const preset = getCurrentPreset();
+  const isEn = getLang() === "en";
   const slotsEl = document.getElementById("equipSlots");
   slotsEl.innerHTML = "";
   let totalGold = 0;
@@ -520,9 +629,11 @@ function renderEquipmentsCard() {
     const slot = document.createElement("div");
     slot.className = `equip-slot${item ? "" : " equip-slot--empty"}`;
     if (item) {
+      const iName = L(item, "name");
+      const iEffects = isEn && item.effects_en?.length ? item.effects_en : (item.effects || []);
       slot.innerHTML = `
-        <img src="./${item.icon}" alt="${escapeHtml(item.name)}" />
-        <button class="equip-slot__remove" title="Gỡ trang bị">✕</button>
+        <img src="./${item.icon}" alt="${escapeHtml(iName)}" />
+        <button class="equip-slot__remove" title="${isEn ? "Remove" : "Gỡ trang bị"}">✕</button>
       `;
       slot.querySelector(".equip-slot__remove").addEventListener("click", (e) => {
         e.stopPropagation();
@@ -533,7 +644,7 @@ function renderEquipmentsCard() {
         renderEquipmentsCard();
       });
       slot.addEventListener("mouseenter", (e) =>
-        showTooltip(e, `${item.name} (${item.price || 0} vàng)`, item.effects || [])
+        showTooltip(e, `${iName} (${item.price || 0} ${isEn ? "gold" : "vàng"})`, iEffects)
       );
       slot.addEventListener("mousemove", moveTooltip);
       slot.addEventListener("mouseleave", hideTooltip);
@@ -544,7 +655,28 @@ function renderEquipmentsCard() {
     slotsEl.appendChild(slot);
   });
 
-  document.getElementById("equipTotalGold").textContent = `${totalGold.toLocaleString("vi-VN")} vàng`;
+  document.getElementById("equipTotalGold").textContent = `${totalGold.toLocaleString("vi-VN")} ${isEn ? "gold" : "vàng"}`;
+
+  // Detect Unique Passive Conflicts (uniqueGroup from AVIX 3_equipment-passives)
+  const warnEl = document.getElementById("equipWarnings");
+  if (warnEl) {
+    const groupMap = new Map();
+    preset.equipments.forEach((slug) => {
+      const item = slug ? state.maps.equipments[slug] : null;
+      if (!item?.passives) return;
+      for (const p of item.passives) {
+        if (!p.uniqueGroup) continue;
+        if (!groupMap.has(p.uniqueGroup)) {
+          groupMap.set(p.uniqueGroup, { label: isEn ? (p.name_en || p.uniqueGroup) : (p.name_vi || p.uniqueGroup), items: [] });
+        }
+        groupMap.get(p.uniqueGroup).items.push(L(item, "name"));
+      }
+    });
+    const conflicts = [...groupMap.values()].filter((g) => g.items.length >= 2);
+    warnEl.innerHTML = conflicts
+      .map((c) => `<div class="equip-warn-pill">⚠️ ${isEn ? "Duplicate Unique Passive" : "Trùng nội tại duy nhất"}: <b>${escapeHtml(c.label)}</b> (${c.items.map(escapeHtml).join(" + ")})</div>`)
+      .join("");
+  }
 }
 
 function renderEnchantmentsCard() {
@@ -749,8 +881,9 @@ function renderArcanasCard() {
 
 function renderTalentCard() {
   const preset = getCurrentPreset();
+  const isEn = getLang() === "en";
   const talent = preset.talent ? state.maps.talents[preset.talent] : null;
-  document.getElementById("talentNameLabel").textContent = talent ? talent.name : "Chưa chọn";
+  document.getElementById("talentNameLabel").textContent = talent ? L(talent, "name") : (isEn ? "Not selected" : "Chưa chọn");
 
   const wrap = document.getElementById("talentPreview");
   wrap.innerHTML = "";
@@ -758,12 +891,12 @@ function renderTalentCard() {
   const circle = document.createElement("div");
   circle.className = "talent-circle";
   circle.innerHTML = talent
-    ? `<img src="./${talent.icon}" alt="${escapeHtml(talent.name)}" />`
+    ? `<img src="./${talent.icon}" alt="${escapeHtml(L(talent, "name"))}" />`
     : `<span style="color:#64748b">+</span>`;
 
   const desc = document.createElement("div");
   desc.className = "talent-desc";
-  desc.textContent = talent ? talent.description : "Nhấn để chọn phép bổ trợ";
+  desc.textContent = talent ? L(talent, "description") : (isEn ? "Click to choose talent" : "Nhấn để chọn phép bổ trợ");
 
   wrap.appendChild(circle);
   wrap.appendChild(desc);
@@ -2434,6 +2567,14 @@ function bindEvents() {
     e.stopPropagation();
     openArcanaStatsModal();
   });
+  document.getElementById("btnBuildTotalStats")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    playSfx("click");
+    openBuildTotalStatsModal();
+  });
+  window.addEventListener("atg-lang-change", () => {
+    renderAll(false, false);
+  });
 
   document.getElementById("btnSoundToggle").addEventListener("click", (e) => {
     state.soundEnabled = !state.soundEnabled;
@@ -2585,7 +2726,7 @@ function bindEvents() {
 /* ==================== INIT ==================== */
 async function init() {
   try {
-    const v = "20261128e";
+    const v = "20261128avix";
     const opts = { cache: "no-cache" };
     const [heroes, equipments, arcanas, enchantments, talents] = await Promise.all([
       fetch(`./data/heroes.json?v=${v}`, opts).then((r) => r.json()),

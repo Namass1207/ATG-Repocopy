@@ -175,6 +175,35 @@
   border: 1px solid #3a3a3a;
 }
 
+.atg-nav__lang {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid #3a3a3a;
+  background: #1a1a1a;
+  color: #a39d90;
+  font-family: BVP, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.16s ease;
+}
+.atg-nav__lang b {
+  color: #FFE15A;
+  font-weight: 900;
+}
+.atg-nav__lang:hover {
+  border-color: #FFE15A;
+  color: #f4f0e6;
+  background: #242424;
+}
+
 @media (max-width: 820px) {
   .atg-nav__inner {
     height: auto;
