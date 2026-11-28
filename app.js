@@ -309,6 +309,23 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
+function formatRichText(raw) {
+  let html = escapeHtml(raw || "");
+  // Highlight magic damage (purple/magenta)
+  html = html.replace(/(sát thương phép|ST phép|công phép)/gi, '<span class="rt-ap">$1</span>');
+  // Highlight physical damage (orange)
+  html = html.replace(/(sát thương vật lý|ST vật lý|công vật lý)/gi, '<span class="rt-ad">$1</span>');
+  // Highlight true damage (bright bold white)
+  html = html.replace(/(sát thương chuẩn|ST chuẩn)/gi, '<span class="rt-true">$1</span>');
+  // Highlight shield / immunity / heal buffs (teal/cyan)
+  html = html.replace(/(lá chắn|miễn chịu sát thương|miễn dịch|miễn thương|hồi máu|giảm hồi chiêu)/gi, '<span class="rt-buff">$1</span>');
+  // Highlight CC keywords (gold)
+  html = html.replace(/(làm chậm|làm choáng|khống chế|hóa giải)/gi, '<span class="rt-cc">$1</span>');
+  // Highlight numbers, ranges, percentages, durations (gold)
+  html = html.replace(/(\+?\d+(?:[.,]\d+)?(?:\s*-\s*\d+(?:[.,]\d+)?)?(?:%|\s*giây)?)/gi, '<span class="rt-num">$1</span>');
+  return html.replace(/\n/g, "<br>");
+}
+
 function computeArcanaSummary(arcanasMap) {
   let totalLevel = 0;
   let totalCount = 0;
@@ -881,7 +898,7 @@ function openEquipmentSubView(initialSlotIdx = null) {
               : ""
           }
           <div class="sv-detail-panel__effects">
-            ${(inspectedItem.effects || []).map((ef) => `<p>${escapeHtml(ef)}</p>`).join("")}
+            ${(inspectedItem.effects || []).map((ef) => `<p>${formatRichText(ef)}</p>`).join("")}
           </div>
         `;
       }
@@ -1054,7 +1071,7 @@ function openEnchantmentSubView() {
                   ${inspected.usage ? `<div style="margin-top:4px;font-size:12px;font-weight:700;color:var(--yellow)">⏱ ${escapeHtml(inspected.usage)}</div>` : ""}
                 </div>
               </div>
-              <div class="sv-detail-panel__effects"><p>${escapeHtml(inspected.description)}</p></div>`
+              <div class="sv-detail-panel__effects"><p>${formatRichText(inspected.description)}</p></div>`
             : ""
         }
         <div class="ench-summary-list">
@@ -1632,7 +1649,7 @@ function openTalentSubView() {
               </div>
             </div>
           </div>
-          <p style="font-size:0.96rem;color:#dbeafe;line-height:1.65">${escapeHtml(cur.description)}</p>
+          <div style="font-size:0.95rem;color:var(--ink);line-height:1.7">${formatRichText(cur.description)}</div>
         `
         : "";
     }
@@ -2447,7 +2464,7 @@ function bindEvents() {
 /* ==================== INIT ==================== */
 async function init() {
   try {
-    const v = "20261128b";
+    const v = "20261128c";
     const opts = { cache: "no-cache" };
     const [heroes, equipments, arcanas, enchantments, talents] = await Promise.all([
       fetch(`./data/heroes.json?v=${v}`, opts).then((r) => r.json()),

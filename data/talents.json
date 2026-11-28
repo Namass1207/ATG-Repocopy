@@ -24,15 +24,22 @@
     "slug": "ma-chung-hac-am",
     "name": "Ma chủng hắc ám",
     "cooldown": "100 giây",
-    "description": "Giảm 50% hồi chiêu của tất cả chiêu thức và nhận lá chắn đồng thời triệu hồi ma vật gây sát thương phép và làm chậm địch.",
+    "description": "Giới hạn, dự kiến chỉ khả dụng trong mùa S4/2026.\n\nGiảm 50% hồi chiêu của tất cả chiêu thức và nhận được lá chắn, đồng thời triệu hồi ma vật gây sát thương phép và làm chậm địch.",
     "icon": "talents/ma-chung-hac-am.webp"
   },
   {
     "slug": "trung-tri",
     "name": "Trừng trị",
     "cooldown": "10 giây (dự trữ 45 giây, tối đa 2 lần)",
-    "description": "Gây 1350 - 2750 sát thương chuẩn (+100 mỗi cấp tướng) và làm choáng 1 giây quái rừng lân cận. Khi lên trang bị đi rừng cấp 2+ sẽ nâng cấp thành Tê tái có thể dùng lên tướng địch và cướp 30% tốc chạy trong 2 giây.",
+    "description": "Gây 1350 - 2750 sát thương chuẩn (+100 mỗi cấp tướng) và làm choáng 1 giây quái rừng lân cận.",
     "icon": "talents/trung-tri.webp"
+  },
+  {
+    "slug": "te-tai",
+    "name": "Tê tái (Tê cóng)",
+    "cooldown": "10 giây, hồi dự trữ 45 giây, tối đa dự trữ 2 lần",
+    "description": "Yêu cầu trang bị đi rừng cấp 2 trở lên (Gươm hiến tế / Rìu Gnoll / Đao truy kích / Cung gió lốc) để nâng cấp từ Trừng trị.\n\nGây 1350 - 2750 sát thương chuẩn (+100 mỗi cấp tướng) lên lính hoặc quái rừng xung quanh và làm choáng chúng trong 1 giây.\nHoặc tấn công tướng địch xung quanh, gây 300 - 580 ST phép (Gươm hiến tế / Gươm Loki) / 200 - 410 ST chuẩn (Rìu Gnoll / Rìu Leviathan) / 430 - 850 ST vật lý (Đao truy kích / Cung gió lốc / Kiếm truy hồn / Cung bão tố) và cướp đoạt 30% tốc chạy của nạn nhân trong 2 giây.",
+    "icon": "talents/te-tai.webp"
   },
   {
     "slug": "boc-pha",
