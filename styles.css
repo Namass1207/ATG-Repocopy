@@ -472,6 +472,39 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
   .sv-equip-main .sv-detail-panel{display:none}
   .sv-ench-layout,.sv-arcana-layout,.sv-talent-layout{grid-template-columns:1fr;overflow-y:auto;align-items:start}
 }
+/* Mobile/Tablet Inline Enchantment Picker Tray (used <= 768px instead of radial fan) */
+.ench-mobile-tray{
+  width:100%;margin-top:36px;padding:10px;border-radius:12px;
+  background:#171717;border:1.5px solid rgba(255,225,90,.55);
+  box-shadow:0 10px 28px rgba(0,0,0,.65);animation:panelFadeSlide .18s ease;
+}
+.ench-mobile-tray__head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:10px;font-size:11.5px;font-weight:900;color:var(--yellow);
+  text-transform:uppercase;letter-spacing:.5px;
+}
+.ench-mobile-tray__close{
+  width:24px;height:24px;padding:0;line-height:1;border-radius:50%;
+  border:1px solid var(--line);background:#222;color:var(--ink);
+  font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;
+}
+.ench-mobile-tray__grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;
+}
+.ench-mobile-opt{
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;
+  border-radius:10px;border:1.5px solid var(--line);background:#1f1f1f;color:var(--ink);
+  cursor:pointer;transition:all .15s;
+}
+.ench-mobile-opt.active{border-color:var(--yellow);background:#282417;box-shadow:0 0 12px rgba(255,225,90,.3)}
+.ench-mobile-opt__orb{
+  width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:#141414;
+  display:grid;place-items:center;overflow:hidden;
+}
+.ench-mobile-opt.active .ench-mobile-opt__orb{border-color:var(--yellow)}
+.ench-mobile-opt__orb img{width:82%;height:82%;object-fit:contain;border-radius:50%}
+.ench-mobile-opt__label{font-size:11px;font-weight:700;text-align:center;line-height:1.25}
+
 @media (max-width:640px){
   :root{--tile:48px}
   html,body{overflow-x:clip;max-width:100%}
@@ -533,14 +566,19 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
 
   /* Subview 2: Phù hiệu mobile */
   .sv-ench-layout{display:flex;flex-direction:column;flex:none;height:auto;gap:14px;overflow:visible}
-  .sv-ench-canvas{min-height:0;height:auto;padding:22px 10px 36px;gap:46px}
-  .ench-tree-row{gap:20px}
-  .ench-tree-connector{left:26px;right:26px;height:3px}
-  .ench-orb{width:54px;height:54px}
-  .ench-orb--faction{width:56px;height:56px}
-  .ench-orb--core{width:66px;height:66px}
+  .sv-ench-canvas{min-height:0;height:auto;padding:18px 8px 28px;gap:52px}
+  .ench-section-block{gap:16px}
+  .ench-section-title{font-size:10.5px;letter-spacing:.7px;padding:4px 10px;text-align:center;max-width:100%}
+  .ench-tree-row{gap:16px}
+  .ench-sub-pairs{gap:14px;width:100%;justify-content:center}
+  .ench-tree-row--pair{gap:14px}
+  .ench-tree-connector{left:24px;right:24px;height:3px}
+  .ench-orb{width:52px;height:52px}
+  .ench-orb--faction{width:54px;height:54px}
+  .ench-orb--core{width:62px;height:62px}
+  .ench-anchor--open .ench-orb{box-shadow:0 0 20px var(--yellow);border-color:var(--yellow)!important}
   .ench-orb__badge{font-size:9px;padding:1px 6px}
-  .ench-orb__name{font-size:9.5px;top:calc(100% + 12px);max-width:74px;white-space:normal;text-align:center;line-height:1.2}
+  .ench-orb__name{font-size:9.5px;top:calc(100% + 11px);width:68px;max-width:68px;white-space:normal;text-align:center;line-height:1.2}
   .ench-fan-opt{width:50px;height:50px;left:-25px;top:-25px}
   .sv-ench-layout .sv-detail-panel{display:flex;width:100%;height:auto;overflow:visible}
 

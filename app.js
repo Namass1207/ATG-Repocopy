@@ -1195,12 +1195,55 @@ function openEnchantmentSubView() {
       return ring;
     }
 
+    function buildMobilePickerTray(title, options, activeVal, onSelect) {
+      const tray = document.createElement("div");
+      tray.className = "ench-mobile-tray";
+      tray.innerHTML = `
+        <div class="ench-mobile-tray__head">
+          <span>${escapeHtml(title)}</span>
+          <button type="button" class="ench-mobile-tray__close" title="Đóng">✕</button>
+        </div>
+        <div class="ench-mobile-tray__grid"></div>
+      `;
+      tray.addEventListener("click", (e) => e.stopPropagation());
+      tray.querySelector(".ench-mobile-tray__close").addEventListener("click", () => {
+        playSfx("click");
+        openFan = null;
+        drawCanvas();
+      });
+      const grid = tray.querySelector(".ench-mobile-tray__grid");
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `ench-mobile-opt${opt.value === activeVal ? " active" : ""}`;
+        btn.innerHTML = `
+          <div class="ench-mobile-opt__orb">
+            ${opt.icon ? `<img src="./${opt.icon}" alt="${escapeHtml(opt.label)}" />` : `<span>${opt.emoji || ""}</span>`}
+          </div>
+          <span class="ench-mobile-opt__label">${escapeHtml(opt.label)}</span>
+        `;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          playSfx("equip");
+          onSelect(opt.value);
+          openFan = null;
+          persistPresets();
+          drawCanvas();
+          drawDetail();
+        });
+        grid.appendChild(btn);
+      });
+      return tray;
+    }
+
     function drawCanvas() {
       const canvas = document.getElementById("svEnchCanvas");
       canvas.innerHTML = "";
-      canvas.classList.toggle("sv-ench-canvas--fan-open", !!openFan);
+      const isMobile = window.innerWidth <= 768;
+      canvas.classList.toggle("sv-ench-canvas--fan-open", !!openFan && !isMobile);
       const mainCol = FACTION_COLORS[ench.mainFaction] || "#22c55e";
-      const subCol = FACTION_COLORS[ench.subFaction] || "#38bdf8";
+      let mobileTrayMain = null;
+      let mobileTraySub = null;
 
       // Block 1: Main Faction -> Tier 1 -> Tier 2 -> Tier 3
       const block1 = document.createElement("div");
@@ -1225,30 +1268,27 @@ function openEnchantmentSubView() {
       });
       mainFacAnchor.appendChild(mainFacOrb);
       if (openFan?.kind === "mainFac") {
-        mainFacAnchor.appendChild(
-          buildFanRing(
-            factions.map((f) => ({ value: f, label: f, icon: FACTION_ICONS[f] })),
-            ench.mainFaction,
-            (val) => {
-              ench.mainFaction = val;
-              ench.main = [1, 2, 3].map((t) => state.data.enchantments.find((x) => x.faction === val && x.tier === t)?.slug || null);
-              normalizeEnchantments(ench);
-              [0, 1].forEach((si) => {
-                const neededTier = getSubSlotTier(ench, si);
-                const curItem = ench.sub[si] ? state.maps.enchantments[ench.sub[si]] : null;
-                if (!curItem || curItem.faction !== ench.subFactions[si] || curItem.tier !== neededTier) {
-                  ench.sub[si] = state.data.enchantments.find(
-                    (x) => x.faction === ench.subFactions[si] && x.tier === neededTier
-                  )?.slug || null;
-                }
-              });
-              inspected = state.maps.enchantments[ench.main[2]];
-            },
-            132,
-            115,
-            245
-          )
-        );
+        const opts = factions.map((f) => ({ value: f, label: f, icon: FACTION_ICONS[f] }));
+        const onPick = (val) => {
+          ench.mainFaction = val;
+          ench.main = [1, 2, 3].map((t) => state.data.enchantments.find((x) => x.faction === val && x.tier === t)?.slug || null);
+          normalizeEnchantments(ench);
+          [0, 1].forEach((si) => {
+            const neededTier = getSubSlotTier(ench, si);
+            const curItem = ench.sub[si] ? state.maps.enchantments[ench.sub[si]] : null;
+            if (!curItem || curItem.faction !== ench.subFactions[si] || curItem.tier !== neededTier) {
+              ench.sub[si] = state.data.enchantments.find(
+                (x) => x.faction === ench.subFactions[si] && x.tier === neededTier
+              )?.slug || null;
+            }
+          });
+          inspected = state.maps.enchantments[ench.main[2]];
+        };
+        if (isMobile) {
+          mobileTrayMain = buildMobilePickerTray("Chọn Thế lực nhánh chính", opts, ench.mainFaction, onPick);
+        } else {
+          mainFacAnchor.appendChild(buildFanRing(opts, ench.mainFaction, onPick, 132, 115, 245));
+        }
       }
       row1.appendChild(mainFacAnchor);
 
@@ -1273,24 +1313,23 @@ function openEnchantmentSubView() {
         anchor.appendChild(orb);
 
         if (isOpen) {
-          const opts = state.data.enchantments.filter((x) => x.faction === ench.mainFaction && x.tier === tier);
-          anchor.appendChild(
-            buildFanRing(
-              opts.map((o) => ({ value: o.slug, label: o.name, icon: o.icon })),
-              ench.main[idx],
-              (val) => {
-                ench.main[idx] = val;
-                inspected = state.maps.enchantments[val];
-              },
-              116,
-              -145,
-              -35
-            )
-          );
+          const opts = state.data.enchantments
+            .filter((x) => x.faction === ench.mainFaction && x.tier === tier)
+            .map((o) => ({ value: o.slug, label: o.name, icon: o.icon }));
+          const onPick = (val) => {
+            ench.main[idx] = val;
+            inspected = state.maps.enchantments[val];
+          };
+          if (isMobile) {
+            mobileTrayMain = buildMobilePickerTray(`Chọn Phù hiệu chính · Cấp ${["I", "II", "III"][idx]}`, opts, ench.main[idx], onPick);
+          } else {
+            anchor.appendChild(buildFanRing(opts, ench.main[idx], onPick, 116, -145, -35));
+          }
         }
         row1.appendChild(anchor);
       });
       block1.appendChild(row1);
+      if (mobileTrayMain) block1.appendChild(mobileTrayMain);
 
       // Block 2: Two independent Sub-Faction pairs (same faction -> Tier I + II; different factions -> Tier I + Tier I!)
       const block2 = document.createElement("div");
@@ -1328,30 +1367,28 @@ function openEnchantmentSubView() {
         });
         facAnchor.appendChild(facOrb);
         if (isFacOpen) {
-          facAnchor.appendChild(
-            buildFanRing(
-              subFactionsAllowed.map((f) => ({ value: f, label: f, icon: FACTION_ICONS[f] })),
-              fac,
-              (val) => {
-                ench.subFactions[pairIdx] = val;
-                normalizeEnchantments(ench);
-                // Refresh slot 0 and slot 1 skills if their faction or tier changed
-                [0, 1].forEach((si) => {
-                  const neededTier = getSubSlotTier(ench, si);
-                  const curItem = ench.sub[si] ? state.maps.enchantments[ench.sub[si]] : null;
-                  if (!curItem || curItem.faction !== ench.subFactions[si] || curItem.tier !== neededTier) {
-                    ench.sub[si] = state.data.enchantments.find(
-                      (x) => x.faction === ench.subFactions[si] && x.tier === neededTier
-                    )?.slug || null;
-                  }
-                });
-                inspected = ench.sub[pairIdx] ? state.maps.enchantments[ench.sub[pairIdx]] : inspected;
-              },
-              120,
-              pairIdx === 0 ? 125 : 40,
-              pairIdx === 0 ? 235 : 140
-            )
-          );
+          const opts = subFactionsAllowed.map((f) => ({ value: f, label: f, icon: FACTION_ICONS[f] }));
+          const onPick = (val) => {
+            ench.subFactions[pairIdx] = val;
+            normalizeEnchantments(ench);
+            [0, 1].forEach((si) => {
+              const neededTier = getSubSlotTier(ench, si);
+              const curItem = ench.sub[si] ? state.maps.enchantments[ench.sub[si]] : null;
+              if (!curItem || curItem.faction !== ench.subFactions[si] || curItem.tier !== neededTier) {
+                ench.sub[si] = state.data.enchantments.find(
+                  (x) => x.faction === ench.subFactions[si] && x.tier === neededTier
+                )?.slug || null;
+              }
+            });
+            inspected = ench.sub[pairIdx] ? state.maps.enchantments[ench.sub[pairIdx]] : inspected;
+          };
+          if (isMobile) {
+            mobileTraySub = buildMobilePickerTray(`Chọn Thế lực Phụ ${pairIdx + 1}`, opts, fac, onPick);
+          } else {
+            facAnchor.appendChild(
+              buildFanRing(opts, fac, onPick, 120, pairIdx === 0 ? 125 : 40, pairIdx === 0 ? 235 : 140)
+            );
+          }
         }
         pairRow.appendChild(facAnchor);
 
@@ -1375,26 +1412,25 @@ function openEnchantmentSubView() {
         skillAnchor.appendChild(orb);
 
         if (isTierOpen) {
-          const opts = state.data.enchantments.filter((x) => x.faction === fac && x.tier === tierNum);
-          skillAnchor.appendChild(
-            buildFanRing(
-              opts.map((o) => ({ value: o.slug, label: o.name, icon: o.icon })),
-              ench.sub[pairIdx],
-              (val) => {
-                ench.sub[pairIdx] = val;
-                inspected = state.maps.enchantments[val];
-              },
-              114,
-              35,
-              145
-            )
-          );
+          const opts = state.data.enchantments
+            .filter((x) => x.faction === fac && x.tier === tierNum)
+            .map((o) => ({ value: o.slug, label: o.name, icon: o.icon }));
+          const onPick = (val) => {
+            ench.sub[pairIdx] = val;
+            inspected = state.maps.enchantments[val];
+          };
+          if (isMobile) {
+            mobileTraySub = buildMobilePickerTray(`Chọn Phù hiệu Phụ ${pairIdx + 1} · Cấp ${["I", "II"][tierNum - 1]}`, opts, ench.sub[pairIdx], onPick);
+          } else {
+            skillAnchor.appendChild(buildFanRing(opts, ench.sub[pairIdx], onPick, 114, 35, 145));
+          }
         }
         pairRow.appendChild(skillAnchor);
         subPairs.appendChild(pairRow);
       });
 
       block2.appendChild(subPairs);
+      if (mobileTraySub) block2.appendChild(mobileTraySub);
 
       canvas.appendChild(block1);
       canvas.appendChild(block2);
