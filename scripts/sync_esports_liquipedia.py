@@ -125,6 +125,21 @@ TOURNAMENTS = [
             ("Playoffs", "Garena Challenger Series/2026/Spring/Playoffs"),
         ],
     },
+    {
+        "id": 8,
+        "name": "APL 2026",
+        "slug": "apl-2026",
+        "year": 2026,
+        "split": "International",
+        "region": "INTL",
+        "tier": "S",
+        "pages": [
+            ("Wildcard", "Arena of Valor Premier League/2026/Wildcard"),
+            ("Swiss Stage", "Arena of Valor Premier League/2026/Swiss Stage"),
+            ("Group Stage", "Arena of Valor Premier League/2026/Group Stage"),
+            ("Playoffs", "Arena of Valor Premier League/2026/Playoffs"),
+        ],
+    },
 ]
 
 TEAM_CODE_MAP = {
