@@ -526,6 +526,11 @@ def main() -> int:
         action="store_true",
         help="Re-crawl arcanas from Garena (disabled by default to preserve curated static data/arcanas.json)",
     )
+    parser.add_argument(
+        "--sync-enchantments",
+        action="store_true",
+        help="Re-crawl enchantments from Garena (disabled by default to preserve curated static data/enchantments.json)",
+    )
     args = parser.parse_args()
 
     session = make_session()
@@ -539,12 +544,17 @@ def main() -> int:
     else:
         print("[3/5] Skipping arcanas crawl — preserving static database data/arcanas.json.")
         arcanas = json.loads(arcanas_path.read_text(encoding="utf-8"))
-    enchantments = sync_enchantments(session, args.workers)
+    ench_path = data_dir / "enchantments.json"
+    if args.sync_enchantments or not ench_path.exists():
+        enchantments = sync_enchantments(session, args.workers)
+        write_json(ench_path, enchantments)
+    else:
+        print("[4/5] Skipping enchantments crawl — preserving static database data/enchantments.json.")
+        enchantments = json.loads(ench_path.read_text(encoding="utf-8"))
     talents = sync_talents(session, args.workers)
 
     write_json(data_dir / "heroes.json", heroes)
     write_json(data_dir / "equipments.json", equipments)
-    write_json(data_dir / "enchantments.json", enchantments)
     write_json(data_dir / "talents.json", talents)
 
     now = datetime.now(timezone.utc)

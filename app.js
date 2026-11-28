@@ -1051,6 +1051,7 @@ function openEnchantmentSubView() {
                 <div>
                   <div class="sv-detail-panel__title">${escapeHtml(inspected.name)}</div>
                   <div class="sv-detail-panel__sub">${escapeHtml(inspected.faction)} • Cấp ${inspected.tier}${inspected.type ? " (" + escapeHtml(inspected.type) + ")" : ""}</div>
+                  ${inspected.usage ? `<div style="margin-top:4px;font-size:12px;font-weight:700;color:var(--yellow)">⏱ ${escapeHtml(inspected.usage)}</div>` : ""}
                 </div>
               </div>
               <div class="sv-detail-panel__effects"><p>${escapeHtml(inspected.description)}</p></div>`

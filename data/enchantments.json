@@ -5,8 +5,10 @@
     "faction": "Rừng nguyên sinh",
     "tier": 1,
     "type": "Tăng sát thương",
-    "description": "Ở trong bụi cỏ tung đòn đánh thường sẽ cộng thêm sát thương chuẩn",
-    "icon": "enchantments/am-kich.webp"
+    "description": "Ở trong bụi cỏ tung đòn đánh thường sẽ cộng thêm 4% sát thương chuẩn dựa trên lượng máu của kẻ địch khi đó. Rời khỏi bụi cỏ sau 4 giây vẫn nhận được hiệu quả này",
+    "icon": "enchantments/am-kich.webp",
+    "summary": "Ở trong bụi cỏ tung đòn đánh thường sẽ cộng thêm sát thương chuẩn",
+    "usage": "Hồi chiêu: 10 giây"
   },
   {
     "slug": "bi-quyet",
@@ -14,8 +16,10 @@
     "faction": "Tháp quang minh",
     "tier": 2,
     "type": "Tăng sát thương chí mạng",
-    "description": "Nhận được thêm chí mạng và công phép từ trang bị.",
-    "icon": "enchantments/bi-quyet.webp"
+    "description": "Bạn được nhận thêm 16% chí mạng và thêm 8% công phép từ trang bị",
+    "icon": "enchantments/bi-quyet.webp",
+    "summary": "Nhận được thêm chí mạng và công phép từ trang bị.",
+    "usage": ""
   },
   {
     "slug": "bom-mau",
@@ -23,8 +27,10 @@
     "faction": "Rừng nguyên sinh",
     "tier": 2,
     "type": "Hồi máu",
-    "description": "Hiệu quả hồi máu và lá chắn của bản thân tăng thêm",
-    "icon": "enchantments/bom-mau.webp"
+    "description": "Hiệu quả hồi máu và lá chắn của bản thân tăng 10%. Nếu máu của mục tiêu thấp dưới 50%, hiệu quả này sẽ tăng thêm 10% nữa (bao gồm trang bị, kỹ năng phụ trợ)",
+    "icon": "enchantments/bom-mau.webp",
+    "summary": "Hiệu quả hồi máu và lá chắn của bản thân tăng thêm",
+    "usage": ""
   },
   {
     "slug": "canh-gac",
@@ -32,8 +38,10 @@
     "faction": "Rừng nguyên sinh",
     "tier": 1,
     "type": "Phòng ngự",
-    "description": "Khi đứng gần trụ, bản thân sẽ được nhận kháng hiệu ứng và miễn thương",
-    "icon": "enchantments/canh-gac.webp"
+    "description": "Bản thân được nhận 15% kháng hiệu ứng và 10% miễn thương",
+    "icon": "enchantments/canh-gac.webp",
+    "summary": "Khi đứng gần trụ, bản thân sẽ được nhận kháng hiệu ứng và miễn thương",
+    "usage": "Khi đứng gần trụ (phạm vi 6m)"
   },
   {
     "slug": "chuyen-sinh",
@@ -41,8 +49,10 @@
     "faction": "Thành khởi nguyên",
     "tier": 3,
     "type": "Đầu thai",
-    "description": "Sau khi tử vong sẽ nhận được phù hiệu “Hồi sinh”. Sau khi sử dụng sẽ giúp hồi sinh trong tế đàn. Thời gian hồi chiêu của “Hồi sinh” mỗi lần sẽ tăng lên.",
-    "icon": "enchantments/chuyen-sinh.webp"
+    "description": "Sau khi tử vong sẽ nhận được phù hiệu: \"Hồi sinh\". Sau khi sử dụng sẽ hồi sinh trong tế đàn. \"Hồi sinh\" càng về sau sẽ càng tăng thêm thời gian hồi chiêu. Sau 12 phút sẽ cấm sử dụng, số lần chưa dùng sẽ chuyển thành 300/600 vàng",
+    "icon": "enchantments/chuyen-sinh.webp",
+    "summary": "Sau khi tử vong sẽ nhận được phù hiệu “Hồi sinh”. Sau khi sử dụng sẽ giúp hồi sinh trong tế đàn. Thời gian hồi chiêu của “Hồi sinh” mỗi lần sẽ tăng lên.",
+    "usage": "100-310 giây / Tối đa dùng 2 lần"
   },
   {
     "slug": "co-thu",
@@ -50,8 +60,10 @@
     "faction": "Vực hỗn mang",
     "tier": 2,
     "type": "Kháng hiệu ứng",
-    "description": "Nhận thêm kháng hiệu ứng.",
-    "icon": "enchantments/co-thu.webp"
+    "description": "Nhận được 12.5% kháng hiệu ứng",
+    "icon": "enchantments/co-thu.webp",
+    "summary": "Nhận thêm kháng hiệu ứng.",
+    "usage": ""
   },
   {
     "slug": "cuong-cong",
@@ -59,8 +71,21 @@
     "faction": "Vực hỗn mang",
     "tier": 2,
     "type": "Tăng sát thương",
-    "description": "Nhận thêm công vật lý và công phép.",
-    "icon": "enchantments/cuong-cong.webp"
+    "description": "Nhận 10-38 công vật lý và 15-57 công phép",
+    "icon": "enchantments/cuong-cong.webp",
+    "summary": "Nhận thêm công vật lý và công phép.",
+    "usage": ""
+  },
+  {
+    "slug": "cuu-vien",
+    "name": "Cứu viện",
+    "faction": "Rừng nguyên sinh",
+    "tier": 2,
+    "type": "Nội tại",
+    "usage": "Hồi chiêu: 15 giây",
+    "summary": "Tạo một gói máu nhỏ bay đến đồng minh thấp máu nhất lân cận, hồi 225-435 máu",
+    "description": "Tạo một gói máu nhỏ bay đến đồng minh thấp máu nhất lân cận, hồi 225-435 máu",
+    "icon": "enchantments/cuu-vien.webp"
   },
   {
     "slug": "dau-khi",
@@ -68,8 +93,10 @@
     "faction": "Vực hỗn mang",
     "tier": 3,
     "type": "Sát thương kéo dài",
-    "description": "Gây sát thương lên tướng địch sẽ cộng dồn. Đủ 10 cộng dồn sẽ kích hoạt giúp bản thân hồi máu và tăng xuyên giáp.",
-    "icon": "enchantments/dau-khi.webp"
+    "description": "Tung chiêu hoặc đánh thường trúng tướng địch sẽ được tăng 2 tốc chạy trong 3 giây (tướng đánh xa mỗi đòn được cộng dồn 1 tầng. tướng đánh gần mỗi đòn được cộng dồn 2 tầng), tối đa cộng dồn được 10 tầng. Khi đủ 10 tầng sẽ được hồi 10% máu bản thân đã mất và nhận thêm 15% xuyên giáp & xuyên giáp phép",
+    "icon": "enchantments/dau-khi.webp",
+    "summary": "Gây sát thương lên tướng địch sẽ cộng dồn. Đủ 10 cộng dồn sẽ kích hoạt giúp bản thân hồi máu và tăng xuyên giáp.",
+    "usage": ""
   },
   {
     "slug": "du-anh",
@@ -77,8 +104,10 @@
     "faction": "Vực hỗn mang",
     "tier": 1,
     "type": "Lướt tăng sát thương",
-    "description": "Mỗi khi dùng lướt sẽ nhận cộng dồn trong 2 giây, tối đa 3 cộng dồn Dư ảnh. Đòn đánh thường sau đó sẽ tiêu hao toàn bộ Dư ảnh để gây sát thương.",
-    "icon": "enchantments/du-anh.webp"
+    "description": "Mỗi khi dùng lướt sẽ được cộng dồn 1 dư ảnh trong 4 giây, tối đa cộng dồn 3 dư ảnh. Đòn đánh thường sau đấy sẽ tiêu hao hết toàn bộ số dư ảnh. Mỗi dư ảnh gây 30 (+5 / cấp tướng) + (10% công vật lý thêm) sát thương vật lý",
+    "icon": "enchantments/du-anh.webp",
+    "summary": "Mỗi khi dùng lướt sẽ nhận cộng dồn trong 2 giây, tối đa 3 cộng dồn Dư ảnh. Đòn đánh thường sau đó sẽ tiêu hao toàn bộ Dư ảnh để gây sát thương.",
+    "usage": ""
   },
   {
     "slug": "du-hiep",
@@ -86,8 +115,10 @@
     "faction": "Rừng nguyên sinh",
     "tier": 3,
     "type": "Giao tranh",
-    "description": "Rời khỏi giao tranh, đòn đánh thường kế tiếp sẽ giảm sát thương địch và làm chậm địch",
-    "icon": "enchantments/du-hiep.webp"
+    "description": "Rời khỏi giao tranh một lúc sẽ khiến đòn đánh thường kế tiếp làm chậm địch 30% trong 1 giây và gắn lên địch một dấu ấn bùng nổ. Sau 3 giây nó sẽ nổ tung gây 8% máu tối đa của bản thân thành ST phép",
+    "icon": "enchantments/du-hiep.webp",
+    "summary": "Rời khỏi giao tranh, đòn đánh thường kế tiếp sẽ giảm sát thương địch và làm chậm địch",
+    "usage": "Sau khi rời khỏi giao tranh"
   },
   {
     "slug": "hap-huyet",
@@ -95,8 +126,10 @@
     "faction": "Vực hỗn mang",
     "tier": 1,
     "type": "Hồi phục",
-    "description": "Hạ hoặc phụ hạ sẽ được hồi máu đã mất và năng lượng.",
-    "icon": "enchantments/hap-huyet.webp"
+    "description": "Hạ hoặc phụ sẽ được hồi 9% máu bản thân đã mất và 15 năng lượng·",
+    "icon": "enchantments/hap-huyet.webp",
+    "summary": "Hạ hoặc phụ hạ sẽ được hồi máu đã mất và năng lượng.",
+    "usage": ""
   },
   {
     "slug": "luyen-kim",
@@ -104,8 +137,10 @@
     "faction": "Thành khởi nguyên",
     "tier": 3,
     "type": "Phát triển",
-    "description": "Chiêu/Đánh thường trúng tướng địch hoặc trụ sẽ được nhân thêm vàng, liên tiếp đánh trúng sẽ nhận thêm lợi ích.",
-    "icon": "enchantments/luyen-kim.webp"
+    "description": "Mỗi 20 giây nhận một cộng dồn Luyện kim, tối đa nhận 3 cộng dồn. Tung chiêu / đánh thường lên tướng địch hoặc trụ sẽ giúp bản thân nhận 16 vàng và tiêu hao 1 cộng dồn Luyện kim. Hạn mức tối đa vàng nhận được là 800",
+    "icon": "enchantments/luyen-kim.webp",
+    "summary": "Chiêu/Đánh thường trúng tướng địch hoặc trụ sẽ được nhân thêm vàng, liên tiếp đánh trúng sẽ nhận thêm lợi ích.",
+    "usage": ""
   },
   {
     "slug": "ma-chu",
@@ -113,8 +148,10 @@
     "faction": "Vực hỗn mang",
     "tier": 3,
     "type": "Sát thương chí mạng",
-    "description": "Tung chiêu hoặc đánh thường trúng tướng địch sẽ cộng dồn dấu ấn. Cộng dồn đủ 3 ấn sẽ lập tức gây sát thương phép.",
-    "icon": "enchantments/ma-chu.webp"
+    "description": "Tung chiêu hoặc đòn đánh thường trúng tướng địch sẽ cộng dồn 1.5 giây dấu ấn, đủ 3 dấu ấn sẽ gây trong phạm vi 2.5m quanh mục tiêu 44-100 (+25% cộng vật lý thêm) (+15% công phép) sát thương phép. Sau 1 giây gây tiếp trong phạm vi 2.5m quanh mục tiêu sát thương phép tương đương 6% máu đã mất của nạn nhân (mỗi 100 công vật lý thêm hoặc 200 công phép tăng 1%)",
+    "icon": "enchantments/ma-chu.webp",
+    "summary": "Tung chiêu hoặc đánh thường trúng tướng địch sẽ cộng dồn dấu ấn. Cộng dồn đủ 3 ấn sẽ lập tức gây sát thương phép.",
+    "usage": "Hồi chiêu: 15 giây"
   },
   {
     "slug": "ma-hoa",
@@ -122,8 +159,10 @@
     "faction": "Vực hỗn mang",
     "tier": 1,
     "type": "Tăng sát thương",
-    "description": "Đánh thường và tung chiêu sẽ gây thêm sát thương lên tướng địch.",
-    "icon": "enchantments/ma-hoa.webp"
+    "description": "Tung chiêu hoặc đòn đánh thường trúng tướng địch sẽ gây 55-125 (+15% công phép) sát thương phép",
+    "icon": "enchantments/ma-hoa.webp",
+    "summary": "Đánh thường và tung chiêu sẽ gây thêm sát thương lên tướng địch.",
+    "usage": "Hồi chiêu: 8 giây"
   },
   {
     "slug": "ma-tinh",
@@ -131,8 +170,10 @@
     "faction": "Vực hỗn mang",
     "tier": 3,
     "type": "Giảm hồi chiêu",
-    "description": "Sau khi tung chiêu cuối, lập tức giảm mạnh thời gian hồi các chiêu khác. Hạ hoặc phụ hạ sẽ kéo dài thời gian hiệu ứng.",
-    "icon": "enchantments/ma-tinh.webp"
+    "description": "Sau khi tung chiêu cuối lập tức giảm 30% thời gian hồi các chiêu khác và nhận 20% Giảm Hồi Chiêu trong 6 giây (thông số cơ bản, tính vào giới hạn 40% tối đa). Hạ hoặc phụ hạ sẽ kéo dài hiệu ứng thêm 3 giây.",
+    "icon": "enchantments/ma-tinh.webp",
+    "summary": "Sau khi tung chiêu cuối, lập tức giảm mạnh thời gian hồi các chiêu khác. Hạ hoặc phụ hạ sẽ kéo dài thời gian hiệu ứng.",
+    "usage": "Hồi chiêu: 30 giây"
   },
   {
     "slug": "mat-ngu",
@@ -140,8 +181,10 @@
     "faction": "Thành khởi nguyên",
     "tier": 1,
     "type": "Giảm hồi chiêu",
-    "description": "Phụ trợ giảm hồi chiêu.",
-    "icon": "enchantments/mat-ngu.webp"
+    "description": "Kỹ năng phụ trợ của bạn được giảm hồi chiêu thêm 15%. (Trừng trị chỉ giảm thời gian dự trữ)",
+    "icon": "enchantments/mat-ngu.webp",
+    "summary": "Phụ trợ giảm hồi chiêu.",
+    "usage": ""
   },
   {
     "slug": "moc-giap",
@@ -149,8 +192,10 @@
     "faction": "Rừng nguyên sinh",
     "tier": 3,
     "type": "Phòng ngự",
-    "description": "Gánh chịu sát thương sẽ cộng dồn, đủ lần sẽ gây nổ sát thương phép và hồi máu nếu đánh trúng tướng",
-    "icon": "enchantments/moc-giap.webp"
+    "description": "Gánh chịu sát thương sẽ cộng dồn (mỗi giây tính 1 lần) trong 3 giây, đủ 4 lần giúp bản thân gây sát thương phép bằng 2% máu tối đa của bản thân trong phạm vi 4m đồng thời hồi 5% máu tối đa, mỗi khi trúng thêm 1 tướng địch sẽ giúp hồi thêm 2% máu tối đa",
+    "icon": "enchantments/moc-giap.webp",
+    "summary": "Gánh chịu sát thương sẽ cộng dồn, đủ lần sẽ gây nổ sát thương phép và hồi máu nếu đánh trúng tướng",
+    "usage": "Hồi chiêu: 10 giây"
   },
   {
     "slug": "nhay-ben",
@@ -158,8 +203,10 @@
     "faction": "Rừng nguyên sinh",
     "tier": 1,
     "type": "Chạy sông",
-    "description": "Sau khi tử vong sẽ nhận được phù hiệu “Hồi sinh”. Sau khi sử dụng sẽ hồi sinh trong tế đàn. “Hồi sinh” càng về sau càng tăng thêm thời gian hồi chiêu.",
-    "icon": "enchantments/nhay-ben.webp"
+    "description": "Được nhận thêm 10 tốc chạy và hồi thêm 20 máu cùng 10 năng lượng mỗi 5 giây",
+    "icon": "enchantments/nhay-ben.webp",
+    "summary": "Sau khi tử vong sẽ nhận được phù hiệu “Hồi sinh”. Sau khi sử dụng sẽ hồi sinh trong tế đàn. “Hồi sinh” càng về sau càng tăng thêm thời gian hồi chiêu.",
+    "usage": "Trên đường sông"
   },
   {
     "slug": "qua-cau-bang-suong",
@@ -167,8 +214,21 @@
     "faction": "Thành khởi nguyên",
     "tier": 1,
     "type": "Kích hoạt",
-    "description": "Sau khi trận đấu bắt đầu 4 phút, bạn sẽ nhận được Quả cầu băng sương. Sau khi sử dụng sẽ được miễn sát thương nhưng không thể công kích, di chuyển và khi kết thúc sẽ nhận được lá chắn , chỉ dùng 1 lần.",
-    "icon": "enchantments/qua-cau-bang-suong.webp"
+    "description": "Nhận Quả cầu băng sương. Sau khi sử dụng sẽ được miễn sát thương nhưng không thể công kích, di chuyển và khi kết thúc sẽ nhận được lá chắn 540-1100 (+50% Công Phép) Sát thương",
+    "icon": "enchantments/qua-cau-bang-suong.webp",
+    "summary": "Sau khi trận đấu bắt đầu 4 phút, bạn sẽ nhận được Quả cầu băng sương. Sau khi sử dụng sẽ được miễn sát thương nhưng không thể công kích, di chuyển và khi kết thúc sẽ nhận được lá chắn , chỉ dùng 1 lần.",
+    "usage": "Dùng 1 lần / Sau khi trận đấu bắt đầu 4 phút"
+  },
+  {
+    "slug": "san-nha",
+    "name": "Sân nhà",
+    "faction": "Vực hỗn mang",
+    "tier": 2,
+    "type": "Nội tại",
+    "usage": "Khi ở trong phạm vi nửa bản đồ phe ta",
+    "summary": "Tăng 3% tốc chạy và 3% sát thương gây ra",
+    "description": "Tăng 3% tốc chạy và 3% sát thương gây ra",
+    "icon": "enchantments/san-nha.webp"
   },
   {
     "slug": "sieu-hoi-mau",
@@ -176,8 +236,10 @@
     "faction": "Thành khởi nguyên",
     "tier": 1,
     "type": "Bảo mệnh",
-    "description": "Đổi Hồi máu thành Siêu hồi máu, giúp hồi nhiều máu và năng lượng hơn.",
-    "icon": "enchantments/sieu-hoi-mau.webp"
+    "description": "Đổi hồi máu thành Siêu hồi máu: Lập tức hồi 660 máu và 210 năng lượng cho bản thân",
+    "icon": "enchantments/sieu-hoi-mau.webp",
+    "summary": "Đổi Hồi máu thành Siêu hồi máu, giúp hồi nhiều máu và năng lượng hơn.",
+    "usage": "Hồi chiêu: 60 giây"
   },
   {
     "slug": "sinh-ton",
@@ -185,8 +247,10 @@
     "faction": "Rừng nguyên sinh",
     "tier": 2,
     "type": "Lượng máu",
-    "description": "Chiêu/Đánh thường trúng tướng địch hoặc trụ sẽ được nhân thêm vàng, liên tiếp đánh trúng sẽ nhận thêm lợi ích.",
-    "icon": "enchantments/sinh-ton.webp"
+    "description": "Lính và quái rừng bị hạ gục phụ cận khiến bản thân được tăng máu tối đa vĩnh viễn (lính cộng 1 tầng, quái rừng nhỏ cộng 2 tầng, quái rừng to cộng 3 tầng, mỗi tầng được 8 máu, tối đa được cộng 100 tầng)",
+    "icon": "enchantments/sinh-ton.webp",
+    "summary": "Chiêu/Đánh thường trúng tướng địch hoặc trụ sẽ được nhân thêm vàng, liên tiếp đánh trúng sẽ nhận thêm lợi ích.",
+    "usage": ""
   },
   {
     "slug": "sung-man",
@@ -194,8 +258,10 @@
     "faction": "Tháp quang minh",
     "tier": 1,
     "type": "Hồi năng lượng",
-    "description": "Tung chiêu hoặc đánh thường trúng tướng địch sẽ được hồi tỷ lệ năng lượng tối đa.",
-    "icon": "enchantments/sung-man.webp"
+    "description": "Tung chiêu hoặc đòn đánh thường trúng tướng địch sẽ được hồi 8% năng lượng tối đa",
+    "icon": "enchantments/sung-man.webp",
+    "summary": "Tung chiêu hoặc đánh thường trúng tướng địch sẽ được hồi tỷ lệ năng lượng tối đa.",
+    "usage": "Hồi chiêu: 5 giây"
   },
   {
     "slug": "than-quang",
@@ -203,8 +269,10 @@
     "faction": "Tháp quang minh",
     "tier": 3,
     "type": "Tăng sát thương",
-    "description": "Tung chiêu hoặc đánh thường lần đầu tiên trúng tướng địch sẽ tạo thành sát thương sấm sét.",
-    "icon": "enchantments/than-quang.webp"
+    "description": "Tung chiêu hoặc đánh thường đầu tiên trúng tướng địch sẽ tạo thành sát thương sấm sét gây 88-200 (+30% công phép) sát thương phép. Những chiêu hoặc đòn đánh thường tung sau đó sẽ giảm thời gian hồi chiêu 1 giây (khoảng cách giữa 2 lần giảm hồi chiêu phải lớn hơn 0.5 giây)",
+    "icon": "enchantments/than-quang.webp",
+    "summary": "Tung chiêu hoặc đánh thường lần đầu tiên trúng tướng địch sẽ tạo thành sát thương sấm sét.",
+    "usage": "Hồi chiêu: 12 giây"
   },
   {
     "slug": "thanh-chau",
@@ -213,7 +281,9 @@
     "tier": 1,
     "type": "Tăng sát thương",
     "description": "Chiêu cuối được giảm thời gian hồi chiêu thêm 10% (nhưng không được vượt quá 40% tối đa)",
-    "icon": "enchantments/thanh-chau.webp"
+    "icon": "enchantments/thanh-chau.webp",
+    "summary": "Chiêu cuối được giảm thời gian hồi chiêu thêm 10% (nhưng không được vượt quá 40% tối đa)",
+    "usage": ""
   },
   {
     "slug": "thanh-thuan",
@@ -221,8 +291,10 @@
     "faction": "Tháp quang minh",
     "tier": 3,
     "type": "Phòng ngự",
-    "description": "Sau khi chịu sát thương sẽ nhận được lá chắn và hút máu phép.",
-    "icon": "enchantments/thanh-thuan.webp"
+    "description": "Trong thời gian ngắn nhận sát thương vượt quá 30% máu của bản thân sẽ lập tức được nhận lá chắn miễn 430-850 sát thương và 20% hút máu phép trong 6 giây, hạ hoặc phụ hạ trong thời gian này sẽ kéo dài hút máu phép trong 3 giây",
+    "icon": "enchantments/thanh-thuan.webp",
+    "summary": "Sau khi chịu sát thương sẽ nhận được lá chắn và hút máu phép.",
+    "usage": "Hồi chiêu: 30 giây"
   },
   {
     "slug": "tho-san",
@@ -230,8 +302,10 @@
     "faction": "Thành khởi nguyên",
     "tier": 2,
     "type": "Hạ giúp tăng sát thương",
-    "description": "Mỗi lần hạ hoặc phụ hạ tướng địch sẽ nhận cộng dồn vật lý và công phép.",
-    "icon": "enchantments/tho-san.webp"
+    "description": "Mỗi lần hạ hoặc phụ hạ một tướng khác nhau sẽ nhận thêm một cộng dồn, tối đa 6. Mỗi cộng dồn tăng 8 công vật lý và 12 công phép",
+    "icon": "enchantments/tho-san.webp",
+    "summary": "Mỗi lần hạ hoặc phụ hạ tướng địch sẽ nhận cộng dồn vật lý và công phép.",
+    "usage": "Nhận một cộng dồn khi vào trận"
   },
   {
     "slug": "tinh-linh",
@@ -239,8 +313,10 @@
     "faction": "Tháp quang minh",
     "tier": 3,
     "type": "Tăng sát thương",
-    "description": "Đòn đánh thường thứ 3 liên tiếp trúng một tướng địch sẽ nhận được một vòng sát tiểu thiên thần quanh cơ thể. Tiểu thiên thần sẽ tự động công kích kẻ địch.",
-    "icon": "enchantments/tinh-linh.webp"
+    "description": "Đòn đánh thường thứ 3 liên tiếp trúng một tướng địch sẽ nhận được một vòng sáng tiểu thiên thần quanh cơ thể trong 5 giây. Tiểu thiên thần sẽ tự động công kích kẻ địch bị chủ nhân tấn công trong phạm vi 9.5m. Tốc đánh bằng tốc đánh của chủ nhân và lực công kích bằng 2% máu tối đa của mục tiêu chuyển thành sát thương chuẩn",
+    "icon": "enchantments/tinh-linh.webp",
+    "summary": "Đòn đánh thường thứ 3 liên tiếp trúng một tướng địch sẽ nhận được một vòng sát tiểu thiên thần quanh cơ thể. Tiểu thiên thần sẽ tự động công kích kẻ địch.",
+    "usage": "Hồi chiêu: 10 giây"
   },
   {
     "slug": "troi-buoc",
@@ -248,8 +324,10 @@
     "faction": "Rừng nguyên sinh",
     "tier": 3,
     "type": "Sát thương khống chế",
-    "description": "Khi tung chiêu khống chế trúng tướng địch sẽ giúp bản thân tăng giáp và giáp phép, đồng thời nhận hiệu quả thiêu đốt tính theo tỷ lệ lượng máu tối đa",
-    "icon": "enchantments/troi-buoc.webp"
+    "description": "Khi tung chiêu khống chế trúng tướng địch (khiêu khích, hất tung, đánh lui, làm choáng, hóa đá...) sẽ giúp bản thân nhận hiệu quả thiêu đốt, mỗi 0.5 giây gây sát thương phép bằng 2% lượng máu tối đa trong 3 giây. Tướng địch bị thiêu đốt sẽ giảm 33-75 giáp phép",
+    "icon": "enchantments/troi-buoc.webp",
+    "summary": "Khi tung chiêu khống chế trúng tướng địch sẽ giúp bản thân tăng giáp và giáp phép, đồng thời nhận hiệu quả thiêu đốt tính theo tỷ lệ lượng máu tối đa",
+    "usage": "Hồi chiêu: 20 giây"
   },
   {
     "slug": "tuong-phan",
@@ -257,8 +335,10 @@
     "faction": "Tháp quang minh",
     "tier": 1,
     "type": "Hồi chiêu",
-    "description": "Sát thương gây ra cho tướng địch được tăng nhưng sát thương phải chịu cũng tăng lên.",
-    "icon": "enchantments/tuong-phan.webp"
+    "description": "Sát thương gây ra cho tướng địch tăng 3% nhưng sát thương phải chịu cũng tăng lên 2% (tướng cận chiến chỉ thêm 1%)",
+    "icon": "enchantments/tuong-phan.webp",
+    "summary": "Sát thương gây ra cho tướng địch được tăng nhưng sát thương phải chịu cũng tăng lên.",
+    "usage": ""
   },
   {
     "slug": "uy-ap",
@@ -266,8 +346,10 @@
     "faction": "Thành khởi nguyên",
     "tier": 2,
     "type": "Dọn lính",
-    "description": "Sau khi tung chiêu hoặc đòn đánh thường vào lính, lính sẽ bị diệt.",
-    "icon": "enchantments/uy-ap.webp"
+    "description": "Tung chiêu hoặc tung đòn đánh thường và lính sẽ hạ 1 lính. Sau khi tích lũy hạ lính 10 lần, bản thân sẽ nhận được 200 vàng và làm mới phù hiệu này (vô hiệu hóa với Xe công thành và Lính siêu cấp)",
+    "icon": "enchantments/uy-ap.webp",
+    "summary": "Sau khi tung chiêu hoặc đòn đánh thường vào lính, lính sẽ bị diệt.",
+    "usage": "Hồi chiêu: 25 giây"
   },
   {
     "slug": "xuyen-tam",
@@ -275,7 +357,9 @@
     "faction": "Tháp quang minh",
     "tier": 2,
     "type": "Xuyên",
-    "description": "Nhận thêm xuyên giáp và xuyên giáp phép mỗi cấp.",
-    "icon": "enchantments/xuyen-tam.webp"
+    "description": "Nhận 18-60 xuyên giáp / xuyên giáp phép",
+    "icon": "enchantments/xuyen-tam.webp",
+    "summary": "Nhận thêm xuyên giáp và xuyên giáp phép mỗi cấp.",
+    "usage": ""
   }
 ]
