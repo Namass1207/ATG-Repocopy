@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATG Esports Data · Liên Quân Mobile</title>
+  <meta name="description" content="Thống kê giải đấu Liên Quân Mobile chuyên nghiệp (AOG, RPL, GCS, APL): tỷ lệ cấm chọn, tỷ lệ thắng tướng, sức mạnh đội tuyển và lịch sử Draft 806 ván đấu.">
+  <meta property="og:title" content="ATG Esports Data">
+  <meta property="og:description" content="Phân tích dữ liệu giải đấu chuyên nghiệp AOG, RPL, GCS, APL – AoV Tactics & Guides.">
+  <meta property="og:image" content="img/brand/atg-cover.webp">
+  <link rel="icon" href="img/brand/favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./nav.css">
+  <script src="./nav.js" defer></script>
+  <style>
+    /* ==================== ESPORTS DATA STYLES ==================== */
+    .es-kpis{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;
+    }
+    .es-kpi{
+      background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+      display:flex;flex-direction:column;gap:4px;
+    }
+    .es-kpi__label{font-size:11.5px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.6px}
+    .es-kpi__val{font-size:24px;font-weight:900;color:var(--yellow);line-height:1.15}
+    .es-kpi__sub{font-size:12px;color:var(--muted);font-weight:700}
+
+    .es-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
+      margin-bottom:14px;
+    }
+    .es-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .es-pill{
+      padding:7px 13px;border-radius:10px;border:1px solid var(--line);background:#151515;
+      color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;
+    }
+    .es-pill:hover{color:var(--ink);border-color:var(--gold)}
+    .es-pill.active{background:var(--yellow);color:var(--ink-dark);border-color:var(--yellow);font-weight:900}
+
+    .es-subbar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .es-subbar .search{max-width:280px;margin:0}
+    .es-select{
+      background:#151515;border:1px solid var(--line);color:var(--ink);
+      border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;
+    }
+
+    /* Hero Meta Table */
+    .es-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;overflow:hidden}
+    .es-table-wrap{width:100%;overflow-x:auto}
+    .es-table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
+    .es-table th{
+      text-align:left;padding:10px 10px;border-bottom:1px solid #303030;
+      font-size:11px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;
+    }
+    .es-table td{padding:9px 10px;border-bottom:1px solid #252525;vertical-align:middle}
+    .es-table tbody tr:hover{background:#24231d}
+    .es-hero-cell{display:flex;align-items:center;gap:10px}
+    .es-hero-cell img{width:38px;height:38px;border-radius:9px;object-fit:cover;border:1.5px solid var(--line);flex-shrink:0}
+    .es-hero-name{font-weight:900;color:var(--ink);font-size:13.5px}
+    .es-hero-lanes{font-size:11px;color:var(--muted);font-weight:700}
+
+    .es-pbar{display:flex;align-items:center;gap:8px;min-width:110px}
+    .es-pbar__track{flex:1;height:7px;border-radius:999px;background:#141414;overflow:hidden;border:1px solid #2b2b2b}
+    .es-pbar__fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#d97706,#FFE15A)}
+    .es-pbar__num{font-weight:900;color:var(--yellow);font-size:12.5px;min-width:44px;text-align:right}
+
+    .wr-hi{color:#4ade80;font-weight:900}
+    .wr-mid{color:#FFE15A;font-weight:900}
+    .wr-lo{color:#f87171;font-weight:900}
+    .side-blue{color:#38bdf8;font-weight:700}
+    .side-red{color:#f87171;font-weight:700}
+
+    .es-act-btn{
+      padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:#181818;
+      color:var(--gold);font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;
+    }
+    .es-act-btn:hover{border-color:var(--yellow);color:var(--yellow);background:#252116}
+
+    /* Teams Grid */
+    .es-team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+    .es-team-card{
+      background:#161616;border:1px solid var(--line);border-radius:12px;padding:14px;
+      display:flex;flex-direction:column;gap:10px;transition:border-color .15s;
+    }
+    .es-team-card:hover{border-color:var(--gold)}
+    .es-team-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .es-team-badge{
+      display:inline-flex;align-items:center;justify-content:center;
+      min-width:48px;height:36px;padding:0 8px;border-radius:9px;
+      background:#242117;border:1.5px solid var(--gold);color:var(--yellow);font-size:13px;font-weight:900;
+    }
+    .es-team-name{font-size:15px;font-weight:900;color:var(--ink)}
+    .es-team-reg{font-size:11px;color:var(--muted);font-weight:700}
+    .es-team-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .es-tstat{background:#1d1d1d;border:1px solid #2b2b2b;border-radius:8px;padding:6px 8px;text-align:center}
+    .es-tstat small{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}
+    .es-tstat b{font-size:13.5px;color:var(--ink)}
+    .es-sig-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .es-sig-chip{
+      display:inline-flex;align-items:center;gap:5px;padding:3px 7px 3px 3px;border-radius:8px;
+      background:#1f1f1f;border:1px solid #2f2f2f;font-size:11px;font-weight:700;color:var(--ink);
+    }
+    .es-sig-chip img{width:22px;height:22px;border-radius:5px;object-fit:cover}
+
+    /* Matches List */
+    .es-match-list{display:flex;flex-direction:column;gap:10px}
+    .es-match{background:#161616;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .es-match__head{
+      display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;
+      padding:12px 14px;cursor:pointer;transition:background .14s;
+    }
+    .es-match__head:hover{background:#1e1d18}
+    .es-match__meta{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.35}
+    .es-match__meta b{color:var(--gold);display:block}
+    .es-match__score{display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:900}
+    .es-score-box{
+      padding:3px 11px;border-radius:8px;background:#242117;border:1px solid var(--gold);color:var(--yellow);
+    }
+    .es-match__body{border-top:1px solid #2a2a2a;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:#131313}
+    .es-game-row{
+      display:grid;grid-template-columns:86px 1fr 1fr;gap:12px;align-items:center;
+      padding:10px;border-radius:10px;background:#1a1a1a;border:1px solid #2b2b2b;
+    }
+    .es-game-side{display:flex;flex-direction:column;gap:6px}
+    .es-game-side__title{font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:space-between}
+    .es-game-picks{display:flex;gap:5px;flex-wrap:wrap}
+    .es-game-picks img{width:34px;height:34px;border-radius:7px;object-fit:cover;border:1.5px solid #3a3a3a}
+    .es-game-bans{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+    .es-game-bans img{width:22px;height:22px;border-radius:5px;object-fit:cover;filter:grayscale(85%) brightness(.65);border:1px solid #444}
+    .es-win-tag{font-size:10px;font-weight:900;padding:1px 6px;border-radius:5px;background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.4)}
+
+    /* Detail Modal */
+    .es-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .es-modal-box{background:#161616;border:1px solid var(--line);border-radius:10px;padding:11px}
+    .es-modal-box h4{margin:0 0 8px;font-size:12px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}
+    .es-mini-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #242424;font-size:12.5px}
+    .es-mini-row:last-child{border-bottom:0}
+    .es-mini-left{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--ink)}
+    .es-mini-left img{width:24px;height:24px;border-radius:6px;object-fit:cover}
+
+    @media (max-width:900px){
+      .es-kpis{grid-template-columns:repeat(2,1fr)}
+      .es-game-row{grid-template-columns:1fr}
+      .es-modal-grid{grid-template-columns:1fr}
+    }
+    @media (max-width:640px){
+      .es-match__head{grid-template-columns:1fr;gap:6px}
+      .es-match__score{justify-content:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified ATG Tools Top Navigation Bar -->
+  <nav class="atg-nav" aria-label="ATG Tools">
+    <div class="atg-nav__inner">
+      <a class="atg-nav__brand" href="./index.html">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>ATG <b>TOOLS</b></span>
+      </a>
+      <div class="atg-nav__links">
+        <a class="atg-nav__link" href="./index.html">⚔️ Build Maker</a>
+        <a class="atg-nav__link" href="./tierlist.html">🏆 Tier List Maker</a>
+        <div class="atg-nav__dropdown">
+          <a class="atg-nav__link" href="./mechanic.html">⚙️ Game Mechanic ▾</a>
+          <div class="atg-nav__menu">
+            <a href="./mechanic.html"><span>⚡ Breakpoint Tốc Đánh</span></a>
+            <a href="./gold-efficiency.html"><span>💰 Hiệu Quả Vàng</span></a>
+            <a href="./magic-lifesteal.html"><span>🩸 Hút Máu Phép</span></a>
+          </div>
+        </div>
+        <a class="atg-nav__link" href="./banpick.html">🎯 Ban/Pick</a>
+        <a class="atg-nav__link active" href="./esports.html">🏟️ Esports</a>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="top">
+      <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
+      <div class="brand">
+        <h1>ESPORTS DATA</h1>
+        <p id="esSubtitle">AoV Tactics &amp; Guides · Thống kê giải đấu chuyên nghiệp AOG · RPL · GCS · APL</p>
+      </div>
+      <nav class="social">
+        <a href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6V14h2.8v8h3.1z"/></svg>AoV Tactics &amp; Guides
+        </a>
+        <a href="https://www.tiktok.com/@aov.tactics.guides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.2v12.4a2.6 2.6 0 1 1-1.8-2.5V9.6a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>@aov.tactics.guides
+        </a>
+      </nav>
+    </header>
+
+    <!-- KPI Strip -->
+    <div class="es-kpis" id="esKpis"></div>
+
+    <!-- Tournament & View Bar -->
+    <div class="es-bar">
+      <div class="es-pills" id="tournPills"></div>
+      <div class="es-pills" id="viewTabs">
+        <button class="es-pill active" data-view="heroes" id="tabHeroes">⚔️ Thống kê Tướng</button>
+        <button class="es-pill" data-view="teams" id="tabTeams">🏆 Đội tuyển</button>
+        <button class="es-pill" data-view="matches" id="tabMatches">📋 Lịch sử Draft</button>
+      </div>
+    </div>
+
+    <!-- Main Dynamic Content -->
+    <section class="es-card" id="esMain"></section>
+
+    <footer class="foot" style="margin-top:16px">
+      <div class="fbrand">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>fb.com/aovtacticsguides · TikTok @aov.tactics.guides</span>
+      </div>
+      <div>ATG Esports Data · AOG · RPL · GCS · APL 2026</div>
+    </footer>
+  </div>
+
+  <!-- Hero Esports Detail Modal -->
+  <div id="esModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:740px">
+      <div class="modal__header">
+        <h3 class="modal__title" id="esModalTitle">Chi tiết tướng Esports</h3>
+        <button id="btnCloseEsModal" class="btn icon-btn">✕</button>
+      </div>
+      <div class="modal__body" id="esModalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const LANE_KEYS = ["DSL", "Rừng", "Mid", "AD", "SP"];
+    const state = {
+      heroes: {},
+      esports: null,
+      tournId: "ALL",
+      view: "heroes", // heroes | teams | matches
+      heroQuery: "",
+      heroLane: "ALL",
+      heroSort: "presence",
+      teamRegion: "ALL",
+      matchQuery: "",
+      openMatchIds: new Set(),
+    };
+
+    const isEn = () => window.ATG_LANG === "en";
+    const hName = (slug) => {
+      const h = state.heroes[slug];
+      if (!h) return slug || "?";
+      return isEn() ? (h.name_en || h.name) : (h.name_vi || h.name);
+    };
+    const hImg = (slug) => state.heroes[slug]?.avatar ? `./${state.heroes[slug].avatar}` : "";
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const fmtDur = (sec) => {
+      if (!sec) return "—";
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    };
+    const wrClass = (wr) => (wr >= 55 ? "wr-hi" : wr >= 47 ? "wr-mid" : "wr-lo");
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function getFilteredData() {
+      const { matches, games } = state.esports;
+      const fMatches = state.tournId === "ALL" ? matches : matches.filter((m) => m.tid === state.tournId);
+      const mSet = new Set(fMatches.map((m) => m.id));
+      const fGames = games.filter((g) => mSet.has(g.mid));
+      return { fMatches, fGames };
+    }
+
+    function renderKpis(fMatches, fGames) {
+      const totalG = fGames.length;
+      let blueWins = 0, redWins = 0, durSum = 0, durCnt = 0;
+      for (const g of fGames) {
+        if (g.wt && g.wt === g.bt) blueWins++;
+        else if (g.wt && g.wt === g.rt) redWins++;
+        if (g.dur > 0) { durSum += g.dur; durCnt++; }
+      }
+      const bPct = totalG ? ((blueWins / totalG) * 100).toFixed(1) : "0.0";
+      const rPct = totalG ? ((redWins / totalG) * 100).toFixed(1) : "0.0";
+      const avgD = durCnt ? fmtDur(durSum / durCnt) : "—";
+      const en = isEn();
+
+      document.getElementById("esKpis").innerHTML = `
+        <div class="es-kpi">
+          <span class="es-kpi__label">${en ? "Matches" : "Tổng số trận"}</span>
+          <span class="es-kpi__val">${fMatches.length}</span>
+          <span class="es-kpi__sub">${state.tournId === "ALL" ? (en ? "4 Pro Tournaments" : "4 Giải đấu chuyên nghiệp") : state.esports.tournaments.find(t => t.id === state.tournId)?.name}</span>
+        </div>
+        <div class="es-kpi">
+          <span class="es-kpi__label">${en ? "Pro Games" : "Tổng số ván đấu"}</span>
+          <span class="es-kpi__val">${totalG}</span>
+          <span class="es-kpi__sub">${en ? "Full 10-pick & 10-ban drafts" : "Đầy đủ cấm chọn 10 pick · 10 ban"}</span>
+        </div>
+        <div class="es-kpi">
+          <span class="es-kpi__label">${en ? "Blue vs Red Winrate" : "Tỷ lệ thắng Xanh / Đỏ"}</span>
+          <span class="es-kpi__val"><span class="side-blue">${bPct}%</span> / <span class="side-red">${rPct}%</span></span>
+          <span class="es-kpi__sub">${en ? "Blue" : "Xanh"}: ${blueWins}W · ${en ? "Red" : "Đỏ"}: ${redWins}W</span>
+        </div>
+        <div class="es-kpi">
+          <span class="es-kpi__label">${en ? "Avg Game Duration" : "Thời lượng trung bình"}</span>
+          <span class="es-kpi__val">${avgD}</span>
+          <span class="es-kpi__sub">${en ? `Across ${durCnt} timed games` : `Tính trên ${durCnt} ván có thời lượng`}</span>
+        </div>
+      `;
+    }
+
+    function computeHeroStats(fGames) {
+      const map = new Map();
+      const ensure = (sl) => {
+        if (!map.has(sl)) {
+          map.set(sl, {
+            slug: sl, picks: 0, bans: 0, wins: 0,
+            bluePicks: 0, blueWins: 0, redPicks: 0, redWins: 0,
+            lanes: [0, 0, 0, 0, 0],
+            allies: {}, counters: {}, teams: {},
+          });
+        }
+        return map.get(sl);
+      };
+
+      for (const g of fGames) {
+        const blueWon = g.wt && g.wt === g.bt;
+        const redWon = g.wt && g.wt === g.rt;
+
+        // Bans
+        const bannedInGame = new Set([...(g.bb || []), ...(g.rb || [])]);
+        bannedInGame.forEach((sl) => { if (sl) ensure(sl).bans++; });
+
+        // Blue picks
+        (g.bp || []).forEach((sl, laneIdx) => {
+          if (!sl) return;
+          const st = ensure(sl);
+          st.picks++;
+          st.bluePicks++;
+          st.lanes[laneIdx]++;
+          if (blueWon) { st.wins++; st.blueWins++; }
+          if (g.bt) {
+            if (!st.teams[g.bt]) st.teams[g.bt] = { p: 0, w: 0 };
+            st.teams[g.bt].p++;
+            if (blueWon) st.teams[g.bt].w++;
+          }
+          g.bp.forEach((ally) => {
+            if (ally && ally !== sl) {
+              if (!st.allies[ally]) st.allies[ally] = { p: 0, w: 0 };
+              st.allies[ally].p++;
+              if (blueWon) st.allies[ally].w++;
+            }
+          });
+          (g.rp || []).forEach((enm) => {
+            if (enm) {
+              if (!st.counters[enm]) st.counters[enm] = { p: 0, w: 0 };
+              st.counters[enm].p++;
+              if (blueWon) st.counters[enm].w++;
+            }
+          });
+        });
+
+        // Red picks
+        (g.rp || []).forEach((sl, laneIdx) => {
+          if (!sl) return;
+          const st = ensure(sl);
+          st.picks++;
+          st.redPicks++;
+          st.lanes[laneIdx]++;
+          if (redWon) { st.wins++; st.redWins++; }
+          if (g.rt) {
+            if (!st.teams[g.rt]) st.teams[g.rt] = { p: 0, w: 0 };
+            st.teams[g.rt].p++;
+            if (redWon) st.teams[g.rt].w++;
+          }
+          g.rp.forEach((ally) => {
+            if (ally && ally !== sl) {
+              if (!st.allies[ally]) st.allies[ally] = { p: 0, w: 0 };
+              st.allies[ally].p++;
+              if (redWon) st.allies[ally].w++;
+            }
+          });
+          (g.bp || []).forEach((enm) => {
+            if (enm) {
+              if (!st.counters[enm]) st.counters[enm] = { p: 0, w: 0 };
+              st.counters[enm].p++;
+              if (redWon) st.counters[enm].w++;
+            }
+          });
+        });
+      }
+
+      const totalG = fGames.length || 1;
+      return [...map.values()].map((s) => {
+        const presence = ((s.picks + s.bans) / totalG) * 100;
+        const wr = s.picks ? (s.wins / s.picks) * 100 : 0;
+        const topLanes = s.lanes
+          .map((c, i) => ({ lane: LANE_KEYS[i], c }))
+          .filter((x) => x.c > 0)
+          .sort((a, b) => b.c - a.c);
+        return { ...s, presence, wr, topLanes };
+      });
+    }
+
+    function openHeroDetail(st) {
+      const en = isEn();
+      const teamMap = Object.fromEntries(state.esports.teams.map((t) => [t.id, t]));
+      const topAllies = Object.entries(st.allies).filter(([, v]) => v.p >= 3).sort((a, b) => b[1].p - a[1].p).slice(0, 6);
+      const topMatchups = Object.entries(st.counters).filter(([, v]) => v.p >= 3).sort((a, b) => b[1].p - a[1].p).slice(0, 6);
+      const topTeams = Object.entries(st.teams).sort((a, b) => b[1].p - a[1].p).slice(0, 6);
+
+      document.getElementById("esModalTitle").textContent = `${hName(st.slug)} — Esports Meta`;
+      document.getElementById("esModalBody").innerHTML = `
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <img src="${hImg(st.slug)}" style="width:58px;height:58px;border-radius:12px;border:2px solid var(--yellow);object-fit:cover">
+          <div style="flex:1">
+            <div style="font-size:18px;font-weight:900;color:var(--yellow)">${esc(hName(st.slug))}</div>
+            <div style="font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px">
+              Presence: <b style="color:var(--ink)">${st.presence.toFixed(1)}%</b> ·
+              Pick: <b style="color:var(--ink)">${st.picks}</b> ·
+              Ban: <b style="color:var(--ink)">${st.bans}</b> ·
+              Winrate: <span class="${wrClass(st.wr)}">${st.wr.toFixed(1)}%</span>
+            </div>
+            <div style="font-size:12px;color:var(--gold);margin-top:4px">
+              ${st.topLanes.map((l) => `${l.lane}: ${l.c}`).join(" · ") || "—"}
+            </div>
+          </div>
+          <a class="btn primary" href="./index.html?hero=${encodeURIComponent(st.slug)}" target="_blank" rel="noopener">${en ? "Open Build" : "Xem Build"}</a>
+        </div>
+        <div class="es-modal-grid">
+          <div class="es-modal-box">
+            <h4>🤝 ${en ? "Most Played With (Allies)" : "Đồng đội hay đi cùng nhất"}</h4>
+            ${topAllies.length ? topAllies.map(([sl, v]) => {
+              const wr = (v.w / v.p) * 100;
+              return `<div class="es-mini-row"><span class="es-mini-left"><img src="${hImg(sl)}">${esc(hName(sl))}</span><span>${v.p} ${en ? "G" : "ván"} · <b class="${wrClass(wr)}">${wr.toFixed(0)}%</b></span></div>`;
+            }).join("") : `<div style="color:var(--muted);font-size:12px">—</div>`}
+          </div>
+          <div class="es-modal-box">
+            <h4>⚔️ ${en ? "Most Faced (Opponents)" : "Đối thủ gặp nhiều nhất"}</h4>
+            ${topMatchups.length ? topMatchups.map(([sl, v]) => {
+              const wr = (v.w / v.p) * 100;
+              return `<div class="es-mini-row"><span class="es-mini-left"><img src="${hImg(sl)}">${esc(hName(sl))}</span><span>${v.p} ${en ? "G" : "ván"} · <b class="${wrClass(wr)}">${wr.toFixed(0)}%</b></span></div>`;
+            }).join("") : `<div style="color:var(--muted);font-size:12px">—</div>`}
+          </div>
+          <div class="es-modal-box" style="grid-column:1 / -1">
+            <h4>🏆 ${en ? "Top Pro Teams Picking This Hero" : "Đội tuyển hay dùng nhất"}</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              ${topTeams.map(([tid, v]) => {
+                const tm = teamMap[tid];
+                const wr = (v.w / v.p) * 100;
+                return `<span class="es-sig-chip" style="padding:5px 10px"><b>${esc(tm?.code || tid)}</b> (${v.p} ${en ? "G" : "ván"} · <span class="${wrClass(wr)}">${wr.toFixed(0)}%</span>)</span>`;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("esModal").classList.remove("hidden");
+    }
+
+    function renderHeroesView(fGames) {
+      const en = isEn();
+      const stats = computeHeroStats(fGames);
+      const q = state.heroQuery.toLowerCase();
+      let list = stats.filter((s) => {
+        if (q && !hName(s.slug).toLowerCase().includes(q) && !s.slug.includes(q)) return false;
+        if (state.heroLane !== "ALL") {
+          const idx = LANE_KEYS.indexOf(state.heroLane);
+          if (idx >= 0 && s.lanes[idx] === 0) return false;
+        }
+        return true;
+      });
+
+      if (state.heroSort === "presence") list.sort((a, b) => b.presence - a.presence || b.picks - a.picks);
+      else if (state.heroSort === "picks") list.sort((a, b) => b.picks - a.picks || b.wr - a.wr);
+      else if (state.heroSort === "bans") list.sort((a, b) => b.bans - a.bans || b.presence - a.presence);
+      else if (state.heroSort === "winrate") list.sort((a, b) => (b.picks >= 5 ? 1 : 0) - (a.picks >= 5 ? 1 : 0) || b.wr - a.wr);
+
+      const main = document.getElementById("esMain");
+      main.innerHTML = `
+        <div class="es-subbar">
+          <input type="search" id="esHeroSearch" class="search" value="${esc(state.heroQuery)}" placeholder="${en ? "Search hero…" : "Tìm tên tướng…"}">
+          <div class="es-pills" id="esLaneFilter">
+            ${["ALL", ...LANE_KEYS].map((l) => `<button class="es-pill${state.heroLane === l ? " active" : ""}" data-lane="${l}">${l === "ALL" ? (en ? "All Lanes" : "Tất cả đường") : l}</button>`).join("")}
+          </div>
+          <select id="esHeroSort" class="es-select">
+            <option value="presence"${state.heroSort === "presence" ? " selected" : ""}>${en ? "Sort: Presence %" : "Xếp theo: Presence %"}</option>
+            <option value="picks"${state.heroSort === "picks" ? " selected" : ""}>${en ? "Sort: Picks" : "Xếp theo: Lượt chọn"}</option>
+            <option value="bans"${state.heroSort === "bans" ? " selected" : ""}>${en ? "Sort: Bans" : "Xếp theo: Lượt cấm"}</option>
+            <option value="winrate"${state.heroSort === "winrate" ? " selected" : ""}>${en ? "Sort: Winrate (5+ G)" : "Xếp theo: Tỷ lệ thắng (5+ ván)"}</option>
+          </select>
+        </div>
+        <div class="es-table-wrap">
+          <table class="es-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>${en ? "Hero" : "Tướng"}</th>
+                <th>Presence %</th>
+                <th>${en ? "Picks" : "Chọn"}</th>
+                <th>${en ? "Bans" : "Cấm"}</th>
+                <th>${en ? "Winrate" : "Tỷ lệ thắng"}</th>
+                <th>${en ? "Blue / Red WR" : "Xanh / Đỏ"}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="esHeroTbody"></tbody>
+          </table>
+        </div>
+      `;
+
+      const tbody = document.getElementById("esHeroTbody");
+      list.forEach((s, i) => {
+        const tr = document.createElement("tr");
+        const bWr = s.bluePicks ? `${((s.blueWins / s.bluePicks) * 100).toFixed(0)}%` : "—";
+        const rWr = s.redPicks ? `${((s.redWins / s.redPicks) * 100).toFixed(0)}%` : "—";
+        tr.innerHTML = `
+          <td style="color:var(--muted);font-weight:900">${i + 1}</td>
+          <td>
+            <div class="es-hero-cell">
+              <img src="${hImg(s.slug)}" alt="" loading="lazy">
+              <div>
+                <div class="es-hero-name">${esc(hName(s.slug))}</div>
+                <div class="es-hero-lanes">${s.topLanes.slice(0, 2).map((x) => `${x.lane} (${x.c})`).join(" · ") || "—"}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="es-pbar">
+              <div class="es-pbar__track"><div class="es-pbar__fill" style="width:${Math.min(100, s.presence).toFixed(1)}%"></div></div>
+              <span class="es-pbar__num">${s.presence.toFixed(1)}%</span>
+            </div>
+          </td>
+          <td><b>${s.picks}</b></td>
+          <td style="color:#fca5a5;font-weight:700">${s.bans}</td>
+          <td>${s.picks ? `<span class="${wrClass(s.wr)}">${s.wr.toFixed(1)}%</span> <small style="color:var(--muted)">(${s.wins}W-${s.picks - s.wins}L)</small>` : "—"}</td>
+          <td><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></td>
+          <td style="white-space:nowrap">
+            <button type="button" class="es-act-btn" data-detail="${s.slug}">${en ? "Details" : "Chi tiết"}</button>
+            <a class="es-act-btn" href="./index.html?hero=${encodeURIComponent(s.slug)}" target="_blank" rel="noopener">Build</a>
+          </td>
+        `;
+        tr.querySelector("[data-detail]").addEventListener("click", () => openHeroDetail(s));
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("esHeroSearch").addEventListener("input", (e) => { state.heroQuery = e.target.value; renderHeroesView(fGames); });
+      document.getElementById("esHeroSort").addEventListener("change", (e) => { state.heroSort = e.target.value; renderHeroesView(fGames); });
+      document.querySelectorAll("#esLaneFilter button").forEach((b) => b.addEventListener("click", () => { state.heroLane = b.dataset.lane; renderHeroesView(fGames); }));
+    }
+
+    function renderTeamsView(fMatches, fGames) {
+      const en = isEn();
+      const teamStats = new Map();
+      state.esports.teams.forEach((t) => {
+        teamStats.set(t.id, {
+          ...t, gW: 0, gL: 0, bW: 0, bG: 0, rW: 0, rG: 0, durSum: 0, durCnt: 0, picks: {},
+        });
+      });
+
+      for (const g of fGames) {
+        const bt = teamStats.get(g.bt);
+        const rt = teamStats.get(g.rt);
+        const bWon = g.wt && g.wt === g.bt;
+        const rWon = g.wt && g.wt === g.rt;
+        if (bt) {
+          bt.bG++;
+          if (bWon) { bt.gW++; bt.bW++; } else if (rWon) bt.gL++;
+          if (g.dur > 0) { bt.durSum += g.dur; bt.durCnt++; }
+          (g.bp || []).forEach((sl) => {
+            if (!sl) return;
+            if (!bt.picks[sl]) bt.picks[sl] = { p: 0, w: 0 };
+            bt.picks[sl].p++;
+            if (bWon) bt.picks[sl].w++;
+          });
+        }
+        if (rt) {
+          rt.rG++;
+          if (rWon) { rt.gW++; rt.rW++; } else if (bWon) rt.gL++;
+          if (g.dur > 0) { rt.durSum += g.dur; rt.durCnt++; }
+          (g.rp || []).forEach((sl) => {
+            if (!sl) return;
+            if (!rt.picks[sl]) rt.picks[sl] = { p: 0, w: 0 };
+            rt.picks[sl].p++;
+            if (rWon) rt.picks[sl].w++;
+          });
+        }
+      }
+
+      const regions = ["ALL", ...new Set(state.esports.teams.map((t) => t.region).filter(Boolean))];
+      let list = [...teamStats.values()]
+        .filter((t) => (t.gW + t.gL) > 0)
+        .filter((t) => state.teamRegion === "ALL" || t.region === state.teamRegion)
+        .map((t) => ({ ...t, wr: (t.gW / (t.gW + t.gL)) * 100 }))
+        .sort((a, b) => b.wr - a.wr || b.gW - a.gW);
+
+      const main = document.getElementById("esMain");
+      main.innerHTML = `
+        <div class="es-subbar">
+          <div class="es-pills" id="esRegFilter">
+            ${regions.map((r) => `<button class="es-pill${state.teamRegion === r ? " active" : ""}" data-reg="${esc(r)}">${r === "ALL" ? (en ? "All Regions" : "Tất cả khu vực") : esc(r)}</button>`).join("")}
+          </div>
+          <span class="count">${list.length} ${en ? "Pro Teams" : "đội tuyển"}</span>
+        </div>
+        <div class="es-team-grid">
+          ${list.map((t) => {
+            const bWr = t.bG ? `${((t.bW / t.bG) * 100).toFixed(0)}%` : "—";
+            const rWr = t.rG ? `${((t.rW / t.rG) * 100).toFixed(0)}%` : "—";
+            const avgD = t.durCnt ? fmtDur(t.durSum / t.durCnt) : "—";
+            const sigs = Object.entries(t.picks).sort((a, b) => b[1].p - a[1].p).slice(0, 4);
+            return `
+              <div class="es-team-card">
+                <div class="es-team-top">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <span class="es-team-badge">${esc(t.code)}</span>
+                    <div>
+                      <div class="es-team-name">${esc(t.name)}</div>
+                      <div class="es-team-reg">${esc(t.region || "Pro")} · ${t.gW + t.gL} ${en ? "Games" : "ván"}</div>
+                    </div>
+                  </div>
+                  <span class="${wrClass(t.wr)}" style="font-size:18px">${t.wr.toFixed(1)}%</span>
+                </div>
+                <div class="es-team-stats">
+                  <div class="es-tstat"><small>${en ? "Record" : "Thắng - Thua"}</small><b>${t.gW}W - ${t.gL}L</b></div>
+                  <div class="es-tstat"><small>${en ? "Blue / Red" : "Xanh / Đỏ"}</small><b><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></b></div>
+                  <div class="es-tstat"><small>${en ? "Avg Time" : "TB Ván"}</small><b>${avgD}</b></div>
+                </div>
+                <div class="es-sig-row">
+                  ${sigs.map(([sl, v]) => `<span class="es-sig-chip" title="${esc(hName(sl))}"><img src="${hImg(sl)}">${v.p}G · ${Math.round((v.w / v.p) * 100)}%</span>`).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      document.querySelectorAll("#esRegFilter button").forEach((b) =>
+        b.addEventListener("click", () => { state.teamRegion = b.dataset.reg; renderTeamsView(fMatches, fGames); })
+      );
+    }
+
+    function renderMatchesView(fMatches, fGames) {
+      const en = isEn();
+      const tMap = Object.fromEntries(state.esports.tournaments.map((t) => [t.id, t]));
+      const teamById = Object.fromEntries(state.esports.teams.map((t) => [t.id, t]));
+      const gamesByMatch = new Map();
+      for (const g of fGames) {
+        if (!gamesByMatch.has(g.mid)) gamesByMatch.set(g.mid, []);
+        gamesByMatch.get(g.mid).push(g);
+      }
+
+      const q = state.matchQuery.toLowerCase();
+      const list = fMatches
+        .filter((m) => !q || `${m.t1} ${m.t2} ${m.stage} ${tMap[m.tid]?.name || ""}`.toLowerCase().includes(q))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.id - a.id)
+        .slice(0, 60);
+
+      const main = document.getElementById("esMain");
+      main.innerHTML = `
+        <div class="es-subbar">
+          <input type="search" id="esMatchSearch" class="search" value="${esc(state.matchQuery)}" placeholder="${en ? "Filter by team code (e.g. SGP, FL, BAC)…" : "Lọc theo mã đội (VD: SGP, FL, BAC, HKA)…"}">
+          <span class="count">${en ? `Showing ${list.length} latest matches (click to expand drafts)` : `Hiển thị ${list.length} trận gần nhất (bấm vào trận để xem full Draft)`}</span>
+        </div>
+        <div class="es-match-list" id="esMatchList"></div>
+      `;
+
+      const wrap = document.getElementById("esMatchList");
+      list.forEach((m) => {
+        const mGames = (gamesByMatch.get(m.id) || []).sort((a, b) => a.g - b.g);
+        const isOpen = state.openMatchIds.has(m.id);
+        const card = document.createElement("div");
+        card.className = "es-match";
+        card.innerHTML = `
+          <div class="es-match__head">
+            <div class="es-match__meta">
+              <b>${esc(tMap[m.tid]?.name || "")}</b>
+              <span>${esc(m.date)} · ${esc(m.stage)}</span>
+            </div>
+            <div class="es-match__score">
+              <span style="color:${m.s1 > m.s2 ? "#4ade80" : "var(--ink)"}">${esc(m.t1)}</span>
+              <span class="es-score-box">${m.s1} - ${m.s2}</span>
+              <span style="color:${m.s2 > m.s1 ? "#4ade80" : "var(--ink)"}">${esc(m.t2)}</span>
+            </div>
+            <span class="es-act-btn">${mGames.length} ${en ? "games" : "ván"} ${isOpen ? "▴" : "▾"}</span>
+          </div>
+          ${
+            isOpen
+              ? `<div class="es-match__body">
+                  ${mGames.map((g) => {
+                    const bCode = teamById[g.bt]?.code || "BLUE";
+                    const rCode = teamById[g.rt]?.code || "RED";
+                    const bWon = g.wt === g.bt;
+                    return `
+                      <div class="es-game-row">
+                        <div style="font-size:12px;font-weight:900;color:var(--gold)">
+                          ${en ? "Game" : "Ván"} ${g.g}
+                          <div style="font-size:11px;color:var(--muted);margin-top:2px">⏱ ${fmtDur(g.dur)}</div>
+                        </div>
+                        <div class="es-game-side">
+                          <div class="es-game-side__title"><span class="side-blue">🔵 ${esc(bCode)}</span>${bWon ? `<span class="es-win-tag">WIN</span>` : ""}</div>
+                          <div class="es-game-picks">${(g.bp || []).map((sl, idx) => sl ? `<img src="${hImg(sl)}" title="${LANE_KEYS[idx]}: ${esc(hName(sl))}" loading="lazy">` : "").join("")}</div>
+                          <div class="es-game-bans"><span style="font-size:10px;color:var(--muted)">Ban:</span>${(g.bb || []).map((sl) => `<img src="${hImg(sl)}" title="Ban: ${esc(hName(sl))}" loading="lazy">`).join("")}</div>
+                        </div>
+                        <div class="es-game-side">
+                          <div class="es-game-side__title"><span class="side-red">🔴 ${esc(rCode)}</span>${!bWon && g.wt ? `<span class="es-win-tag">WIN</span>` : ""}</div>
+                          <div class="es-game-picks">${(g.rp || []).map((sl, idx) => sl ? `<img src="${hImg(sl)}" title="${LANE_KEYS[idx]}: ${esc(hName(sl))}" loading="lazy">` : "").join("")}</div>
+                          <div class="es-game-bans"><span style="font-size:10px;color:var(--muted)">Ban:</span>${(g.rb || []).map((sl) => `<img src="${hImg(sl)}" title="Ban: ${esc(hName(sl))}" loading="lazy">`).join("")}</div>
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>`
+              : ""
+          }
+        `;
+        card.querySelector(".es-match__head").addEventListener("click", () => {
+          if (state.openMatchIds.has(m.id)) state.openMatchIds.delete(m.id);
+          else state.openMatchIds.add(m.id);
+          renderMatchesView(fMatches, fGames);
+        });
+        wrap.appendChild(card);
+      });
+
+      document.getElementById("esMatchSearch").addEventListener("input", (e) => {
+        state.matchQuery = e.target.value;
+        renderMatchesView(fMatches, fGames);
+      });
+    }
+
+    function renderAll() {
+      const en = isEn();
+      document.getElementById("tabHeroes").textContent = en ? "⚔️ Hero Meta" : "⚔️ Thống kê Tướng";
+      document.getElementById("tabTeams").textContent = en ? "🏆 Pro Teams" : "🏆 Đội tuyển";
+      document.getElementById("tabMatches").textContent = en ? "📋 Match Drafts" : "📋 Lịch sử Draft";
+
+      const tournEl = document.getElementById("tournPills");
+      tournEl.innerHTML = [
+        { id: "ALL", name: en ? "All Tournaments" : "Tất cả giải" },
+        ...state.esports.tournaments,
+      ].map((t) => `<button class="es-pill${state.tournId === t.id ? " active" : ""}" data-tid="${t.id}">${esc(t.name)}</button>`).join("");
+      tournEl.querySelectorAll("button").forEach((b) =>
+        b.addEventListener("click", () => {
+          state.tournId = b.dataset.tid === "ALL" ? "ALL" : Number(b.dataset.tid);
+          renderAll();
+        })
+      );
+
+      document.querySelectorAll("#viewTabs button").forEach((b) =>
+        b.classList.toggle("active", b.dataset.view === state.view)
+      );
+
+      const { fMatches, fGames } = getFilteredData();
+      renderKpis(fMatches, fGames);
+      if (state.view === "heroes") renderHeroesView(fGames);
+      else if (state.view === "teams") renderTeamsView(fMatches, fGames);
+      else renderMatchesView(fMatches, fGames);
+    }
+
+    async function init() {
+      const v = "20261128es1";
+      const [heroes, esports] = await Promise.all([
+        fetch(`./data/heroes.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+        fetch(`./data/esports.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+      ]);
+      state.heroes = Object.fromEntries(heroes.map((h) => [h.slug, h]));
+      state.esports = esports;
+
+      document.querySelectorAll("#viewTabs button").forEach((b) =>
+        b.addEventListener("click", () => { state.view = b.dataset.view; renderAll(); })
+      );
+      const modal = document.getElementById("esModal");
+      document.getElementById("btnCloseEsModal").addEventListener("click", () => modal.classList.add("hidden"));
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+      document.querySelectorAll("[data-soon]").forEach((b) => b.addEventListener("click", () => showToast(b.dataset.soon)));
+      window.addEventListener("atg-lang-change", renderAll);
+
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
