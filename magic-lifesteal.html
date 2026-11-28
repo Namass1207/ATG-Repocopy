@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATG Game Mechanic · Cơ Chế Hút Máu Phép Liên Quân Mobile</title>
+  <meta name="description" content="Giải thích cơ chế hệ số hiệu lực Hút Máu Phép (K), máy tính thử nghiệm thực tế K = H / (D × V), bảng hệ số theo tướng và đối chiếu nguồn – AoV Tactics & Guides.">
+  <link rel="icon" href="img/brand/favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./nav.css">
+  <style>
+    .mech-subnav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 16px}
+    .mls-grid{display:grid;grid-template-columns:1fr;gap:18px}
+    .mls-card{background:#181818;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+
+    /* Formula + Dual Calculator */
+    .mls-calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .mls-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+    .mls-box h3{margin:0;font-size:15.5px;font-weight:900;color:var(--yellow)}
+    .mls-formula{background:#151515;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;font-weight:900;color:var(--yellow);text-align:center;font-size:13.5px}
+    .mls-fields{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .mls-field{background:#151515;border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+    .mls-field label{font-size:11.5px;font-weight:700;color:var(--muted)}
+    .mls-field input,.mls-field select{background:transparent;border:0;color:var(--ink);font:inherit;font-weight:900;font-size:14.5px;outline:none;width:100%}
+    .mls-field select option{background:#181818;color:var(--ink)}
+    .mls-output{background:#151515;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .mls-output__val{font-size:20px;font-weight:900;color:var(--yellow)}
+
+    /* Rules & History Tables */
+    .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table.atg-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+    table.atg-tbl th,table.atg-tbl td{padding:10px 14px;border-bottom:1px solid #2b2b2b;text-align:left;line-height:1.45}
+    table.atg-tbl th{background:#222;color:var(--gold);font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+    table.atg-tbl tr:hover td{background:#202020}
+
+    /* Hero Coefficient Grid (Qzadd Reference) */
+    .mls-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);background:#1b1b1b}
+    .mls-hero-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;padding:14px}
+    .mls-hero{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:8px}
+    .mls-hero__head{display:flex;align-items:center;gap:10px}
+    .mls-hero__head img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);background:#151515}
+    .mls-hero__name{font-size:14px;font-weight:900;color:var(--ink)}
+    .mls-hero__note{font-size:11px;color:var(--muted)}
+    .mls-skills{display:flex;flex-wrap:wrap;gap:6px}
+    .k-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px;font-size:11.5px;font-weight:700;background:#151515;border:1px solid #303030;color:var(--muted)}
+    .k-pill b{font-weight:900}
+    .k-100 b{color:#4ade80}
+    .k-50 b{color:var(--yellow)}
+    .k-35 b{color:#fb923c}
+    .k-0 b{color:#f87171}
+
+    .mls-disclaimer{margin:12px 14px 0;padding:10px 14px;border-radius:10px;background:rgba(255,225,90,.09);border:1px solid rgba(255,225,90,.35);font-size:12.5px;color:var(--gold);line-height:1.5}
+
+    @media (max-width:900px){.mls-calc-grid{grid-template-columns:1fr}}
+    @media (max-width:640px){.mls-fields{grid-template-columns:1fr}.mls-hero-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <nav class="atg-nav" aria-label="ATG Tools">
+    <div class="atg-nav__inner">
+      <a class="atg-nav__brand" href="./index.html">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>ATG <b>TOOLS</b></span>
+      </a>
+      <div class="atg-nav__links">
+        <a class="atg-nav__link" href="./index.html">⚔️ Build Maker</a>
+        <a class="atg-nav__link" href="./tierlist.html">🏆 Tier List Maker</a>
+        <div class="atg-nav__dropdown">
+          <a class="atg-nav__link active" href="./mechanic.html">⚙️ Game Mechanic ▾</a>
+          <div class="atg-nav__menu">
+            <a href="./mechanic.html"><span>⚡ Breakpoint Tốc Đánh</span></a>
+            <a href="./gold-efficiency.html"><span>💰 Hiệu Quả Vàng</span></a>
+            <a class="active" href="./magic-lifesteal.html"><span>🩸 Hút Máu Phép</span></a>
+          </div>
+        </div>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng Ban/Pick Draft 5v5 đang phát triển — sắp ra mắt!">🎯 Ban/Pick <span class="soon-tag">Soon</span></button>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="top">
+      <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
+      <div class="brand">
+        <h1>HÚT MÁU PHÉP</h1>
+        <p>AoV Tactics &amp; Guides · Cơ chế hệ số hiệu lực (K) trong Liên Quân Mobile</p>
+      </div>
+      <nav class="social">
+        <a href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6V14h2.8v8h3.1z"/></svg>AoV Tactics &amp; Guides
+        </a>
+        <a href="https://www.tiktok.com/@aov.tactics.guides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.2v12.4a2.6 2.6 0 1 1-1.8-2.5V9.6a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>@aov.tactics.guides
+        </a>
+      </nav>
+    </header>
+
+    <div class="mech-subnav">
+      <a class="btn" style="text-decoration:none" href="./mechanic.html">⚡ Breakpoint Tốc Đánh</a>
+      <a class="btn" style="text-decoration:none" href="./gold-efficiency.html">💰 Hiệu Quả Vàng</a>
+      <a class="btn primary" style="text-decoration:none" href="./magic-lifesteal.html">🩸 Hút Máu Phép</a>
+    </div>
+
+    <div class="mls-grid">
+      <!-- 1. Dual Interactive Calculators -->
+      <section class="mls-calc-grid">
+        <div class="mls-box">
+          <h3>🩸 Tính lượng Máu Hồi Thực Tế (H)</h3>
+          <div class="mls-formula">H = D × V × K × (1 − Giảm hồi máu)</div>
+          <div class="mls-fields">
+            <div class="mls-field"><label>Sát thương phép thực tế (D)</label><input id="fDmg" type="number" value="1000" min="0"></div>
+            <div class="mls-field"><label>% Hút máu phép (V)</label><input id="fVamp" type="number" value="25" min="0" max="100"></div>
+            <div class="mls-field">
+              <label>Hệ số hiệu lực kỹ năng (K)</label>
+              <select id="fK">
+                <option value="1">100% (K = 1.0)</option>
+                <option value="0.6">60% (K = 0.6)</option>
+                <option value="0.5" selected>50% (K = 0.5)</option>
+                <option value="0.35">35% (K = 0.35)</option>
+                <option value="0.25">25% (K = 0.25)</option>
+              </select>
+            </div>
+            <div class="mls-field"><label>Giảm hồi máu địch (%)</label><input id="fAnti" type="number" value="0" min="0" max="100"></div>
+          </div>
+          <div class="mls-output">
+            <span style="font-size:13px;color:var(--muted)">Lượng máu hồi phục thực tế:</span>
+            <span id="fOut" class="mls-output__val">+125 HP</span>
+          </div>
+        </div>
+
+        <div class="mls-box">
+          <h3>🔬 Tự đo Hệ Số Kỹ Năng (K) Thực Nghiệm</h3>
+          <div class="mls-formula">K = H ÷ (D × V)</div>
+          <div class="mls-fields">
+            <div class="mls-field"><label>Sát thương thực tế gây ra (D)</label><input id="eDmg" type="number" value="1000" min="1"></div>
+            <div class="mls-field"><label>% Hút máu phép đang có (V)</label><input id="eVamp" type="number" value="25" min="1" max="100"></div>
+            <div class="mls-field"><label>Máu hồi thực tế quan sát (H)</label><input id="eHeal" type="number" value="125" min="0"></div>
+            <div class="mls-field"><label>Giảm hồi máu (nếu có %)</label><input id="eAnti" type="number" value="0" min="0" max="99"></div>
+          </div>
+          <div class="mls-output">
+            <span style="font-size:13px;color:var(--muted)">Hệ số K ước tính của kỹ năng:</span>
+            <span id="eOut" class="mls-output__val">K ≈ 50.0%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 03 · Hiểu đúng cơ chế -->
+      <section class="mls-card">
+        <div class="board-head">
+          <div class="titles">
+            <div class="bt" style="font-size:22px">01 · HIỂU ĐÚNG CƠ CHẾ HÚT MÁU PHÉP</div>
+            <div class="bs">Không phải mọi kỹ năng phép đều được hưởng 100% chỉ số hút máu phép hiển thị</div>
+          </div>
+          <div class="stamp">
+            <img src="img/brand/atg-logo.webp" alt="">
+            <div><small>Analysis by</small><b>AoV Tactics &amp; Guides</b></div>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="atg-tbl">
+            <thead>
+              <tr><th style="width:22%">Yếu tố</th><th style="width:28%">Tác động</th><th>Điểm cần nhớ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Kỹ năng diện rộng (AoE)</b></td><td>Có thể hút từ nhiều mục tiêu</td><td>Không có quy tắc cứng: AoE <b>không mặc định</b> K = 35% hay 50%.</td></tr>
+              <tr><td><b>Sát thương liên tục (DoT)</b></td><td>Nhiều lần gây sát thương</td><td>K tính theo từng nguồn sát thương; số lần trúng không tự làm giảm K.</td></tr>
+              <tr><td><b>Nội tại / Đánh thường phép</b></td><td>Có thể có hệ số riêng</td><td>Không phải mọi nội tại hoặc đòn đánh phép đều được hưởng 100%.</td></tr>
+              <tr><td><b>Kháng phép</b></td><td>Giảm sát thương thực tế D</td><td>Làm HP hồi giảm gián tiếp theo D; <b>hệ số K không đổi</b>.</td></tr>
+              <tr><td><b>Giảm hồi máu</b></td><td>Giảm lượng HP hồi sau khi tính</td><td>Ví dụ giảm hồi máu 40% ⇒ nhân thêm 60% vào lượng hồi; <b>K không đổi</b>.</td></tr>
+              <tr><td><b>Thử nghiệm thực tế</b></td><td>Ước tính <b style="color:var(--yellow)">K = H / (D × V)</b></td><td>Test 1 nguồn sát thương duy nhất, loại trừ hồi máu nội tại, hồi tự nhiên và giảm hồi máu.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Bảng tham khảo hệ số theo Tướng (Qzadd - RoV Thailand) -->
+      <section class="mls-card">
+        <div class="board-head">
+          <div class="titles">
+            <div class="bt" style="font-size:22px">02 · HỆ SỐ HÚT MÁU PHÉP THEO TƯỚNG (THAM KHẢO)</div>
+            <div class="bs">Tổng hợp từ cộng đồng RoV Thái Lan (Cre: Qzadd) · Màu xanh = 100% · Vàng = 50% · Cam = 35%</div>
+          </div>
+        </div>
+        <div class="mls-disclaimer">
+          <b>⚠️ Lưu ý về dữ liệu:</b> Bảng dưới đây tham khảo từ cộng đồng RoV Thái Lan (<b>Cre: Qzadd</b>). Hệ số thực tế có thể thay đổi theo từng phiên bản và máy chủ — anh em có thể dùng máy tính <b>K = H ÷ (D × V)</b> ở trên để tự kiểm chứng trong phòng tập!
+        </div>
+        <div class="mls-controls">
+          <input id="mlsSearch" class="search" style="max-width:260px" type="search" placeholder="Tìm tên tướng (VD: Tulen, Lauriel, Liliana)…">
+          <div class="filter-pills" id="mlsFilterPills"></div>
+        </div>
+        <div class="mls-hero-grid" id="mlsHeroGrid"></div>
+      </section>
+
+      <!-- 4. 04 · Đối chiếu nguồn lịch sử -->
+      <section class="mls-card">
+        <div class="board-head">
+          <div class="titles">
+            <div class="bt" style="font-size:22px">03 · ĐỐI CHIẾU NGUỒN (HỆ SỐ LỊCH SỬ ≠ HIỆN TẠI)</div>
+            <div class="bs">Các mốc thay đổi chính thức và kiểm chứng cộng đồng từng được ghi nhận</div>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="atg-tbl">
+            <thead>
+              <tr><th>Thời điểm</th><th>Tướng / Trang bị</th><th>Nguồn ST</th><th>K trước → sau</th><th>Nguồn / Ghi chú</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>12/2018</td><td><b>Valhein</b></td><td>Sát thương phép</td><td>100% → <b style="color:var(--yellow)">50%</b></td><td>Chính thức · Patch Notes 2018-12-17</td></tr>
+              <tr><td>12/2018</td><td><b>Valhein</b></td><td>Chiêu cuối</td><td>50% → <b style="color:#fb923c">35%</b></td><td>Chính thức · Patch Notes 2018-12-17</td></tr>
+              <tr><td>12/2018</td><td><b>Tel'Annas</b></td><td>Chiêu 1 (ST phép)</td><td>100% → <b style="color:var(--yellow)">50%</b></td><td>Chính thức · Patch Notes 2018-12-17</td></tr>
+              <tr><td>12/2018</td><td><b>Áo choàng thần Ra / Leviathan</b></td><td>Hiệu ứng đốt trang bị</td><td><b style="color:#fb923c">25%</b></td><td>Chính thức · Mốc 25% cho hiệu ứng trang bị (lịch sử)</td></tr>
+              <tr><td>04/2019</td><td><b>Jinnar</b></td><td>Nội tại</td><td><b style="color:#4ade80">100%</b></td><td>Cộng đồng · r/arenaofvalor (test 2019)</td></tr>
+              <tr><td>04/2019</td><td><b>Mganga</b></td><td>Nội tại</td><td><b style="color:#fb923c">35%</b></td><td>Cộng đồng · r/arenaofvalor (test 2019)</td></tr>
+              <tr><td>04/2019</td><td><b>Tulen</b></td><td>Chiêu cuối</td><td><b style="color:var(--yellow)">60%</b></td><td>Cộng đồng · Ngoại lệ K = 60% (2019)</td></tr>
+              <tr><td>Tham khảo</td><td><b>Bảng Qzadd – RoV Thái Lan</b></td><td>Nhiều kỹ năng / nội tại</td><td>100% / 50% / 35%</td><td>Cần đối chiếu lại theo phiên bản máy chủ VN</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="board-foot">
+          <span class="l"><img src="img/brand/atg-logo.webp" alt="">fb.com/aovtacticsguides · TikTok @aov.tactics.guides</span>
+          <span class="r">Cre: AoV Tactics &amp; Guides · Qzadd (RoV Thailand)</span>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      Công cụ cộng đồng của <b>AoV Tactics &amp; Guides (ATG)</b>. Nội dung phân tích từ fanpage chính thức AoV Tactics &amp; Guides.
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+  (() => {
+    const HERO_COEFFS = [
+      { name: "Aleister", skills: [["Nội tại", 100], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 35]] },
+      { name: "Alice", skills: [["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Annette", skills: [["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Azzen'Ka", skills: [["Nội tại", 50], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 35]] },
+      { name: "Bonnie", skills: [["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 100]] },
+      { name: "Chaugnar", skills: [["Nội tại", 50], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "D'Arcy", skills: [["Chiêu 1", 100], ["Chiêu 2", 100], ["Chiêu 3", 100]] },
+      { name: "Điêu Thuyền", skills: [["Nội tại", 35], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 35]] },
+      { name: "Dirak", skills: [["Đánh thường", 50], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Gildur", skills: [["Nội tại", 100], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Grakk", skills: [["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 100]] },
+      { name: "Ignis", skills: [["Nội tại", 100], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Ilumia", skills: [["Nội tại", 100], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Ishar", note: "Đòn đánh của Tí Nị không hút máu phép", skills: [["Tí Nị", 0], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Jinna", skills: [["Nội tại", 50], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Keera", skills: [["Nội tại", 100], ["Chiêu 1 (L1)", 50], ["Chiêu 1 (L2)", 100], ["Chiêu 2", 50]] },
+      { name: "Krixi", skills: [["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Lauriel", skills: [["Chiêu 1", 35], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Liliana", skills: [["Nội tại", 100], ["Các chiêu", 50]] },
+      { name: "Lorion", skills: [["Nội tại", 100], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 35]] },
+      { name: "Mganga", skills: [["Nội tại", 35], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 35]] },
+      { name: "Natalya", skills: [["Chiêu 1", 100], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Paine", skills: [["Nội tại", 100], ["Chiêu 1", 35], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Preyta", skills: [["Đánh thường", 35], ["Chiêu 1", 35], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Raz", skills: [["Nội tại", 100], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Roxie", skills: [["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Sephera", skills: [["Nội tại", 50], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "The Flash", skills: [["Nội tại", 50], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Tulen", skills: [["Nội tại", 35], ["Chiêu 1", 35], ["Chiêu 2", 35], ["Chiêu 3", 50]] },
+      { name: "Yue", skills: [["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 100]] },
+      { name: "Zata", skills: [["Nội tại", 100], ["Chiêu 1", 50], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+      { name: "Zill", skills: [["Nội tại", 50], ["Chiêu 1", 35], ["Chiêu 2", 50], ["Chiêu 3", 50]] },
+    ];
+
+    const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "");
+    let avatarMap = {};
+    let filterK = "all";
+    let query = "";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    // Forward calculator
+    function updateForward() {
+      const d = Math.max(0, parseFloat(document.getElementById("fDmg").value) || 0);
+      const v = Math.max(0, parseFloat(document.getElementById("fVamp").value) || 0) / 100;
+      const k = parseFloat(document.getElementById("fK").value) || 0;
+      const anti = Math.min(100, Math.max(0, parseFloat(document.getElementById("fAnti").value) || 0)) / 100;
+      const heal = d * v * k * (1 - anti);
+      document.getElementById("fOut").textContent = `+${heal.toFixed(1)} HP`;
+    }
+    ["fDmg", "fVamp", "fK", "fAnti"].forEach(id => document.getElementById(id).addEventListener("input", updateForward));
+    updateForward();
+
+    // Reverse experimental calculator
+    function updateReverse() {
+      const d = Math.max(1, parseFloat(document.getElementById("eDmg").value) || 1);
+      const v = Math.max(0.01, (parseFloat(document.getElementById("eVamp").value) || 1) / 100);
+      const h = Math.max(0, parseFloat(document.getElementById("eHeal").value) || 0);
+      const anti = Math.min(99, Math.max(0, parseFloat(document.getElementById("eAnti").value) || 0)) / 100;
+      const k = (h / (1 - anti)) / (d * v) * 100;
+      document.getElementById("eOut").textContent = `K ≈ ${k.toFixed(1)}%`;
+    }
+    ["eDmg", "eVamp", "eHeal", "eAnti"].forEach(id => document.getElementById(id).addEventListener("input", updateReverse));
+    updateReverse();
+
+    function renderFilters() {
+      const opts = [["all", "Tất cả"], ["100", "Có mốc 100%"], ["50", "Có mốc 50%"], ["35", "Có mốc 35%"]];
+      const wrap = document.getElementById("mlsFilterPills");
+      wrap.innerHTML = opts.map(([k, l]) => `<button class="filter-pill${k === filterK ? " active" : ""}" data-k="${k}">${l}</button>`).join("");
+      wrap.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        filterK = b.dataset.k;
+        renderFilters();
+        renderHeroes();
+      }));
+    }
+
+    function renderHeroes() {
+      const wrap = document.getElementById("mlsHeroGrid");
+      const q = norm(query);
+      const list = HERO_COEFFS.filter(h => {
+        if (q && !norm(h.name).includes(q)) return false;
+        if (filterK !== "all" && !h.skills.some(([, v]) => String(v) === filterK)) return false;
+        return true;
+      });
+      wrap.innerHTML = list.map(h => `
+        <div class="mls-hero">
+          <div class="mls-hero__head">
+            <img src="${avatarMap[norm(h.name)] || "img/brand/atg-logo.webp"}" alt="" loading="lazy">
+            <div>
+              <div class="mls-hero__name">${h.name}</div>
+              ${h.note ? `<div class="mls-hero__note">${h.note}</div>` : ""}
+            </div>
+          </div>
+          <div class="mls-skills">
+            ${h.skills.map(([lbl, val]) => `<span class="k-pill k-${val}">${lbl}: <b>${val}%</b></span>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("mlsSearch").addEventListener("input", e => { query = e.target.value.trim(); renderHeroes(); });
+    document.querySelectorAll("[data-soon]").forEach(b => b.addEventListener("click", () => showToast(b.dataset.soon)));
+
+    renderFilters();
+    fetch("./data/heroes.json?v=20261128c").then(r => r.json()).then(heroes => {
+      for (const h of heroes) avatarMap[norm(h.name)] = `./${h.avatar}`;
+      renderHeroes();
+    }).catch(renderHeroes);
+  })();
+  </script>
+</body>
+</html>

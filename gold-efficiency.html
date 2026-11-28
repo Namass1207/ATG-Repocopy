@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATG Game Mechanic · Hiệu Quả Vàng Trang Bị Liên Quân Mobile</title>
+  <meta name="description" content="Bảng quy đổi hệ số vàng chuẩn Meta từ AoV Tactics & Guides, máy tính hiệu quả vàng cho toàn bộ 112 trang bị Liên Quân Mobile.">
+  <link rel="icon" href="img/brand/favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./nav.css">
+  <style>
+    .mech-subnav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 16px}
+    .ge-top-grid{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px;align-items:start;margin-bottom:18px}
+    .ge-card{background:#181818;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+
+    /* Rate table */
+    table.rate-table{width:100%;border-collapse:collapse;font-size:13.5px}
+    table.rate-table th,table.rate-table td{padding:9px 14px;border-bottom:1px solid #2b2b2b}
+    table.rate-table th{background:#222;color:var(--gold);font-weight:900;text-align:left;font-size:12.5px;text-transform:uppercase;letter-spacing:.5px}
+    table.rate-table th:last-child,table.rate-table td:last-child{text-align:right}
+    table.rate-table td:first-child{font-weight:700;color:var(--ink)}
+    table.rate-table td:last-child{font-weight:900;color:var(--yellow);font-variant-numeric:tabular-nums}
+    table.rate-table tr:hover td{background:#202020}
+
+    /* Guide & Custom Calculator */
+    .ge-right-col{display:flex;flex-direction:column;gap:16px}
+    .ge-guide{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.6;color:var(--ink)}
+    .ge-guide h3{margin:0;font-size:15px;font-weight:900;color:var(--yellow)}
+    .ge-formula{background:#151515;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;font-weight:900;color:var(--yellow);text-align:center;font-size:14px}
+    .ge-warn{background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.35);border-radius:10px;padding:10px 12px;font-size:12.5px;color:#fed7aa}
+
+    .custom-calc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+    .custom-calc__head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .custom-calc__head h3{margin:0;font-size:15px;font-weight:900;color:var(--yellow)}
+    .custom-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+    .custom-field{display:flex;flex-direction:column;gap:4px;background:#151515;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+    .custom-field label{font-size:11.5px;font-weight:700;color:var(--muted)}
+    .custom-field input{background:transparent;border:0;color:var(--ink);font:inherit;font-weight:900;font-size:14px;outline:none;width:100%}
+    .custom-res{margin-top:12px;padding:12px 14px;border-radius:10px;background:#151515;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+
+    /* Item Gold Efficiency Table */
+    .ge-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:#1b1b1b}
+    .ge-item-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;padding:14px}
+    .ge-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+    .ge-item:hover{border-color:var(--gold)}
+    .ge-item__top{display:flex;align-items:center;gap:10px}
+    .ge-item__top img{width:46px;height:46px;border-radius:9px;object-fit:cover;border:1px solid var(--line);flex-shrink:0}
+    .ge-item__name{font-size:14px;font-weight:900;color:var(--ink)}
+    .ge-item__meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+    .ge-pct{margin-left:auto;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:900;white-space:nowrap}
+    .ge-pct--high{background:rgba(34,197,94,.18);color:#4ade80;border:1px solid rgba(34,197,94,.45)}
+    .ge-pct--mid{background:rgba(255,225,90,.16);color:var(--yellow);border:1px solid rgba(255,225,90,.45)}
+    .ge-pct--low{background:rgba(251,146,60,.16);color:#fb923c;border:1px solid rgba(251,146,60,.4)}
+    .ge-breakdown{display:flex;flex-wrap:wrap;gap:5px;font-size:11px}
+    .ge-pill{background:#151515;border:1px solid #2e2e2e;border-radius:6px;padding:2px 7px;color:var(--muted)}
+    .ge-pill b{color:var(--gold)}
+    .ge-bar-track{height:6px;border-radius:999px;background:#141414;overflow:hidden}
+    .ge-bar-fill{height:100%;border-radius:999px}
+
+    @media (max-width:960px){.ge-top-grid{grid-template-columns:1fr}}
+    @media (max-width:640px){.ge-item-list{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <nav class="atg-nav" aria-label="ATG Tools">
+    <div class="atg-nav__inner">
+      <a class="atg-nav__brand" href="./index.html">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>ATG <b>TOOLS</b></span>
+      </a>
+      <div class="atg-nav__links">
+        <a class="atg-nav__link" href="./index.html">⚔️ Build Maker</a>
+        <a class="atg-nav__link" href="./tierlist.html">🏆 Tier List Maker</a>
+        <div class="atg-nav__dropdown">
+          <a class="atg-nav__link active" href="./mechanic.html">⚙️ Game Mechanic ▾</a>
+          <div class="atg-nav__menu">
+            <a href="./mechanic.html"><span>⚡ Breakpoint Tốc Đánh</span></a>
+            <a class="active" href="./gold-efficiency.html"><span>💰 Hiệu Quả Vàng</span></a>
+            <a href="./magic-lifesteal.html"><span>🩸 Hút Máu Phép</span></a>
+          </div>
+        </div>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng Ban/Pick Draft 5v5 đang phát triển — sắp ra mắt!">🎯 Ban/Pick <span class="soon-tag">Soon</span></button>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="top">
+      <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
+      <div class="brand">
+        <h1>HIỆU QUẢ VÀNG</h1>
+        <p>AoV Tactics &amp; Guides · Bảng quy đổi hệ số vàng chuẩn Meta</p>
+      </div>
+      <nav class="social">
+        <a href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6V14h2.8v8h3.1z"/></svg>AoV Tactics &amp; Guides
+        </a>
+        <a href="https://www.tiktok.com/@aov.tactics.guides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.2v12.4a2.6 2.6 0 1 1-1.8-2.5V9.6a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>@aov.tactics.guides
+        </a>
+      </nav>
+    </header>
+
+    <div class="mech-subnav">
+      <a class="btn" style="text-decoration:none" href="./mechanic.html">⚡ Breakpoint Tốc Đánh</a>
+      <a class="btn primary" style="text-decoration:none" href="./gold-efficiency.html">💰 Hiệu Quả Vàng</a>
+      <a class="btn" style="text-decoration:none" href="./magic-lifesteal.html">🩸 Hút Máu Phép</a>
+    </div>
+
+    <div class="ge-top-grid">
+      <!-- Left: Official ATG Gold Value Rate Table -->
+      <section class="ge-card">
+        <div class="board-head">
+          <div class="titles">
+            <div class="bt" style="font-size:21px">BẢNG QUY ĐỔI HỆ SỐ VÀNG</div>
+            <div class="bs">Giá trị quy đổi trên mỗi 1 đơn vị chỉ số</div>
+          </div>
+        </div>
+        <table class="rate-table" id="rateTable"></table>
+      </section>
+
+      <!-- Right: Guide + Custom Gold Efficiency Calculator -->
+      <div class="ge-right-col">
+        <section class="ge-guide">
+          <h3>📖 Cẩm nang tính toán Hiệu quả vàng</h3>
+          <p>Nhân lượng chỉ số cơ bản của trang bị với tỷ giá tương ứng trong bảng để ra <b>Tổng giá trị vàng thực tế</b>, sau đó chia cho giá mua trang bị trong game:</p>
+          <div class="ge-formula">% Hiệu quả vàng = (Tổng giá trị vàng quy đổi ÷ Giá mua in-game) × 100%</div>
+          <div class="ge-warn">
+            <b>⚠️ Lưu ý quan trọng:</b> Tỷ lệ % hiệu quả vàng chỉ tính dựa trên <b>chỉ số thô cơ bản</b>. Hoàn toàn <b>KHÔNG</b> định giá các Nội tại hay Kích hoạt đặc biệt của trang bị (ngoại trừ nội tại cộng thẳng chỉ số vĩnh viễn).
+          </div>
+        </section>
+
+        <section class="custom-calc">
+          <div class="custom-calc__head">
+            <h3>🧮 Tự tính Hiệu quả vàng trang bị / chỉ số tùy chọn</h3>
+            <div style="display:flex;align-items:center;gap:8px">
+              <label style="font-size:12.5px;color:var(--gold);font-weight:700">Giá mua:</label>
+              <input id="customPrice" class="search" style="width:110px;padding:6px 10px;text-align:right;font-weight:900;color:var(--yellow)" type="number" value="2000" min="1">
+              <button id="btnResetCustom" class="btn" style="padding:6px 10px;font-size:12px" type="button">Đặt lại</button>
+            </div>
+          </div>
+          <div class="custom-grid" id="customGrid"></div>
+          <div class="custom-res" id="customRes"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Auto-Calculated Gold Efficiency for All 112 Equipments -->
+    <section class="ge-card">
+      <div class="board-head">
+        <div class="titles">
+          <div class="bt" style="font-size:23px">BẢNG HIỆU QUẢ VÀNG TRANG BỊ TỰ ĐỘNG</div>
+          <div class="bs">Tự động phân tích chỉ số thô của toàn bộ trang bị từ ATG-Repository theo hệ số chuẩn ATG</div>
+        </div>
+        <div class="stamp">
+          <img src="img/brand/atg-logo.webp" alt="">
+          <div><small>Formula by</small><b>AoV Tactics &amp; Guides</b></div>
+        </div>
+      </div>
+      <div class="ge-controls">
+        <input id="geSearch" class="search" style="max-width:240px;flex:1" type="search" placeholder="Tìm tên trang bị…">
+        <div class="filter-pills" id="geCatPills"></div>
+        <select id="geSort" class="search" style="max-width:210px;flex:none">
+          <option value="eff-desc">Hiệu quả vàng: Cao → Thấp</option>
+          <option value="eff-asc">Hiệu quả vàng: Thấp → Cao</option>
+          <option value="price-desc">Giá vàng: Cao → Thấp</option>
+          <option value="val-desc">Giá trị thực: Cao → Thấp</option>
+        </select>
+      </div>
+      <div class="ge-item-list" id="geItemList"></div>
+      <div class="board-foot">
+        <span class="l"><img src="img/brand/atg-logo.webp" alt="">fb.com/aovtacticsguides · TikTok @aov.tactics.guides</span>
+        <span class="r">Nguồn hệ số: AoV Tactics &amp; Guides</span>
+      </div>
+    </section>
+
+    <footer class="foot">
+      Công cụ cộng đồng của <b>AoV Tactics &amp; Guides (ATG)</b>. Hệ số vàng theo bài viết chính thức của ATG (chỉ tính chỉ số thô).
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+  (() => {
+    const RATES = [
+      { key: "ad", label: "Công vật lý", rate: 12.5, display: "12,5" },
+      { key: "ap", label: "Công phép", rate: 7.5, display: "7,5" },
+      { key: "as", label: "Tốc đánh (%)", rate: 29, display: "29" },
+      { key: "crit", label: "Tỉ lệ chí mạng (%)", rate: 37.5, display: "37,5" },
+      { key: "ls", label: "Hút máu (%)", rate: 35.625, display: "35,625" },
+      { key: "mls", label: "Hút máu phép (%)", rate: 25, display: "25" },
+      { key: "cdr", label: "Hồi chiêu (%)", rate: 60, display: "60" },
+      { key: "hp", label: "Máu", rate: 1, display: "1" },
+      { key: "msPct", label: "% Tốc chạy", rate: 60, display: "60" },
+      { key: "armor", label: "Giáp", rate: 2.44444, display: "2,44444" },
+      { key: "mr", label: "Kháng phép", rate: 2.44444, display: "2,44444" },
+      { key: "msFlat", label: "Tốc chạy (flat)", rate: 8.3333, display: "8,3333" },
+      { key: "mp5", label: "Hồi năng lượng / 5s", rate: 12, display: "12" },
+      { key: "hp5", label: "Hồi máu / 5s", rate: 4.66666, display: "4,66666" },
+      { key: "mp", label: "Năng lượng", rate: 0.733333, display: "0,733333" },
+    ];
+    const RATE_MAP = Object.fromEntries(RATES.map(r => [r.key, r]));
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    // Parse raw stat lines from data/equipments.json
+    function parseItemStats(item) {
+      const found = [];
+      const lines = (item.effects || []).filter(l => !/nội tại|kích hoạt|duy nhất|nhận được|đánh thường|tung chiêu/i.test(l) || /^\+/.test(l.trim()) || /^thuộc tính:/i.test(l.trim()));
+      const text = lines.join(" , ");
+      const patterns = [
+        ["ad", /\+\s*([\d.]+)\s*công vật lý/gi],
+        ["ap", /\+\s*([\d.]+)\s*công phép/gi],
+        ["as", /\+\s*([\d.]+)%\s*tốc đánh/gi],
+        ["crit", /\+\s*([\d.]+)%\s*t[ỷỉ] lệ chí mạng/gi],
+        ["mls", /\+\s*([\d.]+)%\s*hút máu phép/gi],
+        ["ls", /\+\s*([\d.]+)%\s*hút máu(?!\s*phép)/gi],
+        ["cdr", /\+\s*([\d.]+)%\s*giảm hồi chiêu/gi],
+        ["hp", /\+\s*([\d.]+)\s*máu(?:\s*tối đa)?(?!\s*\/)/gi],
+        ["msPct", /\+\s*([\d.]+)%\s*tốc chạy/gi],
+        ["msFlat", /\+\s*([\d.]+)\s*tốc chạy/gi],
+        ["mr", /\+\s*([\d.]+)\s*(?:giáp phép|kháng phép)/gi],
+        ["armor", /\+\s*([\d.]+)\s*giáp(?!\s*phép)/gi],
+        ["mp5", /\+\s*([\d.]+)\s*hồi năng lượng/gi],
+        ["hp5", /\+\s*([\d.]+)\s*hồi máu/gi],
+        ["mp", /\+\s*([\d.]+)\s*năng lượng(?:\s*tối đa)?(?!\s*\/)/gi],
+      ];
+      for (const [key, rx] of patterns) {
+        let m;
+        while ((m = rx.exec(text)) !== null) {
+          const val = parseFloat(m[1]);
+          if (val > 0) found.push({ key, val, gold: val * RATE_MAP[key].rate });
+        }
+      }
+      const totalGold = found.reduce((s, x) => s + x.gold, 0);
+      const eff = item.price ? (totalGold / item.price) * 100 : 0;
+      return { found, totalGold, eff };
+    }
+
+    // 1. Render Rate Table
+    document.getElementById("rateTable").innerHTML =
+      `<thead><tr><th>Chỉ số</th><th>Giá tiền / 1 đơn vị</th></tr></thead><tbody>` +
+      RATES.map(r => `<tr><td>${r.label}</td><td>${r.display}</td></tr>`).join("") +
+      `</tbody>`;
+
+    // 2. Render Custom Calculator
+    const customVals = {};
+    const cGrid = document.getElementById("customGrid");
+    for (const r of RATES) {
+      customVals[r.key] = 0;
+      const div = document.createElement("div");
+      div.className = "custom-field";
+      div.innerHTML = `<label>${r.label}</label><input type="number" min="0" step="any" value="0" data-key="${r.key}">`;
+      div.querySelector("input").addEventListener("input", (e) => {
+        customVals[r.key] = Math.max(0, parseFloat(e.target.value) || 0);
+        updateCustomCalc();
+      });
+      cGrid.appendChild(div);
+    }
+
+    function updateCustomCalc() {
+      const price = Math.max(1, parseFloat(document.getElementById("customPrice").value) || 1);
+      const total = RATES.reduce((s, r) => s + (customVals[r.key] || 0) * r.rate, 0);
+      const eff = (total / price) * 100;
+      const cls = eff >= 100 ? "ge-pct--high" : eff >= 80 ? "ge-pct--mid" : "ge-pct--low";
+      document.getElementById("customRes").innerHTML = `
+        <div style="font-size:13.5px;color:var(--ink)">Tổng giá trị quy đổi: <b style="color:var(--yellow)">${Math.round(total).toLocaleString("vi-VN")} vàng</b></div>
+        <span class="ge-pct ${cls}">Hiệu quả: ${eff.toFixed(1)}%</span>
+      `;
+    }
+    document.getElementById("customPrice").addEventListener("input", updateCustomCalc);
+    document.getElementById("btnResetCustom").addEventListener("click", () => {
+      cGrid.querySelectorAll("input").forEach(inp => { inp.value = 0; customVals[inp.dataset.key] = 0; });
+      updateCustomCalc();
+    });
+    updateCustomCalc();
+
+    // 3. Auto Equipment Efficiency List
+    let allItems = [];
+    let activeCat = "Tất cả";
+    let query = "";
+    let sortMode = "eff-desc";
+    const cats = ["Tất cả", "Công", "Phép", "Thủ", "Tốc độ", "Đi rừng", "Trợ thủ"];
+
+    function renderCatPills() {
+      const wrap = document.getElementById("geCatPills");
+      wrap.innerHTML = cats.map(c => `<button class="filter-pill${c === activeCat ? " active" : ""}" data-cat="${c}">${c}</button>`).join("");
+      wrap.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        activeCat = b.dataset.cat;
+        renderCatPills();
+        renderItemList();
+      }));
+    }
+
+    function renderItemList() {
+      const wrap = document.getElementById("geItemList");
+      const q = query.toLowerCase();
+      let list = allItems.filter(it => {
+        if (activeCat !== "Tất cả" && it.category !== activeCat) return false;
+        if (q && !it.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (sortMode === "eff-desc") list.sort((a, b) => b._ge.eff - a._ge.eff);
+      else if (sortMode === "eff-asc") list.sort((a, b) => a._ge.eff - b._ge.eff);
+      else if (sortMode === "price-desc") list.sort((a, b) => (b.price || 0) - (a.price || 0));
+      else if (sortMode === "val-desc") list.sort((a, b) => b._ge.totalGold - a._ge.totalGold);
+
+      wrap.innerHTML = list.map(it => {
+        const { found, totalGold, eff } = it._ge;
+        const cls = eff >= 100 ? "ge-pct--high" : eff >= 80 ? "ge-pct--mid" : "ge-pct--low";
+        const barCol = eff >= 100 ? "#4ade80" : eff >= 80 ? "#FFE15A" : "#fb923c";
+        const barW = Math.min(100, Math.round(eff));
+        return `
+          <div class="ge-item">
+            <div class="ge-item__top">
+              <img src="./${it.icon}" alt="" loading="lazy">
+              <div>
+                <div class="ge-item__name">${it.name}</div>
+                <div class="ge-item__meta">${it.category} · ${it.level} · Giá: ${it.price || 0}v · Thực: ${Math.round(totalGold)}v</div>
+              </div>
+              <span class="ge-pct ${cls}">${eff.toFixed(1)}%</span>
+            </div>
+            <div class="ge-bar-track"><div class="ge-bar-fill" style="width:${barW}%;background:${barCol}"></div></div>
+            <div class="ge-breakdown">
+              ${found.length
+                ? found.map(f => `<span class="ge-pill">${RATE_MAP[f.key].label}: <b>+${f.val}</b> (${Math.round(f.gold)}v)</span>`).join("")
+                : `<span class="ge-pill">Chủ yếu giá trị ở Nội tại / Kích hoạt</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("geSearch").addEventListener("input", (e) => { query = e.target.value.trim(); renderItemList(); });
+    document.getElementById("geSort").addEventListener("change", (e) => { sortMode = e.target.value; renderItemList(); });
+    document.querySelectorAll("[data-soon]").forEach(b => b.addEventListener("click", () => showToast(b.dataset.soon)));
+
+    renderCatPills();
+    fetch("./data/equipments.json?v=20261128c").then(r => r.json()).then(items => {
+      allItems = items.map(it => ({ ...it, _ge: parseItemStats(it) }));
+      renderItemList();
+    });
+  })();
+  </script>
+</body>
+</html>
