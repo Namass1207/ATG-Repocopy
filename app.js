@@ -381,6 +381,11 @@ function renderAll(animateHero = false, animateCards = false) {
   renderEnchantmentsCard();
   renderArcanasCard();
   renderTalentCard();
+  const bSubEl = document.getElementById("bSub");
+  if (bSubEl) {
+    const savedNote = getCurrentPreset().note || "";
+    if (bSubEl.textContent !== savedNote) bSubEl.textContent = savedNote;
+  }
   document.getElementById("savedBadge").textContent = state.savedBuilds.length;
 
   if (animateCards) {
@@ -2406,6 +2411,13 @@ function bindEvents() {
   }
 
   document.getElementById("btnSubViewBack").addEventListener("click", closeSubView);
+  const bSubInput = document.getElementById("bSub");
+  if (bSubInput) {
+    bSubInput.addEventListener("input", () => {
+      getCurrentPreset().note = bSubInput.textContent.replace(/\r?\n/g, " ").trim();
+      persistPresets();
+    });
+  }
   document.querySelectorAll("[data-soon]").forEach((btn) => {
     btn.addEventListener("click", () => {
       playSfx("click");
