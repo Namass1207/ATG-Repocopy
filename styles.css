@@ -473,36 +473,43 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
   .sv-ench-layout,.sv-arcana-layout,.sv-talent-layout{grid-template-columns:1fr;overflow-y:auto;align-items:start}
 }
 @media (max-width:640px){
-  :root{--tile:52px}
-  .wrap{padding:12px 10px 32px}
-  header.top{gap:10px;padding-bottom:12px}
-  header.top img{width:48px;height:48px}
-  .brand h1{font-size:24px}
-  .brand p{font-size:9.5px;letter-spacing:.8px;margin-top:5px}
-  .social{margin-left:0;gap:6px}
+  :root{--tile:48px}
+  html,body{overflow-x:clip;max-width:100%}
+  .wrap{padding:12px 10px 32px;max-width:100%;overflow-x:clip}
+  header.top{gap:10px;padding-bottom:12px;flex-wrap:wrap}
+  header.top img{width:46px;height:46px}
+  .brand{min-width:0;flex:1}
+  .brand h1{font-size:22px}
+  .brand p{font-size:9.5px;letter-spacing:.6px;margin-top:5px}
+  .social{margin-left:0;gap:6px;width:100%}
   .social a{padding:5px 10px;font-size:11.5px}
   .bar{margin:12px 0 10px;gap:8px}
   .tabs{max-width:100%;overflow-x:auto}
-  .tabs button{padding:7px 11px;font-size:13px;white-space:nowrap}
-  .tools{margin-left:0;gap:6px;width:100%}
-  .btn{padding:7px 10px;font-size:12.5px}
-  .board-head{padding:12px 12px 10px;gap:10px}
-  .board-head .stamp img{width:36px;height:36px}
+  .tabs button{padding:7px 10px;font-size:12.5px;white-space:nowrap}
+  .tools{margin-left:0;gap:6px;width:100%;flex-wrap:wrap}
+  .btn{padding:7px 10px;font-size:12px}
+  .board-head{padding:12px 12px 10px;gap:8px}
+  .board-head .titles{min-width:0;flex:1}
+  .board-head .bt{font-size:16px}
+  .board-head .stamp img{width:34px;height:34px}
   .stamp div{display:none}
   .board-stage{padding:10px;gap:12px}
-  .hero-stage{min-height:260px;height:280px}
+  .loadout-panel,.loadout-card{min-width:0;max-width:100%}
+  .loadout-card{padding:9px 10px 10px}
+  .hero-stage{min-height:250px;height:270px}
   .equip-slots{gap:5px}
-  .ench-preview{gap:10px}
-  .ench-node{width:34px;height:34px}
-  .ench-node--core{width:42px;height:42px}
-  .ench-node--sub{width:30px;height:30px}
-  .arcana-preview{gap:10px}
-  .arcana-level-badge{width:40px;height:40px}
-  .arcana-level-badge__num{font-size:15px}
-  .arcana-color-circle{width:34px;height:34px}
-  .board-foot{padding:8px 12px;font-size:10.5px}
-  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
-  .chip{white-space:nowrap;flex-shrink:0}
+  .ench-preview{gap:8px}
+  .ench-node{width:32px;height:32px}
+  .ench-node--core{width:40px;height:40px}
+  .ench-node--sub{width:28px;height:28px}
+  .arcana-preview{gap:8px}
+  .arcana-level-badge{width:38px;height:38px}
+  .arcana-level-badge__num{font-size:14px}
+  .arcana-color-circle{width:32px;height:32px}
+  .arcana-color-pill{min-width:38px}
+  .board-foot{padding:8px 12px;font-size:10.5px;flex-wrap:wrap;gap:4px}
+  .chips{display:flex;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;gap:5px}
+  .chip{white-space:nowrap;flex-shrink:0;padding:5px 10px;font-size:11.5px}
   .pool-grid{max-height:280px}
   .hint{display:none}
 
