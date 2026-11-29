@@ -314,7 +314,7 @@
 
   /* ==================== 1. TEAM STAT VIEW ==================== */
   function renderTeamStatView(ctx, fMatches, fGames) {
-    const { esports, eloResult, state, isEn, hName, hImg, onJumpHeroStat } = ctx;
+    const { esports, eloResult, state, isEn, hName, hImg, teamLogoHtml, leagueLogoHtml, onJumpHeroStat } = ctx;
     const en = isEn();
     const main = document.getElementById("esMain");
 
@@ -514,14 +514,15 @@
     const tournRows = Object.values(byTourn)
       .sort((a, b) => b.g - a.g)
       .map((x) => {
-        const tn = tournMap[x.tid]?.name || `#${x.tid}`;
+        const trObj = tournMap[x.tid];
+        const tn = trObj?.name || `#${x.tid}`;
         const wr = x.g ? (x.w / x.g) * 100 : 0;
         const ad = x.durCnt ? x.durSum / x.durCnt : 0;
         return {
           _search: tn,
           sortVals: [tn, x.g, x.w, wr, ad],
           cells: [
-            `<b>${esc(tn)}</b>`,
+            `<span style="display:inline-flex;align-items:center;gap:6px">${leagueLogoHtml(trObj)}<b>${esc(tn)}</b></span>`,
             x.g,
             `${x.w}W - ${x.g - x.w}L`,
             `<span class="${wrCls(wr)}">${wr.toFixed(1)}%</span>`,
@@ -690,7 +691,7 @@
       h2hHtml = `
         <div class="es-stat-section">
           <div class="es-stat-sec-head">
-            <h3>⚔️ ${en ? "Head-to-Head Analysis" : "Phân tích đối đầu"}: <span style="color:var(--yellow)">${esc(team.name)}</span> vs <span style="color:#f87171">${esc(oppTeam.name)}</span></h3>
+            <h3 style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">⚔️ ${en ? "Head-to-Head Analysis" : "Phân tích đối đầu"}: ${teamLogoHtml(team, "sm")}<span style="color:var(--yellow)">${esc(team.name)}</span> vs ${teamLogoHtml(oppTeam, "sm")}<span style="color:#f87171">${esc(oppTeam.name)}</span></h3>
             <span class="es-stat-badge">${hN} ${en ? "games" : "ván"}</span>
           </div>
           ${
@@ -745,10 +746,10 @@
 
       <!-- Team Overview Banner + 8 KPIs -->
       <div class="es-stat-hero-head">
-        <span class="es-team-badge" style="height:46px;min-width:60px;font-size:15px">${esc(team.code)}</span>
+        ${teamLogoHtml(team, "lg")}
         <div>
           <div style="font-size:20px;font-weight:900;color:var(--yellow)">${esc(team.name)}</div>
-          <div style="font-size:12px;color:var(--muted);font-weight:700">${esc(team.region)} · ${totalG} ${en ? "games in current scope" : "ván đấu trong phạm vi đang xem"}</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700">${esc(team.region)} · ${esc(team.code)} · ${totalG} ${en ? "games in current scope" : "ván đấu trong phạm vi đang xem"}</div>
         </div>
       </div>
 
@@ -870,7 +871,7 @@
 
   /* ==================== 2. HERO STAT VIEW ==================== */
   function renderHeroStatView(ctx, fMatches, fGames) {
-    const { esports, state, isEn, hName, hImg, computeHeroStats, openHeroDetail, onJumpTeamStat } = ctx;
+    const { esports, state, isEn, hName, hImg, teamLogoHtml, leagueLogoHtml, computeHeroStats, openHeroDetail, onJumpTeamStat } = ctx;
     const en = isEn();
     const main = document.getElementById("esMain");
 
@@ -979,7 +980,7 @@
     const teamCell = (tid) => {
       const tm = teamMap[tid];
       if (!tm) return `#${tid}`;
-      return `<div class="es-mini-left es-jump-team" data-tmid="${tid}" style="cursor:pointer"><span class="es-team-badge" style="min-width:38px;height:24px;font-size:10.5px">${esc(tm.code)}</span><span>${esc(tm.name)}</span></div>`;
+      return `<div class="es-mini-left es-jump-team" data-tmid="${tid}" style="cursor:pointer">${teamLogoHtml(tm, "sm")}<span>${esc(tm.name)}</span></div>`;
     };
 
     // Lane breakdown rows
@@ -1070,13 +1071,13 @@
                 return `
                   <div class="es-rec-card ${won ? "es-hgame--win" : "es-hgame--lose"}">
                     <div class="es-rec-card__meta">
-                      <b style="color:var(--gold)">${esc(t.name || "")}</b>
+                      <b style="color:var(--gold);display:inline-flex;align-items:center;gap:5px">${leagueLogoHtml(t)}${esc(t.name || "")}</b>
                       <span>${esc(m.stage || "")} · ${esc(m.date || "")} · ${en ? `Game ${g.g}` : `Ván ${g.g}`}</span>
                     </div>
                     <div class="es-rec-card__teams">
-                      <span class="side-blue">${esc(bt)} ${bWon ? "🏆" : ""}</span>
+                      <span class="side-blue" style="display:inline-flex;align-items:center;gap:5px">${teamLogoHtml(teamMap[g.bt], "sm")}${esc(bt)} ${bWon ? "🏆" : ""}</span>
                       <span style="color:var(--muted)">vs</span>
-                      <span class="side-red">${esc(rt)} ${!bWon ? "🏆" : ""}</span>
+                      <span class="side-red" style="display:inline-flex;align-items:center;gap:5px">${teamLogoHtml(teamMap[g.rt], "sm")}${esc(rt)} ${!bWon ? "🏆" : ""}</span>
                     </div>
                     <div class="es-rec-card__heroes">
                       <span class="es-sig-chip"><img src="${hImg(heroSt.slug)}">${esc(hName(heroSt.slug))} (${isBlue ? (en ? "Blue" : "Xanh") : (en ? "Red" : "Đỏ")})</span>
