@@ -23,6 +23,123 @@
   const pct = (num, den, dec = 1) => (den ? ((num / den) * 100).toFixed(dec) + "%" : "—");
   const wrCls = (wr) => (wr >= 55 ? "wr-hi" : wr >= 47 ? "wr-mid" : "wr-lo");
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const normText = (s) =>
+    String(s ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .toLowerCase();
+
+  /* ---------- Reusable Searchable Combobox (Hero / Team) ---------- */
+  function mountSearchCombo(container, opts) {
+    const { items, value, placeholder, allowClear, clearLabel, isActive, onSelect, emptyText } = opts;
+    const selected = items.find((it) => String(it.value) === String(value));
+    const displayVal = selected ? selected.label : "";
+
+    container.innerHTML = `
+      <div class="es-combo">
+        <div class="es-combo__box">
+          <span class="es-combo__ico" aria-hidden="true">🔍</span>
+          <input type="text" class="es-combo__inp${isActive ? " is-active" : ""}" value="${esc(displayVal)}" placeholder="${esc(placeholder)}" autocomplete="off" spellcheck="false">
+          ${allowClear && value !== "ALL" ? `<button type="button" class="es-combo__clr" title="${esc(clearLabel || "Clear")}">✕</button>` : ""}
+        </div>
+        <div class="es-combo__menu hidden"></div>
+      </div>
+    `;
+
+    const inp = container.querySelector(".es-combo__inp");
+    const menu = container.querySelector(".es-combo__menu");
+    const clr = container.querySelector(".es-combo__clr");
+    let hlIdx = -1;
+    let currentList = [];
+
+    function renderMenu(query) {
+      const nq = normText(query.trim());
+      currentList = nq
+        ? items.filter((it) => normText(it.search || it.label).includes(nq))
+        : items;
+      if (allowClear && (!nq || normText(clearLabel).includes(nq))) {
+        currentList = [{ value: "ALL", label: clearLabel, sub: "", iconHtml: "" }, ...currentList];
+      }
+      hlIdx = currentList.length ? 0 : -1;
+
+      if (!currentList.length) {
+        menu.innerHTML = `<div class="es-combo__empty">${esc(emptyText || "Không tìm thấy kết quả")}</div>`;
+      } else {
+        menu.innerHTML = currentList
+          .slice(0, 40)
+          .map(
+            (it, idx) => `
+            <div class="es-combo__opt${String(it.value) === String(value) ? " is-sel" : ""}${idx === hlIdx ? " is-hl" : ""}" data-cidx="${idx}">
+              <div class="es-combo__opt-l">${it.iconHtml || ""}<span>${esc(it.label)}</span></div>
+              ${it.sub ? `<span class="es-combo__opt-r">${esc(it.sub)}</span>` : ""}
+            </div>`
+          )
+          .join("");
+      }
+      menu.classList.remove("hidden");
+    }
+
+    function pick(it) {
+      if (!it) return;
+      menu.classList.add("hidden");
+      onSelect(it.value);
+    }
+
+    inp.addEventListener("focus", () => {
+      inp.select();
+      renderMenu("");
+    });
+    inp.addEventListener("input", () => renderMenu(inp.value));
+    inp.addEventListener("keydown", (e) => {
+      if (menu.classList.contains("hidden")) return;
+      const max = Math.min(currentList.length, 40) - 1;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        hlIdx = hlIdx < max ? hlIdx + 1 : 0;
+        updateHl();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        hlIdx = hlIdx > 0 ? hlIdx - 1 : max;
+        updateHl();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (hlIdx >= 0 && currentList[hlIdx]) pick(currentList[hlIdx]);
+      } else if (e.key === "Escape") {
+        menu.classList.add("hidden");
+        inp.value = displayVal;
+        inp.blur();
+      }
+    });
+    inp.addEventListener("blur", () => {
+      setTimeout(() => {
+        menu.classList.add("hidden");
+        inp.value = displayVal;
+      }, 140);
+    });
+
+    function updateHl() {
+      menu.querySelectorAll(".es-combo__opt").forEach((el, idx) => {
+        el.classList.toggle("is-hl", idx === hlIdx);
+        if (idx === hlIdx) el.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    menu.addEventListener("mousedown", (e) => {
+      const optEl = e.target.closest(".es-combo__opt");
+      if (!optEl) return;
+      e.preventDefault();
+      pick(currentList[Number(optEl.dataset.cidx)]);
+    });
+
+    if (clr) {
+      clr.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        onSelect("ALL");
+      });
+    }
+  }
 
   /* ---------- Full-table Sortable Modal ("Xem tất cả (N)") ---------- */
   function openFullTableModal(title, columns, rows, defaultSortIdx = 1, defaultDir = "desc") {
@@ -722,25 +839,12 @@
       <!-- Selector Bar -->
       <div class="es-stat-selector">
         <div class="es-dd">
-          <label class="es-dd__label" for="selStatTeam">${en ? "Select Team" : "Chọn đội tuyển"}</label>
-          <select id="selStatTeam" class="es-dd__sel is-active" style="max-width:300px">
-            ${teamsSorted
-              .map(
-                (t) =>
-                  `<option value="${t.id}"${t.id === team.id ? " selected" : ""}>${esc(t.code)} · ${esc(t.name)} (${esc(t.region)} · ${teamGamesCnt[t.id]}G)</option>`
-              )
-              .join("")}
-          </select>
+          <label class="es-dd__label">${en ? "Search Team" : "Tìm & Chọn đội tuyển"}</label>
+          <div id="cbStatTeam"></div>
         </div>
         <div class="es-dd">
-          <label class="es-dd__label" for="selStatOpp">${en ? "Opponent (Head-to-Head)" : "Đội đối thủ (Đối đầu)"}</label>
-          <select id="selStatOpp" class="es-dd__sel${oppTeam ? " is-active" : ""}" style="max-width:280px">
-            <option value="ALL">${en ? "All Opponents" : "Tất cả đối thủ"}</option>
-            ${teamsSorted
-              .filter((t) => t.id !== team.id)
-              .map((t) => `<option value="${t.id}"${oppTeam && t.id === oppTeam.id ? " selected" : ""}>${esc(t.code)} · ${esc(t.name)} (${esc(t.region)})</option>`)
-              .join("")}
-          </select>
+          <label class="es-dd__label">${en ? "Opponent (Head-to-Head)" : "Tìm đội đối thủ (Đối đầu)"}</label>
+          <div id="cbStatOpp"></div>
         </div>
       </div>
 
@@ -834,15 +938,39 @@
       </div>
     `;
 
-    // Wire events
-    document.getElementById("selStatTeam").addEventListener("change", (e) => {
-      state.statTeamId = Number(e.target.value);
-      state.statOppTeamId = "ALL";
-      renderTeamStatView(ctx, fMatches, fGames);
+    // Wire searchable team comboboxes & events
+    const teamComboItems = teamsSorted.map((t) => ({
+      value: t.id,
+      label: `${t.code} · ${t.name}`,
+      sub: `${t.region} · ${teamGamesCnt[t.id]}G`,
+      search: `${t.code} ${t.name} ${t.region}`,
+      iconHtml: teamLogoHtml(t, "sm"),
+    }));
+    mountSearchCombo(document.getElementById("cbStatTeam"), {
+      items: teamComboItems,
+      value: team.id,
+      placeholder: en ? "Search team name or code..." : "Gõ tên hoặc mã đội (VD: SGP, BAC)...",
+      allowClear: false,
+      isActive: true,
+      emptyText: en ? "No matching team" : "Không tìm thấy đội tuyển",
+      onSelect: (val) => {
+        state.statTeamId = Number(val);
+        state.statOppTeamId = "ALL";
+        renderTeamStatView(ctx, fMatches, fGames);
+      },
     });
-    document.getElementById("selStatOpp").addEventListener("change", (e) => {
-      state.statOppTeamId = e.target.value === "ALL" ? "ALL" : Number(e.target.value);
-      renderTeamStatView(ctx, fMatches, fGames);
+    mountSearchCombo(document.getElementById("cbStatOpp"), {
+      items: teamComboItems.filter((it) => it.value !== team.id),
+      value: oppTeam ? oppTeam.id : "ALL",
+      placeholder: en ? "All Opponents (type to search)..." : "Tất cả đối thủ (gõ để tìm)...",
+      allowClear: true,
+      clearLabel: en ? "All Opponents" : "Tất cả đối thủ",
+      isActive: Boolean(oppTeam),
+      emptyText: en ? "No matching opponent" : "Không tìm thấy đội đối thủ",
+      onSelect: (val) => {
+        state.statOppTeamId = val === "ALL" ? "ALL" : Number(val);
+        renderTeamStatView(ctx, fMatches, fGames);
+      },
     });
     main.querySelectorAll(".es-rcard").forEach((btn) =>
       btn.addEventListener("click", () => {
@@ -1096,12 +1224,8 @@
       <!-- Selector Bar -->
       <div class="es-stat-selector">
         <div class="es-dd">
-          <label class="es-dd__label" for="selStatHero">${en ? "Select Hero" : "Chọn tướng"}</label>
-          <select id="selStatHero" class="es-dd__sel is-active" style="max-width:260px">
-            ${allHeroStats
-              .map((h) => `<option value="${esc(h.slug)}"${h.slug === heroSt.slug ? " selected" : ""}>${esc(hName(h.slug))} (${h.picks}P · ${h.bans}B)</option>`)
-              .join("")}
-          </select>
+          <label class="es-dd__label">${en ? "Search Hero" : "Tìm & Chọn tướng"}</label>
+          <div id="cbStatHero"></div>
         </div>
         <div class="es-dd">
           <label class="es-dd__label" for="selStatHeroLane">${en ? "Role / Lane" : "Vai trò / Đường"}</label>
@@ -1111,14 +1235,8 @@
           </select>
         </div>
         <div class="es-dd">
-          <label class="es-dd__label" for="selStatOppHero">${en ? "Opponent Hero" : "Tướng đối thủ"}</label>
-          <select id="selStatOppHero" class="es-dd__sel${state.statOppHeroSlug !== "ALL" ? " is-active" : ""}" style="max-width:240px">
-            <option value="ALL">${en ? "All Opponents" : "Tất cả đối thủ"}</option>
-            ${allHeroStats
-              .filter((h) => h.slug !== heroSt.slug)
-              .map((h) => `<option value="${esc(h.slug)}"${state.statOppHeroSlug === h.slug ? " selected" : ""}>${esc(hName(h.slug))}</option>`)
-              .join("")}
-          </select>
+          <label class="es-dd__label">${en ? "Opponent Hero" : "Tìm tướng đối thủ"}</label>
+          <div id="cbStatOppHero"></div>
         </div>
         <div style="margin-left:auto;display:flex;gap:8px;align-items:flex-end;margin-top:12px">
           <button type="button" id="btnHeroAllGames" class="btn" style="padding:7px 12px;font-size:12px">📋 ${en ? "All Games" : "Tất cả ván đấu"}</button>
@@ -1197,20 +1315,47 @@
       </div>
     `;
 
-    // Wire events
-    document.getElementById("selStatHero").addEventListener("change", (e) => {
-      state.statHeroSlug = e.target.value;
-      state.statOppHeroSlug = "ALL";
-      state.expandMatchupGames = false;
-      renderHeroStatView(ctx, fMatches, fGames);
+    // Wire searchable hero comboboxes & events
+    const heroComboItems = allHeroStats.map((h) => {
+      const hm = ctx.heroes[h.slug] || {};
+      return {
+        value: h.slug,
+        label: hName(h.slug),
+        sub: `${h.picks}P · ${h.bans}B`,
+        search: `${hName(h.slug)} ${hm.name_vi || ""} ${hm.name_en || ""} ${h.slug}`,
+        iconHtml: `<img src="${hImg(h.slug)}" alt="">`,
+      };
+    });
+    mountSearchCombo(document.getElementById("cbStatHero"), {
+      items: heroComboItems,
+      value: heroSt.slug,
+      placeholder: en ? "Type hero name..." : "Gõ tên tướng (VD: Rouie, Lauriel)...",
+      allowClear: false,
+      isActive: true,
+      emptyText: en ? "No matching hero" : "Không tìm thấy tướng",
+      onSelect: (val) => {
+        state.statHeroSlug = val;
+        state.statOppHeroSlug = "ALL";
+        state.expandMatchupGames = false;
+        renderHeroStatView(ctx, fMatches, fGames);
+      },
+    });
+    mountSearchCombo(document.getElementById("cbStatOppHero"), {
+      items: heroComboItems.filter((it) => it.value !== heroSt.slug),
+      value: state.statOppHeroSlug,
+      placeholder: en ? "All Opponents (type to search)..." : "Tất cả đối thủ (gõ để tìm)...",
+      allowClear: true,
+      clearLabel: en ? "All Opponents" : "Tất cả đối thủ",
+      isActive: state.statOppHeroSlug !== "ALL",
+      emptyText: en ? "No matching hero" : "Không tìm thấy tướng",
+      onSelect: (val) => {
+        state.statOppHeroSlug = val;
+        state.expandMatchupGames = false;
+        renderHeroStatView(ctx, fMatches, fGames);
+      },
     });
     document.getElementById("selStatHeroLane").addEventListener("change", (e) => {
       state.statHeroLane = e.target.value;
-      renderHeroStatView(ctx, fMatches, fGames);
-    });
-    document.getElementById("selStatOppHero").addEventListener("change", (e) => {
-      state.statOppHeroSlug = e.target.value;
-      state.expandMatchupGames = false;
       renderHeroStatView(ctx, fMatches, fGames);
     });
     document.getElementById("btnHeroAllGames").addEventListener("click", () => openHeroDetail(heroSt, fGames));
