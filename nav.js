@@ -18,6 +18,11 @@
     },
   };
 
+  const FOOTER_I18N = {
+    vi: 'Công cụ cộng đồng của <b>AoV Tactics &amp; Guides (ATG)</b>. Ảnh tướng, trang bị, ngọc, phù hiệu và phụ trợ thuộc bản quyền Garena / Tencent, lấy trực tiếp từ <a href="https://github.com/tienanhkz/ATG-Repository" target="_blank" rel="noopener">ATG-Repository</a> (máy chủ Việt Nam). Phương án tự động lưu trên trình duyệt của bạn.',
+    en: 'Community tool by <b>AoV Tactics &amp; Guides (ATG)</b>. Hero, equipment, arcana, enchantment, and talent assets belong to Garena / Tencent, served directly from <a href="https://github.com/tienanhkz/ATG-Repository" target="_blank" rel="noopener">ATG-Repository</a> (Vietnam server). Presets are saved locally in your browser.',
+  };
+
   function applyNavLang() {
     const lang = window.ATG_LANG;
     const dict = NAV_I18N[lang];
@@ -34,6 +39,10 @@
       btn.innerHTML = lang === "vi" ? "🌐 <b>VI</b> / EN" : "🌐 VI / <b>EN</b>";
       btn.title = lang === "vi" ? "Switch to English (AVIX i18n)" : "Chuyển sang Tiếng Việt (AVIX i18n)";
     }
+    document.querySelectorAll("footer.foot").forEach((f) => {
+      f.removeAttribute("style");
+      f.innerHTML = FOOTER_I18N[lang] || FOOTER_I18N.vi;
+    });
   }
 
   window.atgSetLang = (lang) => {
