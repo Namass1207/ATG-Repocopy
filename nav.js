@@ -43,6 +43,13 @@
     window.dispatchEvent(new CustomEvent("atg-lang-change", { detail: { lang: window.ATG_LANG } }));
   };
 
+  // Add "Developing" sub-label directly under Ban/Pick nav item across all pages
+  document.querySelectorAll('.atg-nav__link[href*="banpick.html"]').forEach((el) => {
+    if (el.classList.contains("atg-nav__link--dev")) return;
+    el.classList.add("atg-nav__link--dev");
+    el.innerHTML = `<span class="atg-nav__dev-main">🎯 Ban/Pick</span><span class="atg-nav__dev-sub">Developing</span>`;
+  });
+
   // Inject VI/EN toggle button into .atg-nav__inner
   const navInner = document.querySelector(".atg-nav__inner");
   if (navInner && !document.getElementById("atgLangBtn")) {

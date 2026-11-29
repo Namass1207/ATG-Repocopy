@@ -163,6 +163,32 @@
   opacity: 1;
 }
 
+.atg-nav__link--dev {
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1.05;
+  height: 36px;
+  padding: 2px 13px;
+}
+.atg-nav__dev-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.atg-nav__dev-sub {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #FFE15A;
+  opacity: 0.88;
+}
+.atg-nav__link.active .atg-nav__dev-sub {
+  color: #141414;
+  opacity: 0.75;
+}
+
 .soon-tag {
   font-size: 10px;
   font-weight: 900;
