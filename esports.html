@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./nav.css">
   <script src="./nav.js" defer></script>
+  <script src="./esports-stats.js?v=20261129a" defer></script>
   <style>
     /* ==================== ESPORTS DATA STYLES ==================== */
     .es-kpis{
@@ -240,10 +241,88 @@
     .es-tag-lose{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.4)}
     .es-tag-ban{background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}
 
+    /* Deep Team & Hero Stat Views */
+    .es-stat-selector{
+      display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;
+      padding:12px;border-radius:12px;background:#141414;border:1px solid #2c2c2c;margin-bottom:14px;
+    }
+    .es-stat-hero-head{
+      display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;
+    }
+    .es-mini-kpis{display:grid;gap:8px;margin-bottom:14px}
+    .es-mini-kpis--5{grid-template-columns:repeat(5,1fr)}
+    .es-mini-kpis--6{grid-template-columns:repeat(6,1fr)}
+    .es-mini-kpis--8{grid-template-columns:repeat(4,1fr)}
+    .es-mkpi__sub{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px}
+    .es-stat-section{margin-top:16px}
+    .es-stat-sec-head{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;
+    }
+    .es-stat-sec-head h3{margin:0;font-size:14.5px;font-weight:900;color:var(--ink)}
+    .es-stat-badge{
+      padding:3px 9px;border-radius:999px;background:#231f14;border:1px solid rgba(255,225,90,.4);
+      color:var(--yellow);font-size:11.5px;font-weight:900;
+    }
+    .es-stat-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .es-stat-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .es-stat-box{
+      background:#151515;border:1px solid #2b2b2b;border-radius:12px;padding:12px;
+      display:flex;flex-direction:column;gap:8px;min-width:0;
+    }
+    .es-stat-box__head{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;
+    }
+    .es-stat-box__head h4{
+      margin:0;font-size:12px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;
+    }
+    .es-stat-box__cnt{font-size:11px;color:var(--muted);font-weight:700}
+    .es-stat-tbl{min-width:0 !important;font-size:12.5px}
+    .es-stat-tbl th{padding:7px 8px;font-size:10.5px}
+    .es-stat-tbl td{padding:7px 8px}
+    .es-stat-tbl th.sortable{cursor:pointer;user-select:none}
+    .es-stat-tbl th.sortable:hover,.es-stat-tbl th.is-sorted{color:var(--yellow)}
+    .es-empty-mini{
+      padding:16px 12px;text-align:center;font-size:12.5px;color:var(--muted);font-weight:700;
+      background:#121212;border:1px dashed #2e2e2e;border-radius:10px;
+    }
+    /* Radar Profile */
+    .es-radar-layout{
+      display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:center;
+      background:#151515;border:1px solid #2b2b2b;border-radius:12px;padding:14px;
+    }
+    .es-radar-wrap{display:flex;justify-content:center;align-items:center}
+    .es-radar-svg{width:100%;max-width:330px;height:auto}
+    .es-radar-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .es-rcard{
+      text-align:left;background:#1a1a1a;border:1px solid #2e2e2e;border-radius:10px;padding:10px 11px;
+      cursor:pointer;transition:all .15s;color:var(--ink);font:inherit;
+    }
+    .es-rcard:hover{border-color:var(--gold)}
+    .es-rcard.active{border-color:var(--yellow);background:#231f14}
+    .es-rcard__top{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:900;color:var(--gold);text-transform:uppercase}
+    .es-rcard__top b{font-size:15px}
+    .es-rcard__top small{font-size:10px;color:var(--muted)}
+    .es-rcard__val{font-size:16px;font-weight:900;color:var(--ink);margin:4px 0 2px}
+    .es-rcard__sub{font-size:11px;color:var(--muted);font-weight:700}
+    /* Recommended Match Cards */
+    .es-rec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .es-rec-card{
+      background:#151515;border:1px solid #2c2c2c;border-radius:10px;padding:10px 12px;
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .es-rec-card__meta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);font-weight:700;flex-wrap:wrap}
+    .es-rec-card__teams{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900}
+    .es-rec-card__heroes{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+    @media (max-width:1040px){
+      .es-stat-grid-3{grid-template-columns:1fr 1fr}
+      .es-radar-layout{grid-template-columns:1fr}
+    }
     @media (max-width:900px){
       .es-kpis{grid-template-columns:repeat(2,1fr)}
-      .es-modal-kpis{grid-template-columns:repeat(2,1fr)}
-      .es-game-row,.es-hgame__drafts{grid-template-columns:1fr}
+      .es-modal-kpis,.es-mini-kpis--5,.es-mini-kpis--6,.es-mini-kpis--8{grid-template-columns:repeat(2,1fr)}
+      .es-game-row,.es-hgame__drafts,.es-stat-grid-2,.es-stat-grid-3,.es-rec-grid{grid-template-columns:1fr}
+      .es-radar-cards{grid-template-columns:repeat(2,1fr)}
       .es-modal-grid{grid-template-columns:1fr}
     }
     @media (max-width:640px){
@@ -301,8 +380,10 @@
     <div class="es-bar">
       <div class="es-cascade" id="tournCascade"></div>
       <div class="es-view-tabs" id="viewTabs">
-        <button class="es-pill active" data-view="heroes" id="tabHeroes">⚔️ Thống kê Tướng</button>
-        <button class="es-pill" data-view="teams" id="tabTeams">🏆 Đội tuyển</button>
+        <button class="es-pill active" data-view="heroes" id="tabHeroes">⚔️ Meta Tướng</button>
+        <button class="es-pill" data-view="hero-stat" id="tabHeroStat">🎯 Stat Tướng</button>
+        <button class="es-pill" data-view="teams" id="tabTeams">🏆 BXH Elo</button>
+        <button class="es-pill" data-view="team-stat" id="tabTeamStat">📊 Stat Đội</button>
         <button class="es-pill" data-view="matches" id="tabMatches">📋 Lịch sử Draft</button>
       </div>
     </div>
@@ -995,12 +1076,21 @@
           <td>${s.picks ? `<span class="${wrClass(s.wr)}">${s.wr.toFixed(1)}%</span> <small style="color:var(--muted)">(${s.wins}W-${s.picks - s.wins}L)</small>` : "—"}</td>
           <td><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></td>
           <td style="white-space:nowrap">
-            <button type="button" class="es-act-btn" data-detail="${s.slug}">${en ? "Details" : "Chi tiết"}</button>
+            <button type="button" class="es-act-btn" data-hstat="${s.slug}">📊 Stat</button>
+            <button type="button" class="es-act-btn" data-detail="${s.slug}">${en ? "Games" : "Ván đấu"}</button>
             <a class="es-act-btn" href="./index.html?hero=${encodeURIComponent(s.slug)}" target="_blank" rel="noopener">Build</a>
           </td>
         `;
         tr.addEventListener("click", (e) => {
           if (e.target.closest("a")) return;
+          if (e.target.closest("[data-hstat]")) {
+            state.statHeroSlug = s.slug;
+            state.statOppHeroSlug = "ALL";
+            state.view = "hero-stat";
+            renderAll();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            return;
+          }
           openHeroDetail(s, fGames);
         });
         tbody.appendChild(tr);
@@ -1120,14 +1210,27 @@
                   <div class="es-tstat"><small>${en ? "Blue / Red" : "Xanh / Đỏ"}</small><b><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></b></div>
                   <div class="es-tstat"><small>${en ? "Avg Time" : "TB Ván"}</small><b>${avgD}</b></div>
                 </div>
-                <div class="es-sig-row">
-                  ${sigs.map(([sl, v]) => `<span class="es-sig-chip" title="${esc(hName(sl))}"><img src="${hImg(sl)}">${v.p}G · ${Math.round((v.w / v.p) * 100)}%</span>`).join("")}
+                <div class="es-sig-row" style="justify-content:space-between">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    ${sigs.map(([sl, v]) => `<span class="es-sig-chip" title="${esc(hName(sl))}"><img src="${hImg(sl)}">${v.p}G · ${Math.round((v.w / v.p) * 100)}%</span>`).join("")}
+                  </div>
+                  <button type="button" class="es-act-btn es-open-tstat" data-tmid="${t.id}">📊 ${en ? "Team Stat" : "Stat đội"}</button>
                 </div>
               </div>
             `;
           }).join("")}
         </div>
       `;
+
+      main.querySelectorAll(".es-open-tstat").forEach((b) =>
+        b.addEventListener("click", () => {
+          state.statTeamId = Number(b.dataset.tmid);
+          state.statOppTeamId = "ALL";
+          state.view = "team-stat";
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        })
+      );
 
       document.getElementById("btnToggleEloFormula")?.addEventListener("click", () => {
         state.showFormula = !state.showFormula;
@@ -1324,8 +1427,10 @@
 
     function renderAll() {
       const en = isEn();
-      document.getElementById("tabHeroes").textContent = en ? "⚔️ Hero Meta" : "⚔️ Thống kê Tướng";
-      document.getElementById("tabTeams").textContent = en ? "🏆 Elo & Pro Teams" : "🏆 BXH Elo & Đội tuyển";
+      document.getElementById("tabHeroes").textContent = en ? "⚔️ Hero Meta" : "⚔️ Meta Tướng";
+      document.getElementById("tabHeroStat").textContent = en ? "🎯 Hero Stat" : "🎯 Stat Tướng";
+      document.getElementById("tabTeams").textContent = en ? "🏆 Elo Ranking" : "🏆 BXH Elo";
+      document.getElementById("tabTeamStat").textContent = en ? "📊 Team Stat" : "📊 Stat Đội";
       document.getElementById("tabMatches").textContent = en ? "📋 Match Drafts" : "📋 Lịch sử Draft";
 
       renderTournamentCascade(en);
@@ -1336,8 +1441,37 @@
 
       const { fMatches, fGames } = getFilteredData();
       renderKpis(fMatches, fGames);
+
+      const statCtx = {
+        esports: state.esports,
+        heroes: state.heroes,
+        eloResult: state.eloResult,
+        state,
+        isEn,
+        hName,
+        hImg,
+        computeHeroStats,
+        openHeroDetail,
+        onJumpHeroStat: (slug) => {
+          state.statHeroSlug = slug;
+          state.statOppHeroSlug = "ALL";
+          state.view = "hero-stat";
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        },
+        onJumpTeamStat: (tmid) => {
+          state.statTeamId = tmid;
+          state.statOppTeamId = "ALL";
+          state.view = "team-stat";
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        },
+      };
+
       if (state.view === "heroes") renderHeroesView(fGames);
+      else if (state.view === "hero-stat") window.ATG_ESPORTS_STATS?.renderHeroStatView(statCtx, fMatches, fGames);
       else if (state.view === "teams") renderTeamsView(fMatches, fGames);
+      else if (state.view === "team-stat") window.ATG_ESPORTS_STATS?.renderTeamStatView(statCtx, fMatches, fGames);
       else renderMatchesView(fMatches, fGames);
     }
 
