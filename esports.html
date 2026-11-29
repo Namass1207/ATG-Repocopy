@@ -181,10 +181,6 @@
     }
     .es-team-name{font-size:15px;font-weight:900;color:var(--ink)}
     .es-team-reg{font-size:11px;color:var(--muted);font-weight:700}
-    .es-team-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-    .es-tstat{background:#1d1d1d;border:1px solid #2b2b2b;border-radius:8px;padding:6px 8px;text-align:center}
-    .es-tstat small{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}
-    .es-tstat b{font-size:13.5px;color:var(--ink)}
     .es-sig-chip{
       display:inline-flex;align-items:center;gap:5px;padding:3px 7px 3px 3px;border-radius:8px;
       background:#1f1f1f;border:1px solid #2f2f2f;font-size:11px;font-weight:700;color:var(--ink);
@@ -1178,7 +1174,7 @@
       const teamStats = new Map();
       state.esports.teams.forEach((t) => {
         teamStats.set(t.id, {
-          ...t, gW: 0, gL: 0, bW: 0, bG: 0, rW: 0, rG: 0, durSum: 0, durCnt: 0,
+          ...t, gW: 0, gL: 0,
         });
       });
 
@@ -1188,14 +1184,10 @@
         const bWon = g.wt && g.wt === g.bt;
         const rWon = g.wt && g.wt === g.rt;
         if (bt) {
-          bt.bG++;
-          if (bWon) { bt.gW++; bt.bW++; } else if (rWon) bt.gL++;
-          if (g.dur > 0) { bt.durSum += g.dur; bt.durCnt++; }
+          if (bWon) bt.gW++; else if (rWon) bt.gL++;
         }
         if (rt) {
-          rt.rG++;
-          if (rWon) { rt.gW++; rt.rW++; } else if (bWon) rt.gL++;
-          if (g.dur > 0) { rt.durSum += g.dur; rt.durCnt++; }
+          if (rWon) rt.gW++; else if (bWon) rt.gL++;
         }
       }
 
@@ -1243,9 +1235,6 @@
         </div>
         <div class="es-team-grid">
           ${list.map((t, idx) => {
-            const bWr = t.bG ? `${((t.bW / t.bG) * 100).toFixed(0)}%` : "—";
-            const rWr = t.rG ? `${((t.rW / t.rG) * 100).toFixed(0)}%` : "—";
-            const avgD = t.durCnt ? fmtDur(t.durSum / t.durCnt) : "—";
             const deltaHtml = Math.abs(t.delta) >= 0.05
               ? `<span class="es-elo-delta ${t.delta >= 0 ? "es-elo-delta--pos" : "es-elo-delta--neg"}">${t.delta >= 0 ? "+" : ""}${t.delta.toFixed(1)}</span>`
               : "";
@@ -1263,11 +1252,6 @@
                   <div style="text-align:right;flex-shrink:0">
                     <span class="es-elo-badge">${t.elo.toFixed(2)}</span>${deltaHtml}
                   </div>
-                </div>
-                <div class="es-team-stats">
-                  <div class="es-tstat"><small>${en ? "Game WR" : "Tỷ lệ ván"}</small><b class="${wrClass(t.wr)}">${t.wr.toFixed(1)}%</b></div>
-                  <div class="es-tstat"><small>${en ? "Blue / Red" : "Xanh / Đỏ"}</small><b><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></b></div>
-                  <div class="es-tstat"><small>${en ? "Avg Time" : "TB Ván"}</small><b>${avgD}</b></div>
                 </div>
                 <div style="display:flex;justify-content:flex-end">
                   <button type="button" class="es-act-btn es-open-tstat" data-tmid="${t.id}">📊 ${en ? "Team Stat" : "Stat đội"}</button>
