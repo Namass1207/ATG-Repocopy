@@ -66,6 +66,7 @@
       font-size:11px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;
     }
     .es-table td{padding:9px 10px;border-bottom:1px solid #252525;vertical-align:middle}
+    .es-table tbody tr{cursor:pointer;transition:background .12s}
     .es-table tbody tr:hover{background:#24231d}
     .es-hero-cell{display:flex;align-items:center;gap:10px}
     .es-hero-cell img{width:38px;height:38px;border-radius:9px;object-fit:cover;border:1.5px solid var(--line);flex-shrink:0}
@@ -171,17 +172,40 @@
     .es-win-tag{font-size:10px;font-weight:900;padding:1px 6px;border-radius:5px;background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.4)}
 
     /* Detail Modal */
-    .es-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .es-modal-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+    .es-mkpi{background:#161616;border:1px solid var(--line);border-radius:9px;padding:8px 10px;text-align:center}
+    .es-mkpi small{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}
+    .es-mkpi b{font-size:14.5px;color:var(--yellow)}
+    .es-modal-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px;border-bottom:1px solid #2b2b2b;padding-bottom:10px}
+    .es-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .es-modal-box{background:#161616;border:1px solid var(--line);border-radius:10px;padding:11px}
     .es-modal-box h4{margin:0 0 8px;font-size:12px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}
     .es-mini-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #242424;font-size:12.5px}
     .es-mini-row:last-child{border-bottom:0}
     .es-mini-left{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--ink)}
     .es-mini-left img{width:24px;height:24px;border-radius:6px;object-fit:cover}
+    .es-hgames-list{display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow-y:auto;padding-right:4px}
+    .es-hgame{
+      background:#151515;border:1px solid #2c2c2c;border-radius:10px;padding:10px 12px;
+      display:flex;flex-direction:column;gap:8px;
+    }
+    .es-hgame--win{border-left:3px solid #4ade80}
+    .es-hgame--lose{border-left:3px solid #f87171}
+    .es-hgame--ban{border-left:3px solid #f59e0b}
+    .es-hgame__top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+    .es-hgame__drafts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .es-hgame__side{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .es-hgame__side img{width:30px;height:30px;border-radius:6px;object-fit:cover;border:1.5px solid #383838}
+    .es-hgame__side img.hl{border:2px solid var(--yellow);box-shadow:0 0 10px rgba(255,225,90,.75);transform:scale(1.08)}
+    .es-tag-res{font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:5px}
+    .es-tag-win{background:rgba(34,197,94,.18);color:#4ade80;border:1px solid rgba(34,197,94,.4)}
+    .es-tag-lose{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.4)}
+    .es-tag-ban{background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}
 
     @media (max-width:900px){
       .es-kpis{grid-template-columns:repeat(2,1fr)}
-      .es-game-row{grid-template-columns:1fr}
+      .es-modal-kpis{grid-template-columns:repeat(2,1fr)}
+      .es-game-row,.es-hgame__drafts{grid-template-columns:1fr}
       .es-modal-grid{grid-template-columns:1fr}
     }
     @media (max-width:640px){
@@ -260,7 +284,7 @@
 
   <!-- Hero Esports Detail Modal -->
   <div id="esModal" class="modal-backdrop hidden">
-    <div class="modal" style="max-width:740px">
+    <div class="modal" style="max-width:960px">
       <div class="modal__header">
         <h3 class="modal__title" id="esModalTitle">Chi tiết tướng Esports</h3>
         <button id="btnCloseEsModal" class="btn icon-btn">✕</button>
@@ -622,58 +646,209 @@
       });
     }
 
-    function openHeroDetail(st) {
+    function openHeroDetail(st, fGames) {
       const en = isEn();
       const teamMap = Object.fromEntries(state.esports.teams.map((t) => [t.id, t]));
-      const topAllies = Object.entries(st.allies).filter(([, v]) => v.p >= 3).sort((a, b) => b[1].p - a[1].p).slice(0, 6);
-      const topMatchups = Object.entries(st.counters).filter(([, v]) => v.p >= 3).sort((a, b) => b[1].p - a[1].p).slice(0, 6);
-      const topTeams = Object.entries(st.teams).sort((a, b) => b[1].p - a[1].p).slice(0, 6);
+      const matchMap = Object.fromEntries(state.esports.matches.map((m) => [m.id, m]));
+      const tournMap = Object.fromEntries(state.esports.tournaments.map((t) => [t.id, t]));
 
-      document.getElementById("esModalTitle").textContent = `${hName(st.slug)} — Esports Meta`;
-      document.getElementById("esModalBody").innerHTML = `
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-          <img src="${hImg(st.slug)}" style="width:58px;height:58px;border-radius:12px;border:2px solid var(--yellow);object-fit:cover">
-          <div style="flex:1">
-            <div style="font-size:18px;font-weight:900;color:var(--yellow)">${esc(hName(st.slug))}</div>
-            <div style="font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px">
-              Presence: <b style="color:var(--ink)">${st.presence.toFixed(1)}%</b> ·
-              Pick: <b style="color:var(--ink)">${st.picks}</b> ·
-              Ban: <b style="color:var(--ink)">${st.bans}</b> ·
-              Winrate: <span class="${wrClass(st.wr)}">${st.wr.toFixed(1)}%</span>
+      // Collect every game where this hero was picked or banned in current filter scope
+      const heroGames = [];
+      const laneWins = [0, 0, 0, 0, 0];
+      let durSum = 0, durCnt = 0;
+
+      for (const g of fGames) {
+        const bIdx = (g.bp || []).indexOf(st.slug);
+        const rIdx = (g.rp || []).indexOf(st.slug);
+        const inBB = (g.bb || []).includes(st.slug);
+        const inRB = (g.rb || []).includes(st.slug);
+        if (bIdx < 0 && rIdx < 0 && !inBB && !inRB) continue;
+
+        const m = matchMap[g.mid] || {};
+        const t = tournMap[m.tid] || {};
+        let kind = "ban", side = "", laneIdx = -1, won = null, oppLaneHero = null, teamId = null;
+
+        if (bIdx >= 0) {
+          kind = "pick"; side = "blue"; laneIdx = bIdx;
+          won = g.wt ? g.wt === g.bt : null;
+          oppLaneHero = g.rp?.[bIdx] || null;
+          teamId = g.bt;
+          if (won) laneWins[bIdx]++;
+          if (g.dur > 0) { durSum += g.dur; durCnt++; }
+        } else if (rIdx >= 0) {
+          kind = "pick"; side = "red"; laneIdx = rIdx;
+          won = g.wt ? g.wt === g.rt : null;
+          oppLaneHero = g.bp?.[rIdx] || null;
+          teamId = g.rt;
+          if (won) laneWins[rIdx]++;
+          if (g.dur > 0) { durSum += g.dur; durCnt++; }
+        } else {
+          kind = "ban";
+          side = inBB ? "blue" : "red";
+          teamId = inBB ? g.bt : g.rt;
+        }
+
+        heroGames.push({ g, m, t, kind, side, laneIdx, won, oppLaneHero, teamId });
+      }
+      heroGames.sort((a, b) => (b.m.date || "").localeCompare(a.m.date || "") || b.g.mid - a.g.mid || b.g.g - a.g.g);
+
+      const topAllies = Object.entries(st.allies).filter(([, v]) => v.p >= 2).sort((a, b) => b[1].p - a[1].p).slice(0, 6);
+      const topMatchups = Object.entries(st.counters).filter(([, v]) => v.p >= 2).sort((a, b) => b[1].p - a[1].p).slice(0, 6);
+      const topTeams = Object.entries(st.teams).sort((a, b) => b[1].p - a[1].p).slice(0, 8);
+      const bWr = st.bluePicks ? `${((st.blueWins / st.bluePicks) * 100).toFixed(1)}%` : "—";
+      const rWr = st.redPicks ? `${((st.redWins / st.redPicks) * 100).toFixed(1)}%` : "—";
+      const avgDur = durCnt ? fmtDur(durSum / durCnt) : "—";
+
+      let activeModalTab = "games"; // default to full games list as requested!
+      let gameFilter = "pick"; // all | pick | ban | win | lose
+      let gameTeamQuery = "";
+
+      document.getElementById("esModalTitle").textContent = `${hName(st.slug)} — Esports Analytics`;
+      const body = document.getElementById("esModalBody");
+
+      function drawModalContent() {
+        const filteredGames = heroGames.filter((item) => {
+          if (gameFilter === "pick" && item.kind !== "pick") return false;
+          if (gameFilter === "ban" && item.kind !== "ban") return false;
+          if (gameFilter === "win" && !(item.kind === "pick" && item.won === true)) return false;
+          if (gameFilter === "lose" && !(item.kind === "pick" && item.won === false)) return false;
+          if (gameTeamQuery) {
+            const bCode = teamMap[item.g.bt]?.code || "";
+            const rCode = teamMap[item.g.rt]?.code || "";
+            const txt = `${bCode} ${rCode} ${item.t.name || ""} ${item.m.stage || ""}`.toLowerCase();
+            if (!txt.includes(gameTeamQuery.toLowerCase())) return false;
+          }
+          return true;
+        });
+
+        body.innerHTML = `
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <img src="${hImg(st.slug)}" style="width:60px;height:60px;border-radius:12px;border:2px solid var(--yellow);object-fit:cover">
+            <div style="flex:1;min-width:200px">
+              <div style="font-size:19px;font-weight:900;color:var(--yellow)">${esc(hName(st.slug))}</div>
+              <div style="font-size:12px;color:var(--gold);font-weight:700;margin-top:3px">
+                ${st.lanes.map((cnt, i) => cnt > 0 ? `${LANE_KEYS[i]}: ${cnt} ${en ? "G" : "ván"} (${Math.round((laneWins[i] / cnt) * 100)}%)` : "").filter(Boolean).join(" · ") || "—"}
+              </div>
             </div>
-            <div style="font-size:12px;color:var(--gold);margin-top:4px">
-              ${st.topLanes.map((l) => `${l.lane}: ${l.c}`).join(" · ") || "—"}
-            </div>
+            <a class="btn primary" href="./index.html?hero=${encodeURIComponent(st.slug)}" target="_blank" rel="noopener">⚔️ ${en ? "Open Build" : "Xem Build"}</a>
           </div>
-          <a class="btn primary" href="./index.html?hero=${encodeURIComponent(st.slug)}" target="_blank" rel="noopener">${en ? "Open Build" : "Xem Build"}</a>
-        </div>
-        <div class="es-modal-grid">
-          <div class="es-modal-box">
-            <h4>🤝 ${en ? "Most Played With (Allies)" : "Đồng đội hay đi cùng nhất"}</h4>
-            ${topAllies.length ? topAllies.map(([sl, v]) => {
-              const wr = (v.w / v.p) * 100;
-              return `<div class="es-mini-row"><span class="es-mini-left"><img src="${hImg(sl)}">${esc(hName(sl))}</span><span>${v.p} ${en ? "G" : "ván"} · <b class="${wrClass(wr)}">${wr.toFixed(0)}%</b></span></div>`;
-            }).join("") : `<div style="color:var(--muted);font-size:12px">—</div>`}
+
+          <div class="es-modal-kpis">
+            <div class="es-mkpi"><small>Presence</small><b>${st.presence.toFixed(1)}%</b></div>
+            <div class="es-mkpi"><small>${en ? "Picks / Bans" : "Chọn / Cấm"}</small><b>${st.picks} / <span style="color:#fca5a5">${st.bans}</span></b></div>
+            <div class="es-mkpi"><small>${en ? "Winrate" : "Tỷ lệ thắng"}</small><b class="${wrClass(st.wr)}">${st.picks ? st.wr.toFixed(1) + "%" : "—"}</b></div>
+            <div class="es-mkpi"><small>${en ? "Blue / Red WR" : "Xanh / Đỏ"}</small><b><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></b></div>
+            <div class="es-mkpi"><small>${en ? "Avg Duration" : "TB Ván"}</small><b>${avgDur}</b></div>
           </div>
-          <div class="es-modal-box">
-            <h4>⚔️ ${en ? "Most Faced (Opponents)" : "Đối thủ gặp nhiều nhất"}</h4>
-            ${topMatchups.length ? topMatchups.map(([sl, v]) => {
-              const wr = (v.w / v.p) * 100;
-              return `<div class="es-mini-row"><span class="es-mini-left"><img src="${hImg(sl)}">${esc(hName(sl))}</span><span>${v.p} ${en ? "G" : "ván"} · <b class="${wrClass(wr)}">${wr.toFixed(0)}%</b></span></div>`;
-            }).join("") : `<div style="color:var(--muted);font-size:12px">—</div>`}
+
+          <div class="es-modal-tabs">
+            <button type="button" class="es-pill${activeModalTab === "games" ? " active" : ""}" data-mtab="games">📋 ${en ? `All Games (${heroGames.length})` : `Tất cả ván đấu (${heroGames.length})`}</button>
+            <button type="button" class="es-pill${activeModalTab === "overview" ? " active" : ""}" data-mtab="overview">📊 ${en ? "Synergy, Counters & Teams" : "Đồng đội, Khắc chế & Đội tuyển"}</button>
           </div>
-          <div class="es-modal-box" style="grid-column:1 / -1">
-            <h4>🏆 ${en ? "Top Pro Teams Picking This Hero" : "Đội tuyển hay dùng nhất"}</h4>
-            <div style="display:flex;flex-wrap:wrap;gap:8px">
-              ${topTeams.map(([tid, v]) => {
-                const tm = teamMap[tid];
-                const wr = (v.w / v.p) * 100;
-                return `<span class="es-sig-chip" style="padding:5px 10px"><b>${esc(tm?.code || tid)}</b> (${v.p} ${en ? "G" : "ván"} · <span class="${wrClass(wr)}">${wr.toFixed(0)}%</span>)</span>`;
-              }).join("")}
-            </div>
-          </div>
-        </div>
-      `;
+
+          ${
+            activeModalTab === "games"
+              ? `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                  <div class="es-pills" id="esModalGameFilters">
+                    <button type="button" class="es-pill${gameFilter === "pick" ? " active" : ""}" data-gf="pick">${en ? `Picked (${st.picks})` : `Được chọn (${st.picks})`}</button>
+                    <button type="button" class="es-pill${gameFilter === "all" ? " active" : ""}" data-gf="all">${en ? `All (${heroGames.length})` : `Tất cả (${heroGames.length})`}</button>
+                    <button type="button" class="es-pill${gameFilter === "win" ? " active" : ""}" data-gf="win">${en ? `Wins (${st.wins})` : `Thắng (${st.wins})`}</button>
+                    <button type="button" class="es-pill${gameFilter === "lose" ? " active" : ""}" data-gf="lose">${en ? `Losses (${st.picks - st.wins})` : `Thua (${st.picks - st.wins})`}</button>
+                    <button type="button" class="es-pill${gameFilter === "ban" ? " active" : ""}" data-gf="ban">${en ? `Banned (${st.bans})` : `Bị cấm (${st.bans})`}</button>
+                  </div>
+                  <input type="search" id="esModalTeamSearch" class="search" style="max-width:210px;margin:0;padding:6px 10px;font-size:12px" value="${esc(gameTeamQuery)}" placeholder="${en ? "Filter team (SGP, BAC…)" : "Lọc đội (SGP, BAC…)"}">
+                </div>
+                <div class="es-hgames-list">
+                  ${
+                    filteredGames.length
+                      ? filteredGames.map((item) => {
+                          const { g, m, t, kind, side, laneIdx, won, oppLaneHero, teamId } = item;
+                          const bCode = teamMap[g.bt]?.code || "BLUE";
+                          const rCode = teamMap[g.rt]?.code || "RED";
+                          const rowCls = kind === "ban" ? "es-hgame--ban" : (won ? "es-hgame--win" : "es-hgame--lose");
+                          const resTag = kind === "ban"
+                            ? `<span class="es-tag-res es-tag-ban">BAN (${side === "blue" ? bCode : rCode})</span>`
+                            : (won
+                                ? `<span class="es-tag-res es-tag-win">WIN · ${teamMap[teamId]?.code || ""} · ${LANE_KEYS[laneIdx]}</span>`
+                                : `<span class="es-tag-res es-tag-lose">LOSE · ${teamMap[teamId]?.code || ""} · ${LANE_KEYS[laneIdx]}</span>`);
+                          const matchupHtml = kind === "pick" && oppLaneHero
+                            ? `<span style="font-size:11.5px;color:var(--muted)">vs <b style="color:var(--ink)">${esc(hName(oppLaneHero))}</b></span>`
+                            : "";
+                          return `
+                            <div class="es-hgame ${rowCls}">
+                              <div class="es-hgame__top">
+                                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                                  ${resTag}
+                                  ${matchupHtml}
+                                </div>
+                                <div style="color:var(--muted);font-weight:700">
+                                  <b style="color:var(--gold)">${esc(t.name || "")}</b> · ${esc(m.stage || "")} · ${en ? "G" : "Ván "}${g.g} · ${esc(m.date || "")} · ⏱ ${fmtDur(g.dur)}
+                                </div>
+                              </div>
+                              <div class="es-hgame__drafts">
+                                <div class="es-hgame__side">
+                                  <span class="side-blue" style="font-size:11.5px;min-width:44px">🔵 ${esc(bCode)}</span>
+                                  ${(g.bp || []).map((sl, i) => sl ? `<img src="${hImg(sl)}" class="${sl === st.slug ? "hl" : ""}" title="${LANE_KEYS[i]}: ${esc(hName(sl))}" loading="lazy">` : "").join("")}
+                                </div>
+                                <div class="es-hgame__side">
+                                  <span class="side-red" style="font-size:11.5px;min-width:44px">🔴 ${esc(rCode)}</span>
+                                  ${(g.rp || []).map((sl, i) => sl ? `<img src="${hImg(sl)}" class="${sl === st.slug ? "hl" : ""}" title="${LANE_KEYS[i]}: ${esc(hName(sl))}" loading="lazy">` : "").join("")}
+                                </div>
+                              </div>
+                            </div>
+                          `;
+                        }).join("")
+                      : `<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">${en ? "No matching games." : "Không có ván đấu nào khớp bộ lọc."}</div>`
+                  }
+                </div>
+              `
+              : `
+                <div class="es-modal-grid">
+                  <div class="es-modal-box">
+                    <h4>🤝 ${en ? "Most Played With (Allies)" : "Đồng đội hay đi cùng nhất"}</h4>
+                    ${topAllies.length ? topAllies.map(([sl, v]) => {
+                      const wr = (v.w / v.p) * 100;
+                      return `<div class="es-mini-row"><span class="es-mini-left"><img src="${hImg(sl)}">${esc(hName(sl))}</span><span>${v.p} ${en ? "G" : "ván"} · <b class="${wrClass(wr)}">${wr.toFixed(0)}%</b></span></div>`;
+                    }).join("") : `<div style="color:var(--muted);font-size:12px">—</div>`}
+                  </div>
+                  <div class="es-modal-box">
+                    <h4>⚔️ ${en ? "Most Faced (Opponents)" : "Đối thủ gặp nhiều nhất"}</h4>
+                    ${topMatchups.length ? topMatchups.map(([sl, v]) => {
+                      const wr = (v.w / v.p) * 100;
+                      return `<div class="es-mini-row"><span class="es-mini-left"><img src="${hImg(sl)}">${esc(hName(sl))}</span><span>${v.p} ${en ? "G" : "ván"} · <b class="${wrClass(wr)}">${wr.toFixed(0)}%</b></span></div>`;
+                    }).join("") : `<div style="color:var(--muted);font-size:12px">—</div>`}
+                  </div>
+                  <div class="es-modal-box" style="grid-column:1 / -1">
+                    <h4>🏆 ${en ? "Top Pro Teams Picking This Hero" : "Đội tuyển hay dùng nhất"}</h4>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px">
+                      ${topTeams.map(([tid, v]) => {
+                        const tm = teamMap[tid];
+                        const wr = (v.w / v.p) * 100;
+                        return `<span class="es-sig-chip" style="padding:5px 10px"><b>${esc(tm?.code || tid)}</b> (${v.p} ${en ? "G" : "ván"} · <span class="${wrClass(wr)}">${wr.toFixed(0)}%</span>)</span>`;
+                      }).join("")}
+                    </div>
+                  </div>
+                </div>
+              `
+          }
+        `;
+
+        body.querySelectorAll("[data-mtab]").forEach((b) =>
+          b.addEventListener("click", () => { activeModalTab = b.dataset.mtab; drawModalContent(); })
+        );
+        body.querySelectorAll("[data-gf]").forEach((b) =>
+          b.addEventListener("click", () => { gameFilter = b.dataset.gf; drawModalContent(); })
+        );
+        body.querySelector("#esModalTeamSearch")?.addEventListener("input", (e) => {
+          gameTeamQuery = e.target.value;
+          drawModalContent();
+          const inp = body.querySelector("#esModalTeamSearch");
+          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        });
+      }
+
+      drawModalContent();
       document.getElementById("esModal").classList.remove("hidden");
     }
 
@@ -759,7 +934,10 @@
             <a class="es-act-btn" href="./index.html?hero=${encodeURIComponent(s.slug)}" target="_blank" rel="noopener">Build</a>
           </td>
         `;
-        tr.querySelector("[data-detail]").addEventListener("click", () => openHeroDetail(s));
+        tr.addEventListener("click", (e) => {
+          if (e.target.closest("a")) return;
+          openHeroDetail(s, fGames);
+        });
         tbody.appendChild(tr);
       });
 
