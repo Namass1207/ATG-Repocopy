@@ -251,7 +251,7 @@ def main() -> None:
         lane_ids = [x for x in (l1, l2, l3) if x]
         name_vi = tr(i18n, nkey, "vi", old.get("name", hid))
         name_en = tr(i18n, nkey, "en", name_vi)
-        avatar_rel = old.get("avatar") or (f"img/heroes/{hid}.webp" if (ROOT_DIR / "img" / "heroes" / f"{hid}.webp").exists() else ("img/heroes/flowborn_m_mage.webp" if hid == "flowborn_mage" else ""))
+        avatar_rel = old.get("avatar") or (f"heroes/{slug}/avatar.webp" if (ROOT_DIR / "heroes" / slug / "avatar.webp").exists() else "")
         splash_rel = old.get("splash") or avatar_rel
         heroes_out.append({
             "slug": slug,

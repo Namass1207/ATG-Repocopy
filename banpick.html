@@ -917,7 +917,7 @@
         if (Array.isArray(saved)) state.myPool = new Set(saved);
       } catch {}
 
-      const v = "20261128avix";
+      const v = "20261129b";
       const [heroes, meta] = await Promise.all([
         fetch(`./data/heroes.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
         fetch(`./data/draft_meta.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
