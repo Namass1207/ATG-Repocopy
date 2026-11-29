@@ -1097,7 +1097,6 @@
       }
     }
 
-    const overallWr = heroSt.picks ? (heroSt.wins / heroSt.picks) * 100 : 0;
     const fWr = fPicks ? (fWins / fPicks) * 100 : 0;
     const roleShare = heroSt.picks ? (fPicks / heroSt.picks) * 100 : 0;
     const heroMeta = ctx.heroes[heroSt.slug] || {};

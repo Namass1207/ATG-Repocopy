@@ -24,7 +24,6 @@
     }
     .es-kpi__label{font-size:11.5px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.6px}
     .es-kpi__val{font-size:24px;font-weight:900;color:var(--yellow);line-height:1.15}
-    .es-kpi__sub{font-size:12px;color:var(--muted);font-weight:700}
 
     .es-bar{
       display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap;
@@ -186,7 +185,6 @@
     .es-tstat{background:#1d1d1d;border:1px solid #2b2b2b;border-radius:8px;padding:6px 8px;text-align:center}
     .es-tstat small{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}
     .es-tstat b{font-size:13.5px;color:var(--ink)}
-    .es-sig-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
     .es-sig-chip{
       display:inline-flex;align-items:center;gap:5px;padding:3px 7px 3px 3px;border-radius:8px;
       background:#1f1f1f;border:1px solid #2f2f2f;font-size:11px;font-weight:700;color:var(--ink);
@@ -1168,7 +1166,7 @@
       const teamStats = new Map();
       state.esports.teams.forEach((t) => {
         teamStats.set(t.id, {
-          ...t, gW: 0, gL: 0, bW: 0, bG: 0, rW: 0, rG: 0, durSum: 0, durCnt: 0, picks: {},
+          ...t, gW: 0, gL: 0, bW: 0, bG: 0, rW: 0, rG: 0, durSum: 0, durCnt: 0,
         });
       });
 
@@ -1181,23 +1179,11 @@
           bt.bG++;
           if (bWon) { bt.gW++; bt.bW++; } else if (rWon) bt.gL++;
           if (g.dur > 0) { bt.durSum += g.dur; bt.durCnt++; }
-          (g.bp || []).forEach((sl) => {
-            if (!sl) return;
-            if (!bt.picks[sl]) bt.picks[sl] = { p: 0, w: 0 };
-            bt.picks[sl].p++;
-            if (bWon) bt.picks[sl].w++;
-          });
         }
         if (rt) {
           rt.rG++;
           if (rWon) { rt.gW++; rt.rW++; } else if (bWon) rt.gL++;
           if (g.dur > 0) { rt.durSum += g.dur; rt.durCnt++; }
-          (g.rp || []).forEach((sl) => {
-            if (!sl) return;
-            if (!rt.picks[sl]) rt.picks[sl] = { p: 0, w: 0 };
-            rt.picks[sl].p++;
-            if (rWon) rt.picks[sl].w++;
-          });
         }
       }
 
@@ -1248,7 +1234,6 @@
             const bWr = t.bG ? `${((t.bW / t.bG) * 100).toFixed(0)}%` : "—";
             const rWr = t.rG ? `${((t.rW / t.rG) * 100).toFixed(0)}%` : "—";
             const avgD = t.durCnt ? fmtDur(t.durSum / t.durCnt) : "—";
-            const sigs = Object.entries(t.picks).sort((a, b) => b[1].p - a[1].p).slice(0, 4);
             const deltaHtml = Math.abs(t.delta) >= 0.05
               ? `<span class="es-elo-delta ${t.delta >= 0 ? "es-elo-delta--pos" : "es-elo-delta--neg"}">${t.delta >= 0 ? "+" : ""}${t.delta.toFixed(1)}</span>`
               : "";
