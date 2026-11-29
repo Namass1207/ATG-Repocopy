@@ -18,10 +18,32 @@
     },
   };
 
-  const FOOTER_I18N = {
-    vi: 'Công cụ cộng đồng của <b>AoV Tactics &amp; Guides (ATG)</b>. Ảnh tướng, trang bị, ngọc, phù hiệu và phụ trợ thuộc bản quyền Garena / Tencent, lấy trực tiếp từ <a href="https://github.com/tienanhkz/ATG-Repository" target="_blank" rel="noopener">ATG-Repository</a> (máy chủ Việt Nam). Phương án tự động lưu trên trình duyệt của bạn.',
-    en: 'Community tool by <b>AoV Tactics &amp; Guides (ATG)</b>. Hero, equipment, arcana, enchantment, and talent assets belong to Garena / Tencent, served directly from <a href="https://github.com/tienanhkz/ATG-Repository" target="_blank" rel="noopener">ATG-Repository</a> (Vietnam server). Presets are saved locally in your browser.',
-  };
+  function syncFooterLang() {
+    const lang = window.ATG_LANG;
+    document.querySelectorAll("footer.foot").forEach((f) => {
+      const viEl = f.querySelector('[data-lang="vi"]');
+      const enEl = f.querySelector('[data-lang="en"]');
+      if (viEl && enEl) {
+        viEl.hidden = lang !== "vi";
+        enEl.hidden = lang !== "en";
+      }
+    });
+  }
+
+  async function loadSharedFooter() {
+    const targets = document.querySelectorAll("footer.foot");
+    if (!targets.length) return;
+    try {
+      const res = await fetch("./footer.html", { cache: "no-cache" });
+      if (!res.ok) return;
+      const html = await res.text();
+      targets.forEach((f) => {
+        f.removeAttribute("style");
+        f.innerHTML = html;
+      });
+      syncFooterLang();
+    } catch {}
+  }
 
   function applyNavLang() {
     const lang = window.ATG_LANG;
@@ -39,10 +61,7 @@
       btn.innerHTML = lang === "vi" ? "🌐 <b>VI</b> / EN" : "🌐 VI / <b>EN</b>";
       btn.title = lang === "vi" ? "Switch to English (AVIX i18n)" : "Chuyển sang Tiếng Việt (AVIX i18n)";
     }
-    document.querySelectorAll("footer.foot").forEach((f) => {
-      f.removeAttribute("style");
-      f.innerHTML = FOOTER_I18N[lang] || FOOTER_I18N.vi;
-    });
+    syncFooterLang();
   }
 
   window.atgSetLang = (lang) => {
@@ -72,6 +91,7 @@
     navInner.appendChild(langBtn);
   }
   applyNavLang();
+  loadSharedFooter();
 
   // Dropdown toggle controller (desktop click + mobile tap)
   const dropdowns = document.querySelectorAll(".atg-nav__dropdown");
