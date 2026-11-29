@@ -27,18 +27,56 @@
 
     .es-bar{
       display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap;
-      padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
+      padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
       margin-bottom:14px;
     }
     .es-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-    #tournPills{flex:1;min-width:0}
+    .es-cascade{
+      display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0;
+    }
+    .es-dd{
+      display:flex;flex-direction:column;gap:3px;min-width:0;
+    }
+    .es-dd__label{
+      font-size:10px;font-weight:900;color:var(--gold);text-transform:uppercase;
+      letter-spacing:.6px;padding-left:2px;line-height:1;
+    }
+    .es-dd__sel{
+      background:#151515;border:1px solid var(--line);color:var(--ink);
+      border-radius:9px;padding:7px 28px 7px 11px;font:inherit;font-size:12.5px;font-weight:700;
+      cursor:pointer;transition:border-color .15s,background .15s,color .15s;
+      appearance:none;-webkit-appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D8C7A0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+      min-width:118px;max-width:230px;text-overflow:ellipsis;
+    }
+    .es-dd__sel:hover,.es-dd__sel:focus{border-color:var(--gold);outline:none;background-color:#1b1a16}
+    .es-dd__sel.is-active{
+      border-color:var(--yellow);color:var(--yellow);background-color:#231f14;font-weight:900;
+    }
+    .es-dd__sep{
+      color:#555;font-size:15px;font-weight:900;margin-top:13px;user-select:none;
+    }
+    .es-dd__reset{
+      margin-top:13px;padding:7px 10px;border-radius:9px;border:1px solid #3a3a3a;
+      background:#181818;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;
+      transition:all .15s;white-space:nowrap;
+    }
+    .es-dd__reset:hover{border-color:var(--yellow);color:var(--yellow);background:#252116}
     .es-view-tabs{
       flex-shrink:0;margin-left:auto;display:flex;gap:5px;align-items:center;
       padding:4px;border-radius:12px;background:#131313;border:1px solid #363636;
     }
-    @media (max-width:1060px){
+    @media (max-width:1080px){
       .es-bar{flex-wrap:wrap}
-      .es-view-tabs{margin-left:auto}
+      .es-view-tabs{margin-left:0;width:100%;justify-content:center;flex-wrap:wrap}
+    }
+    @media (max-width:640px){
+      .es-cascade{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+      .es-dd--tourn{grid-column:1 / -1}
+      .es-dd__sel{max-width:none;width:100%;min-width:0}
+      .es-dd__sep{display:none}
+      .es-dd__reset{margin-top:0;grid-column:1 / -1;justify-self:start}
     }
     .es-pill{
       padding:7px 13px;border-radius:10px;border:1px solid var(--line);background:#151515;
@@ -262,7 +300,7 @@
 
     <!-- Tournament & View Bar -->
     <div class="es-bar">
-      <div class="es-pills" id="tournPills"></div>
+      <div class="es-cascade" id="tournCascade"></div>
       <div class="es-view-tabs" id="viewTabs">
         <button class="es-pill active" data-view="heroes" id="tabHeroes">⚔️ Thống kê Tướng</button>
         <button class="es-pill" data-view="teams" id="tabTeams">🏆 Đội tuyển</button>
@@ -297,9 +335,12 @@
 
   <script>
     const LANE_KEYS = ["DSL", "Rừng", "Mid", "AD", "SP"];
+    const LEAGUE_ORDER = ["AOG", "RPL", "GCS", "AIC", "APL"];
     const state = {
       heroes: {},
       esports: null,
+      filterYear: "ALL",
+      filterLeague: "ALL",
       tournId: "ALL",
       view: "heroes", // heroes | teams | matches
       heroQuery: "",
@@ -311,6 +352,32 @@
       openMatchIds: new Set(),
       eloResult: null,
     };
+
+    function getTournamentLeague(t) {
+      const src = `${t?.name || ""} ${t?.slug || ""}`;
+      const m = src.match(/\b(AOG|RPL|GCS|AIC|APL)\b/i);
+      return m ? m[1].toUpperCase() : "OTHER";
+    }
+
+    function getLeagueLabel(code, en) {
+      const map = {
+        AOG: en ? "AOG (Vietnam)" : "AOG (Việt Nam)",
+        RPL: en ? "RPL (Thailand)" : "RPL (Thái Lan)",
+        GCS: en ? "GCS (Taiwan)" : "GCS (Đài Loan)",
+        AIC: en ? "AIC (International)" : "AIC (Quốc tế)",
+        APL: en ? "APL (International)" : "APL (Quốc tế)",
+      };
+      return map[code] || code;
+    }
+
+    function getMatchingTournaments() {
+      return state.esports.tournaments.filter((t) => {
+        if (state.filterYear !== "ALL" && String(t.year) !== String(state.filterYear)) return false;
+        if (state.filterLeague !== "ALL" && getTournamentLeague(t) !== state.filterLeague) return false;
+        if (state.tournId !== "ALL" && t.id !== state.tournId) return false;
+        return true;
+      });
+    }
 
     /* ==================== AER 2026 ELO ENGINE (1:1 from EloCalculationService.java) ==================== */
     const AER_TIER_CONF = { "0": 1.5, "1": 1.0, "2": 0.5 };
@@ -510,13 +577,30 @@
 
     function getFilteredData() {
       const { matches, games } = state.esports;
-      const fMatches = state.tournId === "ALL" ? matches : matches.filter((m) => m.tid === state.tournId);
+      const matchedT = getMatchingTournaments();
+      const tSet = new Set(matchedT.map((t) => t.id));
+      const isAll = state.filterYear === "ALL" && state.filterLeague === "ALL" && state.tournId === "ALL";
+      const fMatches = isAll ? matches : matches.filter((m) => tSet.has(m.tid));
       const mSet = new Set(fMatches.map((m) => m.id));
       const fGames = games.filter((g) => mSet.has(g.mid));
-      return { fMatches, fGames };
+      return { fMatches, fGames, matchedT };
     }
 
-    function renderKpis(fMatches, fGames) {
+    function getFilterScopeLabel(matchedT, en) {
+      if (state.tournId !== "ALL") {
+        return state.esports.tournaments.find((t) => t.id === state.tournId)?.name || "";
+      }
+      const parts = [];
+      if (state.filterLeague !== "ALL") parts.push(state.filterLeague);
+      if (state.filterYear !== "ALL") parts.push(state.filterYear);
+      if (parts.length) {
+        return `${parts.join(" · ")} (${matchedT.length} ${en ? (matchedT.length === 1 ? "tournament" : "tournaments") : "giải"})`;
+      }
+      const total = state.esports.tournaments.length;
+      return en ? `${total} Pro Tournaments` : `${total} Giải đấu chuyên nghiệp`;
+    }
+
+    function renderKpis(fMatches, fGames, matchedT) {
       const totalG = fGames.length;
       let blueWins = 0, redWins = 0, durSum = 0, durCnt = 0;
       for (const g of fGames) {
@@ -533,7 +617,7 @@
         <div class="es-kpi">
           <span class="es-kpi__label">${en ? "Matches" : "Tổng số trận"}</span>
           <span class="es-kpi__val">${fMatches.length}</span>
-          <span class="es-kpi__sub">${state.tournId === "ALL" ? (en ? "4 Pro Tournaments" : "4 Giải đấu chuyên nghiệp") : state.esports.tournaments.find(t => t.id === state.tournId)?.name}</span>
+          <span class="es-kpi__sub">${esc(getFilterScopeLabel(matchedT, en))}</span>
         </div>
         <div class="es-kpi">
           <span class="es-kpi__label">${en ? "Pro Games" : "Tổng số ván đấu"}</span>
@@ -1166,30 +1250,111 @@
       });
     }
 
+    function renderTournamentCascade(en) {
+      const allTourns = state.esports.tournaments || [];
+      const years = [...new Set(allTourns.map((t) => String(t.year)).filter(Boolean))].sort((a, b) => Number(b) - Number(a));
+      const tournsInYear = state.filterYear === "ALL"
+        ? allTourns
+        : allTourns.filter((t) => String(t.year) === String(state.filterYear));
+
+      const rawLeagues = [...new Set(tournsInYear.map(getTournamentLeague))];
+      const leagues = rawLeagues.sort((a, b) => {
+        const ia = LEAGUE_ORDER.indexOf(a), ib = LEAGUE_ORDER.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+      if (state.filterLeague !== "ALL" && !leagues.includes(state.filterLeague)) {
+        state.filterLeague = "ALL";
+      }
+
+      const tournsInLeague = state.filterLeague === "ALL"
+        ? tournsInYear
+        : tournsInYear.filter((t) => getTournamentLeague(t) === state.filterLeague);
+      if (state.tournId !== "ALL" && !tournsInLeague.some((t) => t.id === state.tournId)) {
+        state.tournId = "ALL";
+      }
+
+      const hasFilter = state.filterYear !== "ALL" || state.filterLeague !== "ALL" || state.tournId !== "ALL";
+      const allTournOptLabel = state.filterLeague !== "ALL"
+        ? (en ? `All ${state.filterLeague} (${tournsInLeague.length})` : `Tất cả ${state.filterLeague} (${tournsInLeague.length})`)
+        : (en ? `All Tournaments (${tournsInLeague.length})` : `Tất cả giải (${tournsInLeague.length})`);
+
+      const el = document.getElementById("tournCascade");
+      el.innerHTML = `
+        <div class="es-dd es-dd--year">
+          <label class="es-dd__label" for="selYear">${en ? "Year" : "Năm"}</label>
+          <select id="selYear" class="es-dd__sel${state.filterYear !== "ALL" ? " is-active" : ""}">
+            <option value="ALL">${en ? "All Years" : "Tất cả năm"}</option>
+            ${years.map((y) => `<option value="${esc(y)}"${String(state.filterYear) === y ? " selected" : ""}>${esc(y)}</option>`).join("")}
+          </select>
+        </div>
+        <span class="es-dd__sep" aria-hidden="true">›</span>
+        <div class="es-dd es-dd--league">
+          <label class="es-dd__label" for="selLeague">${en ? "League" : "Hệ thống giải"}</label>
+          <select id="selLeague" class="es-dd__sel${state.filterLeague !== "ALL" ? " is-active" : ""}">
+            <option value="ALL">${en ? "All Leagues" : "Tất cả hệ thống"}</option>
+            ${leagues.map((lg) => `<option value="${esc(lg)}"${state.filterLeague === lg ? " selected" : ""}>${esc(getLeagueLabel(lg, en))}</option>`).join("")}
+          </select>
+        </div>
+        <span class="es-dd__sep" aria-hidden="true">›</span>
+        <div class="es-dd es-dd--tourn">
+          <label class="es-dd__label" for="selTourn">${en ? "Tournament" : "Giải cụ thể"}</label>
+          <select id="selTourn" class="es-dd__sel${state.tournId !== "ALL" ? " is-active" : ""}">
+            <option value="ALL">${esc(allTournOptLabel)}</option>
+            ${tournsInLeague.map((t) => `<option value="${t.id}"${state.tournId === t.id ? " selected" : ""}>${esc(t.name)}</option>`).join("")}
+          </select>
+        </div>
+        ${hasFilter ? `<button type="button" id="btnResetTourn" class="es-dd__reset" title="${en ? "Reset filters" : "Đặt lại bộ lọc"}">↺ ${en ? "All" : "Tất cả"}</button>` : ""}
+      `;
+
+      document.getElementById("selYear").addEventListener("change", (e) => {
+        state.filterYear = e.target.value;
+        state.tournId = "ALL";
+        renderAll();
+      });
+      document.getElementById("selLeague").addEventListener("change", (e) => {
+        state.filterLeague = e.target.value;
+        state.tournId = "ALL";
+        renderAll();
+      });
+      document.getElementById("selTourn").addEventListener("change", (e) => {
+        const val = e.target.value;
+        if (val === "ALL") {
+          state.tournId = "ALL";
+        } else {
+          state.tournId = Number(val);
+          const picked = allTourns.find((t) => t.id === state.tournId);
+          if (picked) {
+            state.filterYear = String(picked.year);
+            state.filterLeague = getTournamentLeague(picked);
+          }
+        }
+        renderAll();
+      });
+      const resetBtn = document.getElementById("btnResetTourn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          state.filterYear = "ALL";
+          state.filterLeague = "ALL";
+          state.tournId = "ALL";
+          renderAll();
+        });
+      }
+    }
+
     function renderAll() {
       const en = isEn();
       document.getElementById("tabHeroes").textContent = en ? "⚔️ Hero Meta" : "⚔️ Thống kê Tướng";
       document.getElementById("tabTeams").textContent = en ? "🏆 Elo & Pro Teams" : "🏆 BXH Elo & Đội tuyển";
       document.getElementById("tabMatches").textContent = en ? "📋 Match Drafts" : "📋 Lịch sử Draft";
 
-      const tournEl = document.getElementById("tournPills");
-      tournEl.innerHTML = [
-        { id: "ALL", name: en ? "All Tournaments" : "Tất cả giải" },
-        ...state.esports.tournaments,
-      ].map((t) => `<button class="es-pill${state.tournId === t.id ? " active" : ""}" data-tid="${t.id}">${esc(t.name)}</button>`).join("");
-      tournEl.querySelectorAll("button").forEach((b) =>
-        b.addEventListener("click", () => {
-          state.tournId = b.dataset.tid === "ALL" ? "ALL" : Number(b.dataset.tid);
-          renderAll();
-        })
-      );
+      renderTournamentCascade(en);
 
       document.querySelectorAll("#viewTabs button").forEach((b) =>
         b.classList.toggle("active", b.dataset.view === state.view)
       );
 
-      const { fMatches, fGames } = getFilteredData();
-      renderKpis(fMatches, fGames);
+      const { fMatches, fGames, matchedT } = getFilteredData();
+      renderKpis(fMatches, fGames, matchedT);
       if (state.view === "heroes") renderHeroesView(fGames);
       else if (state.view === "teams") renderTeamsView(fMatches, fGames);
       else renderMatchesView(fMatches, fGames);
