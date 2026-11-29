@@ -351,7 +351,7 @@
     window.addEventListener("atg-lang-change", () => renderItemList());
 
     renderCatPills();
-    fetch("./data/equipments.json?v=20261129a").then(r => r.json()).then(items => {
+    fetch("./data/equipments.json?v=20261129c", { cache: "no-cache" }).then(r => r.json()).then(items => {
       allItems = items.map(it => ({ ...it, _ge: parseItemStats(it) }));
       renderItemList();
     });
