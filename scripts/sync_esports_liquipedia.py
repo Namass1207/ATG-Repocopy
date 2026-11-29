@@ -505,6 +505,12 @@ def main() -> None:
                 if not opp1 or not opp2 or opp1.lower() in ("tbd", "bye") or opp2.lower() in ("tbd", "bye"):
                     continue
 
+                c1, _, r1 = canonical_team(opp1, t["region"])
+                c2, _, r2 = canonical_team(opp2, t["region"])
+                # Only keep matches between the 3 major regions (VN, TH, TW) — exclude ID/Wildcard/other teams
+                if r1 not in ("VN", "TH", "TW") or r2 not in ("VN", "TH", "TW"):
+                    continue
+
                 tm1 = get_or_create_team(opp1, t["region"])
                 tm2 = get_or_create_team(opp2, t["region"])
                 m_date = parse_date(mp.get("date", ""))

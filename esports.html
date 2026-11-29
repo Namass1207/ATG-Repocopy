@@ -1018,7 +1018,7 @@
     }
 
     async function init() {
-      const v = "20261128lq1";
+      const v = "20261129a";
       const [heroes, esports] = await Promise.all([
         fetch(`./data/heroes.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
         fetch(`./data/esports.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
