@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATG Esports · Lịch sử ván đấu theo Tướng</title>
+  <link rel="icon" href="img/brand/favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./nav.css">
+  <script src="./nav.js" defer></script>
+  <style>
+    .hg-back-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .hg-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+    .hg-hero-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+    .hg-hero-top img{width:68px;height:68px;border-radius:14px;border:2px solid var(--yellow);object-fit:cover;flex-shrink:0}
+    .hg-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+    .hg-kpi{background:#151515;border:1px solid #2b2b2b;border-radius:10px;padding:10px 12px;text-align:center}
+    .hg-kpi small{display:block;font-size:10.5px;color:var(--gold);font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+    .hg-kpi b{display:block;font-size:18px;color:var(--yellow);font-weight:900;margin-top:2px}
+    .hg-filters{display:flex;flex-direction:column;gap:10px}
+    .hg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .hg-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .hg-pill{
+      padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:#151515;
+      color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;
+    }
+    .hg-pill:hover{color:var(--ink);border-color:var(--gold)}
+    .hg-pill.active{background:var(--yellow);color:var(--ink-dark);border-color:var(--yellow);font-weight:900}
+    .hg-sel{
+      background:#151515;border:1px solid var(--line);color:var(--ink);
+      border-radius:9px;padding:7px 26px 7px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+      appearance:none;-webkit-appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D8C7A0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 8px center;
+    }
+    .hg-sel.is-active{border-color:var(--yellow);color:var(--yellow);background-color:#231f14;font-weight:900}
+    .hg-list{display:flex;flex-direction:column;gap:10px}
+    .hg-item{
+      background:#151515;border:1px solid #2c2c2c;border-radius:12px;padding:12px 14px;
+      display:flex;flex-direction:column;gap:10px;transition:border-color .14s;
+    }
+    .hg-item:hover{border-color:#444}
+    .hg-item--win{border-left:4px solid #4ade80}
+    .hg-item--lose{border-left:4px solid #f87171}
+    .hg-item--ban{border-left:4px solid #f59e0b}
+    .hg-item__top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px}
+    .hg-tag{font-size:11px;font-weight:900;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:5px}
+    .hg-tag--win{background:rgba(34,197,94,.18);color:#4ade80;border:1px solid rgba(34,197,94,.4)}
+    .hg-tag--lose{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.4)}
+    .hg-tag--ban{background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}
+    .hg-drafts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .hg-side{
+      background:#1a1a1a;border:1px solid #282828;border-radius:10px;padding:9px 11px;
+      display:flex;flex-direction:column;gap:7px;
+    }
+    .hg-side__head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:900}
+    .hg-picks{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .hg-picks img{width:38px;height:38px;border-radius:8px;object-fit:cover;border:1.5px solid #383838}
+    .hg-picks img.hl{border:2px solid var(--yellow);box-shadow:0 0 12px rgba(255,225,90,.8);transform:scale(1.08)}
+    .hg-bans{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+    .hg-bans img{width:22px;height:22px;border-radius:5px;object-fit:cover;filter:grayscale(80%) brightness(.65);border:1px solid #444}
+    .hg-bans img.hl{filter:none;border:2px solid #fbbf24;box-shadow:0 0 8px rgba(251,191,36,.75)}
+    .hg-tlogo{width:22px;height:22px;object-fit:contain;border-radius:4px;background:#121212;padding:2px}
+    .hg-lglogo{width:17px;height:17px;object-fit:contain;vertical-align:middle}
+    .hg-pager{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      padding:10px 14px;border-radius:11px;background:#141414;border:1px solid #2b2b2b;
+    }
+    .side-blue{color:#38bdf8;font-weight:800}
+    .side-red{color:#f87171;font-weight:800}
+    .wr-hi{color:#4ade80}.wr-mid{color:#FFE15A}.wr-lo{color:#f87171}
+    @media (max-width:860px){
+      .hg-kpis{grid-template-columns:repeat(2,1fr)}
+      .hg-drafts{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified ATG Tools Top Navigation Bar -->
+  <nav class="atg-nav" aria-label="ATG Tools">
+    <div class="atg-nav__inner">
+      <a class="atg-nav__brand" href="./index.html">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>ATG <b>TOOLS</b></span>
+      </a>
+      <div class="atg-nav__links">
+        <a class="atg-nav__link" href="./index.html">⚔️ Build Maker</a>
+        <a class="atg-nav__link" href="./tierlist.html">🏆 Tier List Maker</a>
+        <div class="atg-nav__dropdown">
+          <a class="atg-nav__link" href="./mechanic.html">⚙️ Game Mechanic ▾</a>
+          <div class="atg-nav__menu">
+            <a href="./mechanic.html"><span>⚡ Breakpoint Tốc Đánh</span></a>
+            <a href="./gold-efficiency.html"><span>💰 Hiệu Quả Vàng</span></a>
+            <a href="./magic-lifesteal.html"><span>🩸 Hút Máu Phép</span></a>
+          </div>
+        </div>
+        <a class="atg-nav__link" href="./banpick.html">🎯 Ban/Pick</a>
+        <a class="atg-nav__link active" href="./esports.html">🏟️ Esports</a>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <div class="hg-back-row">
+      <a class="btn" href="./esports.html" id="btnBackEsports">← Quay lại Esports Data</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="hgQuickLinks"></div>
+    </div>
+
+    <section class="hg-card" id="hgHeroHeader"></section>
+    <section class="hg-card" id="hgFilterBar"></section>
+    <section class="hg-card" id="hgListCard"></section>
+
+    <footer class="foot">
+      Công cụ cộng đồng của <b>AoV Tactics &amp; Guides (ATG)</b>. Ảnh tướng, trang bị, ngọc, phù hiệu và phụ trợ thuộc bản quyền Garena / Tencent, lấy trực tiếp từ
+      <a href="https://github.com/tienanhkz/ATG-Repository" target="_blank" rel="noopener">ATG-Repository</a> (máy chủ Việt Nam).
+      Phương án tự động lưu trên trình duyệt của bạn.
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const LANE_KEYS = ["DSL", "Rừng", "Mid", "AD", "SP"];
+    const LEAGUE_ORDER = ["AOG", "RPL", "GCS", "AIC", "APL"];
+    const PAGE_SIZE = 25;
+
+    const params = new URLSearchParams(location.search);
+    const st = {
+      heroes: {},
+      esports: null,
+      heroSlug: params.get("hero") || "",
+      filterYear: params.get("year") || "ALL",
+      filterLeague: params.get("league") || "ALL",
+      tournId: params.get("tid") && params.get("tid") !== "ALL" ? Number(params.get("tid")) : "ALL",
+      gameFilter: params.get("filter") || "pick", // pick | all | win | lose | ban
+      laneFilter: "ALL",
+      query: "",
+      page: 1,
+    };
+
+    const isEn = () => window.ATG_LANG === "en";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const hName = (slug) => {
+      const h = st.heroes[slug];
+      if (!h) return slug || "?";
+      return isEn() ? (h.name_en || h.name) : (h.name_vi || h.name);
+    };
+    const hImg = (slug) => st.heroes[slug]?.avatar ? `./${st.heroes[slug].avatar}` : "";
+    const fmtDur = (sec) => {
+      if (!sec) return "—";
+      const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    };
+    const wrCls = (wr) => (wr >= 55 ? "wr-hi" : wr >= 47 ? "wr-mid" : "wr-lo");
+    const getLeague = (t) => {
+      const m = `${t?.name || ""} ${t?.slug || ""}`.match(/\b(AOG|RPL|GCS|AIC|APL)\b/i);
+      return m ? m[1].toUpperCase() : "OTHER";
+    };
+
+    function getScopedGames() {
+      const tourns = st.esports.tournaments.filter((t) => {
+        if (st.filterYear !== "ALL" && String(t.year) !== String(st.filterYear)) return false;
+        if (st.filterLeague !== "ALL" && getLeague(t) !== st.filterLeague) return false;
+        if (st.tournId !== "ALL" && t.id !== st.tournId) return false;
+        return true;
+      });
+      const tSet = new Set(tourns.map((t) => t.id));
+      const isAll = st.filterYear === "ALL" && st.filterLeague === "ALL" && st.tournId === "ALL";
+      const mIds = new Set((isAll ? st.esports.matches : st.esports.matches.filter((m) => tSet.has(m.tid))).map((m) => m.id));
+      return st.esports.games.filter((g) => mIds.has(g.mid));
+    }
+
+    function render() {
+      const en = isEn();
+      document.getElementById("btnBackEsports").textContent = en ? "← Back to Esports Data" : "← Quay lại Esports Data";
+
+      const scopedGames = getScopedGames();
+      const teamMap = Object.fromEntries(st.esports.teams.map((t) => [t.id, t]));
+      const matchMap = Object.fromEntries(st.esports.matches.map((m) => [m.id, m]));
+      const tournMap = Object.fromEntries(st.esports.tournaments.map((t) => [t.id, t]));
+
+      // Fallback to top picked hero if URL missing/invalid
+      if (!st.heroSlug || !st.heroes[st.heroSlug]) {
+        const cnt = {};
+        for (const g of scopedGames) {
+          [...(g.bp || []), ...(g.rp || [])].forEach((s) => { if (s) cnt[s] = (cnt[s] || 0) + 1; });
+        }
+        st.heroSlug = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || Object.keys(st.heroes)[0] || "";
+      }
+
+      const slug = st.heroSlug;
+      document.title = `${hName(slug)} · ${en ? "Pro Games History" : "Lịch sử ván đấu"} · ATG Esports`;
+
+      document.getElementById("hgQuickLinks").innerHTML = `
+        <a class="btn primary" href="./index.html?hero=${encodeURIComponent(slug)}" target="_blank" rel="noopener">⚔️ ${en ? "Open Build" : "Xem Build"}</a>
+      `;
+
+      // Collect all games for this hero in current tournament scope
+      const heroGames = [];
+      let picks = 0, bans = 0, wins = 0, bP = 0, bW = 0, rP = 0, rW = 0, durSum = 0, durCnt = 0;
+      const laneCnt = [0, 0, 0, 0, 0], laneWin = [0, 0, 0, 0, 0];
+
+      for (const g of scopedGames) {
+        const bIdx = (g.bp || []).indexOf(slug);
+        const rIdx = (g.rp || []).indexOf(slug);
+        const inBB = (g.bb || []).includes(slug);
+        const inRB = (g.rb || []).includes(slug);
+        if (bIdx < 0 && rIdx < 0 && !inBB && !inRB) continue;
+
+        const m = matchMap[g.mid] || {};
+        const t = tournMap[m.tid] || {};
+        let kind = "ban", side = "", laneIdx = -1, won = null, oppHero = null, teamId = null;
+
+        if (bIdx >= 0) {
+          kind = "pick"; side = "blue"; laneIdx = bIdx;
+          won = g.wt ? g.wt === g.bt : null;
+          oppHero = g.rp?.[bIdx] || null;
+          teamId = g.bt;
+          picks++; bP++; laneCnt[bIdx]++;
+          if (won) { wins++; bW++; laneWin[bIdx]++; }
+          if (g.dur > 0) { durSum += g.dur; durCnt++; }
+        } else if (rIdx >= 0) {
+          kind = "pick"; side = "red"; laneIdx = rIdx;
+          won = g.wt ? g.wt === g.rt : null;
+          oppHero = g.bp?.[rIdx] || null;
+          teamId = g.rt;
+          picks++; rP++; laneCnt[rIdx]++;
+          if (won) { wins++; rW++; laneWin[rIdx]++; }
+          if (g.dur > 0) { durSum += g.dur; durCnt++; }
+        } else {
+          kind = "ban";
+          side = inBB ? "blue" : "red";
+          teamId = inBB ? g.bt : g.rt;
+          bans++;
+        }
+        heroGames.push({ g, m, t, kind, side, laneIdx, won, oppHero, teamId });
+      }
+      heroGames.sort((a, b) => (b.m.date || "").localeCompare(a.m.date || "") || b.g.mid - a.g.mid || b.g.g - a.g.g);
+
+      const pres = scopedGames.length ? (((picks + bans) / scopedGames.length) * 100).toFixed(1) : "0.0";
+      const wr = picks ? (wins / picks) * 100 : 0;
+      const bWr = bP ? `${((bW / bP) * 100).toFixed(1)}%` : "—";
+      const rWr = rP ? `${((rW / rP) * 100).toFixed(1)}%` : "—";
+
+      document.getElementById("hgHeroHeader").innerHTML = `
+        <div class="hg-hero-top">
+          <img src="${hImg(slug)}" alt="${esc(hName(slug))}">
+          <div style="flex:1;min-width:200px">
+            <h1 style="margin:0;font-size:24px;font-weight:900;color:var(--yellow)">${esc(hName(slug))} — ${en ? "All Pro Games" : "Toàn bộ ván đấu chuyên nghiệp"}</h1>
+            <div style="font-size:12.5px;color:var(--gold);font-weight:700;margin-top:4px">
+              ${laneCnt.map((c, i) => c > 0 ? `${LANE_KEYS[i]}: ${c} ${en ? "G" : "ván"} (${Math.round((laneWin[i] / c) * 100)}%)` : "").filter(Boolean).join(" · ") || "—"}
+            </div>
+          </div>
+        </div>
+        <div class="hg-kpis">
+          <div class="hg-kpi"><small>Presence</small><b>${pres}%</b></div>
+          <div class="hg-kpi"><small>${en ? "Picks / Bans" : "Chọn / Cấm"}</small><b>${picks} / <span style="color:#fca5a5">${bans}</span></b></div>
+          <div class="hg-kpi"><small>${en ? "Winrate" : "Tỷ lệ thắng"}</small><b class="${wrCls(wr)}">${picks ? wr.toFixed(1) + "%" : "—"}</b></div>
+          <div class="hg-kpi"><small>${en ? "Blue / Red WR" : "Xanh / Đỏ"}</small><b><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></b></div>
+          <div class="hg-kpi"><small>${en ? "Avg Duration" : "TB Ván"}</small><b>${fmtDur(durCnt ? durSum / durCnt : 0)}</b></div>
+        </div>
+      `;
+
+      // Tournament filter options
+      const allT = st.esports.tournaments;
+      const years = [...new Set(allT.map((t) => String(t.year)))].sort((a, b) => Number(b) - Number(a));
+      const tInY = st.filterYear === "ALL" ? allT : allT.filter((t) => String(t.year) === String(st.filterYear));
+      const leagues = [...new Set(tInY.map(getLeague))].sort((a, b) => (LEAGUE_ORDER.indexOf(a) + 99) % 100 - (LEAGUE_ORDER.indexOf(b) + 99) % 100);
+      if (st.filterLeague !== "ALL" && !leagues.includes(st.filterLeague)) st.filterLeague = "ALL";
+      const tInL = st.filterLeague === "ALL" ? tInY : tInY.filter((t) => getLeague(t) === st.filterLeague);
+      if (st.tournId !== "ALL" && !tInL.some((t) => t.id === st.tournId)) st.tournId = "ALL";
+
+      document.getElementById("hgFilterBar").innerHTML = `
+        <div class="hg-filters">
+          <div class="hg-row">
+            <div class="hg-pills">
+              <select id="hgYear" class="hg-sel${st.filterYear !== "ALL" ? " is-active" : ""}">
+                <option value="ALL">${en ? "All Years" : "Tất cả năm"}</option>
+                ${years.map((y) => `<option value="${y}"${String(st.filterYear) === y ? " selected" : ""}>${y}</option>`).join("")}
+              </select>
+              <select id="hgLeague" class="hg-sel${st.filterLeague !== "ALL" ? " is-active" : ""}">
+                <option value="ALL">${en ? "All Leagues" : "Tất cả hệ thống"}</option>
+                ${leagues.map((lg) => `<option value="${lg}"${st.filterLeague === lg ? " selected" : ""}>${lg}</option>`).join("")}
+              </select>
+              <select id="hgTourn" class="hg-sel${st.tournId !== "ALL" ? " is-active" : ""}">
+                <option value="ALL">${en ? `All Tournaments (${tInL.length})` : `Tất cả giải (${tInL.length})`}</option>
+                ${tInL.map((t) => `<option value="${t.id}"${st.tournId === t.id ? " selected" : ""}>${esc(t.name)}</option>`).join("")}
+              </select>
+            </div>
+            <input id="hgSearch" type="search" class="search" style="max-width:260px;margin:0" value="${esc(st.query)}" placeholder="${en ? "Filter team, opponent, stage…" : "Lọc đội (SGP, BAC), đối thủ, vòng…"}">
+          </div>
+          <div class="hg-row">
+            <div class="hg-pills" id="hgKindPills">
+              <button type="button" class="hg-pill${st.gameFilter === "pick" ? " active" : ""}" data-gf="pick">${en ? `Picked (${picks})` : `Được chọn (${picks})`}</button>
+              <button type="button" class="hg-pill${st.gameFilter === "all" ? " active" : ""}" data-gf="all">${en ? `All (${heroGames.length})` : `Tất cả (${heroGames.length})`}</button>
+              <button type="button" class="hg-pill${st.gameFilter === "win" ? " active" : ""}" data-gf="win">${en ? `Wins (${wins})` : `Thắng (${wins})`}</button>
+              <button type="button" class="hg-pill${st.gameFilter === "lose" ? " active" : ""}" data-gf="lose">${en ? `Losses (${picks - wins})` : `Thua (${picks - wins})`}</button>
+              <button type="button" class="hg-pill${st.gameFilter === "ban" ? " active" : ""}" data-gf="ban">${en ? `Banned (${bans})` : `Bị cấm (${bans})`}</button>
+            </div>
+            <div class="hg-pills" id="hgLanePills">
+              ${["ALL", ...LANE_KEYS].map((l) => `<button type="button" class="hg-pill${st.laneFilter === l ? " active" : ""}" data-lf="${l}">${l === "ALL" ? (en ? "All Lanes" : "Tất cả đường") : l}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Apply filters
+      const filtered = heroGames.filter((item) => {
+        if (st.gameFilter === "pick" && item.kind !== "pick") return false;
+        if (st.gameFilter === "ban" && item.kind !== "ban") return false;
+        if (st.gameFilter === "win" && !(item.kind === "pick" && item.won === true)) return false;
+        if (st.gameFilter === "lose" && !(item.kind === "pick" && item.won === false)) return false;
+        if (st.laneFilter !== "ALL") {
+          if (item.kind !== "pick" || LANE_KEYS[item.laneIdx] !== st.laneFilter) return false;
+        }
+        if (st.query) {
+          const bTm = teamMap[item.g.bt], rTm = teamMap[item.g.rt];
+          const txt = `${bTm?.code || ""} ${bTm?.name || ""} ${rTm?.code || ""} ${rTm?.name || ""} ${item.t.name || ""} ${item.m.stage || ""} ${item.oppHero ? hName(item.oppHero) : ""}`.toLowerCase();
+          if (!txt.includes(st.query.toLowerCase())) return false;
+        }
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (st.page > totalPages) st.page = totalPages;
+      if (st.page < 1) st.page = 1;
+      const start = (st.page - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      const pagerHtml = (pos) => `
+        <div class="hg-pager">
+          <span style="font-size:12.5px;color:var(--muted);font-weight:700">
+            ${filtered.length
+              ? (en ? `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length} games` : `Hiển thị ván ${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} / ${filtered.length} ván đấu`)
+              : (en ? "0 games" : "0 ván đấu")}
+          </span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button type="button" class="btn hg-prev" ${st.page <= 1 ? "disabled" : ""} style="padding:5px 11px;font-size:12px">← ${en ? "Prev" : "Trước"}</button>
+            <span style="font-size:12.5px;font-weight:900;color:var(--yellow);padding:0 6px">${en ? `Page ${st.page} / ${totalPages}` : `Trang ${st.page} / ${totalPages}`}</span>
+            <button type="button" class="btn hg-next" ${st.page >= totalPages ? "disabled" : ""} style="padding:5px 11px;font-size:12px">${en ? "Next" : "Sau"} →</button>
+          </div>
+        </div>
+      `;
+
+      const tLogo = (tm) => tm?.logo ? `<img class="hg-tlogo" src="./${esc(tm.logo)}" alt="">` : "";
+      const lLogo = (tr) => tr?.logo ? `<img class="hg-lglogo" src="./${esc(tr.logo)}" alt="">` : "";
+
+      document.getElementById("hgListCard").innerHTML = `
+        ${pagerHtml("top")}
+        <div class="hg-list" style="margin:12px 0">
+          ${
+            pageItems.length
+              ? pageItems.map(({ g, m, t, kind, side, laneIdx, won, oppHero, teamId }) => {
+                  const bTm = teamMap[g.bt], rTm = teamMap[g.rt];
+                  const bCode = bTm?.code || "BLUE", rCode = rTm?.code || "RED";
+                  const bWon = g.wt === g.bt, rWon = g.wt === g.rt;
+                  const rowCls = kind === "ban" ? "hg-item--ban" : (won ? "hg-item--win" : "hg-item--lose");
+                  const resTag = kind === "ban"
+                    ? `<span class="hg-tag hg-tag--ban">BAN (${side === "blue" ? bCode : rCode})</span>`
+                    : (won
+                        ? `<span class="hg-tag hg-tag--win">WIN · ${esc(teamMap[teamId]?.code || "")} · ${LANE_KEYS[laneIdx]}</span>`
+                        : `<span class="hg-tag hg-tag--lose">LOSE · ${esc(teamMap[teamId]?.code || "")} · ${LANE_KEYS[laneIdx]}</span>`);
+                  const matchup = kind === "pick" && oppHero
+                    ? `<span style="font-size:12px;color:var(--muted)">vs <b style="color:var(--ink)">${esc(hName(oppHero))}</b></span>`
+                    : "";
+                  return `
+                    <div class="hg-item ${rowCls}">
+                      <div class="hg-item__top">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                          ${resTag}
+                          ${matchup}
+                        </div>
+                        <div style="color:var(--muted);font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+                          ${lLogo(t)}<b style="color:var(--gold)">${esc(t.name || "")}</b>
+                          <span>· ${esc(m.stage || "")} · ${en ? `Game ${g.g}` : `Ván ${g.g}`} · ${esc(m.date || "")} · ⏱ ${fmtDur(g.dur)}</span>
+                        </div>
+                      </div>
+                      <div class="hg-drafts">
+                        <div class="hg-side">
+                          <div class="hg-side__head">
+                            <span class="side-blue" style="display:inline-flex;align-items:center;gap:6px">${tLogo(bTm)}🔵 ${esc(bTm?.name || bCode)}</span>
+                            ${bWon ? `<span class="hg-tag hg-tag--win" style="padding:1px 6px;font-size:10px">WIN</span>` : ""}
+                          </div>
+                          <div class="hg-picks">
+                            ${(g.bp || []).map((sl, i) => sl ? `<img src="${hImg(sl)}" class="${sl === slug ? "hl" : ""}" title="${LANE_KEYS[i]}: ${esc(hName(sl))}" loading="lazy">` : "").join("")}
+                          </div>
+                          ${(g.bb || []).filter(Boolean).length ? `<div class="hg-bans"><span style="font-size:10.5px;color:var(--muted);font-weight:700;margin-right:3px">BAN:</span>${(g.bb || []).filter(Boolean).map((sl) => `<img src="${hImg(sl)}" class="${sl === slug ? "hl" : ""}" title="${esc(hName(sl))}" loading="lazy">`).join("")}</div>` : ""}
+                        </div>
+                        <div class="hg-side">
+                          <div class="hg-side__head">
+                            <span class="side-red" style="display:inline-flex;align-items:center;gap:6px">${tLogo(rTm)}🔴 ${esc(rTm?.name || rCode)}</span>
+                            ${rWon ? `<span class="hg-tag hg-tag--win" style="padding:1px 6px;font-size:10px">WIN</span>` : ""}
+                          </div>
+                          <div class="hg-picks">
+                            ${(g.rp || []).map((sl, i) => sl ? `<img src="${hImg(sl)}" class="${sl === slug ? "hl" : ""}" title="${LANE_KEYS[i]}: ${esc(hName(sl))}" loading="lazy">` : "").join("")}
+                          </div>
+                          ${(g.rb || []).filter(Boolean).length ? `<div class="hg-bans"><span style="font-size:10.5px;color:var(--muted);font-weight:700;margin-right:3px">BAN:</span>${(g.rb || []).filter(Boolean).map((sl) => `<img src="${hImg(sl)}" class="${sl === slug ? "hl" : ""}" title="${esc(hName(sl))}" loading="lazy">`).join("")}</div>` : ""}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")
+              : `<div style="padding:28px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:700">${en ? "No games match the current filters." : "Không có ván đấu nào khớp bộ lọc hiện tại."}</div>`
+          }
+        </div>
+        ${totalPages > 1 ? pagerHtml("bottom") : ""}
+      `;
+
+      // Bind events
+      document.getElementById("hgYear").addEventListener("change", (e) => { st.filterYear = e.target.value; st.tournId = "ALL"; st.page = 1; render(); });
+      document.getElementById("hgLeague").addEventListener("change", (e) => { st.filterLeague = e.target.value; st.tournId = "ALL"; st.page = 1; render(); });
+      document.getElementById("hgTourn").addEventListener("change", (e) => { st.tournId = e.target.value === "ALL" ? "ALL" : Number(e.target.value); st.page = 1; render(); });
+      document.getElementById("hgSearch").addEventListener("input", (e) => {
+        st.query = e.target.value;
+        st.page = 1;
+        render();
+        const inp = document.getElementById("hgSearch");
+        inp.focus();
+        inp.setSelectionRange(st.query.length, st.query.length);
+      });
+      document.querySelectorAll("#hgKindPills button").forEach((b) => b.addEventListener("click", () => { st.gameFilter = b.dataset.gf; st.page = 1; render(); }));
+      document.querySelectorAll("#hgLanePills button").forEach((b) => b.addEventListener("click", () => { st.laneFilter = b.dataset.lf; st.page = 1; render(); }));
+      document.querySelectorAll(".hg-prev").forEach((b) => b.addEventListener("click", () => { if (st.page > 1) { st.page--; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }));
+      document.querySelectorAll(".hg-next").forEach((b) => b.addEventListener("click", () => { if (st.page < totalPages) { st.page++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }));
+    }
+
+    async function init() {
+      const v = "20261129c";
+      const [heroes, esports] = await Promise.all([
+        fetch(`./data/heroes.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+        fetch(`./data/esports.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+      ]);
+      st.heroes = Object.fromEntries(heroes.map((h) => [h.slug, h]));
+      st.esports = esports;
+      window.addEventListener("atg-lang-change", render);
+      render();
+    }
+    init();
+  </script>
+</body>
+</html>
