@@ -1272,10 +1272,7 @@
                   <div class="es-tstat"><small>${en ? "Blue / Red" : "Xanh / Đỏ"}</small><b><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></b></div>
                   <div class="es-tstat"><small>${en ? "Avg Time" : "TB Ván"}</small><b>${avgD}</b></div>
                 </div>
-                <div class="es-sig-row" style="justify-content:space-between">
-                  <div style="display:flex;gap:6px;flex-wrap:wrap">
-                    ${sigs.map(([sl, v]) => `<span class="es-sig-chip" title="${esc(hName(sl))}"><img src="${hImg(sl)}">${v.p}G · ${Math.round((v.w / v.p) * 100)}%</span>`).join("")}
-                  </div>
+                <div style="display:flex;justify-content:flex-end">
                   <button type="button" class="es-act-btn es-open-tstat" data-tmid="${t.id}">📊 ${en ? "Team Stat" : "Stat đội"}</button>
                 </div>
               </div>
