@@ -321,7 +321,10 @@
 
     function avatarFor(name) {
       const base = name.replace(/\s*\(.*?\)\s*/g, "").trim();
-      return heroAvatarMap[norm(base)] || "img/brand/atg-logo.webp";
+      const k = norm(base);
+      if (heroAvatarMap[k]) return heroAvatarMap[k];
+      const pref = Object.keys(heroAvatarMap).find(x => x.startsWith(k));
+      return (pref && heroAvatarMap[pref]) || "img/brand/atg-logo.webp";
     }
 
     function evaluateModel(modelId, asVal) {
@@ -476,7 +479,10 @@
       try {
         const heroes = await fetch("./data/heroes.json?v=20261128c").then(r => r.json());
         for (const h of heroes) {
-          heroAvatarMap[norm(h.name)] = `./${h.avatar}`;
+          const av = `./${h.avatar}`;
+          for (const key of [h.slug, h.name, h.name_vi, h.name_en]) {
+            if (key) heroAvatarMap[norm(key)] = av;
+          }
         }
       } catch {}
 
