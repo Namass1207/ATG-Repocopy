@@ -107,22 +107,22 @@
       background:rgba(255,225,90,.14);border:1px solid rgba(255,225,90,.45);color:var(--yellow);
     }
 
-    /* Recommendation Cards */
-    .bp-rec-list{display:flex;flex-direction:column;gap:8px}
+    /* Recommendation Cards (Compact) */
+    .bp-rec-list{display:flex;flex-direction:column;gap:5px}
     .bp-rec-card{
-      display:grid;grid-template-columns:28px 48px 1fr auto;gap:10px;align-items:center;
-      padding:9px 11px;border-radius:11px;border:1px solid var(--line);background:#161616;
+      display:grid;grid-template-columns:22px 34px 1fr auto;gap:8px;align-items:center;
+      padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:#161616;
       transition:border-color .15s,background .15s;
     }
     .bp-rec-card:hover{border-color:var(--gold);background:#1c1b16}
-    .bp-rec-card--top1{border-color:rgba(255,225,90,.6);background:linear-gradient(90deg,rgba(255,225,90,.09),#161616 55%)}
-    .bp-rec-rank{font-size:14px;font-weight:900;color:var(--muted);text-align:center}
-    .bp-rec-card--top1 .bp-rec-rank{color:var(--yellow);font-size:16px}
-    .bp-rec-avatar{width:48px;height:48px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);position:relative;flex-shrink:0}
+    .bp-rec-card--top1{border-color:rgba(255,225,90,.55);background:linear-gradient(90deg,rgba(255,225,90,.08),#161616 55%)}
+    .bp-rec-rank{font-size:12px;font-weight:900;color:var(--muted);text-align:center}
+    .bp-rec-card--top1 .bp-rec-rank{color:var(--yellow);font-size:13px}
+    .bp-rec-avatar{width:34px;height:34px;border-radius:7px;overflow:hidden;border:1.5px solid var(--line);position:relative;flex-shrink:0}
     .bp-rec-avatar img{width:100%;height:100%;object-fit:cover}
     .bp-rec-tier{
-      position:absolute;bottom:0;right:0;padding:0 5px;font-size:10px;font-weight:900;
-      border-top-left-radius:6px;color:#111;
+      position:absolute;bottom:0;right:0;padding:0 4px;font-size:9px;font-weight:900;
+      border-top-left-radius:5px;color:#111;
     }
     .tier-S{background:#FFE15A}
     .tier-A{background:#fb923c}
@@ -130,36 +130,31 @@
     .tier-C{background:#a3a3a3}
     .tier-D{background:#737373;color:#fff}
     .bp-rec-body{min-width:0}
-    .bp-rec-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px}
-    .bp-rec-name{font-size:14.5px;font-weight:900;color:var(--ink)}
-    .bp-rec-lanes{font-size:11px;color:var(--muted);font-weight:700}
+    .bp-rec-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+    .bp-rec-name{font-size:13px;font-weight:900;color:var(--ink)}
+    .bp-rec-lanes{font-size:10.5px;color:var(--muted);font-weight:700}
     .bp-rec-score{
-      font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:999px;
+      font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:999px;
       background:rgba(255,225,90,.15);color:var(--yellow);border:1px solid rgba(255,225,90,.35);
     }
     .bp-rec-score--ban{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.4)}
     .bp-rec-reasons{display:flex;flex-wrap:wrap;gap:4px}
     .bp-reason{
-      font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;line-height:1.3;
+      font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;line-height:1.3;
     }
     .bp-reason--pos{background:rgba(34,197,94,.13);color:#86efac;border:1px solid rgba(34,197,94,.28)}
     .bp-reason--syn{background:rgba(56,189,248,.13);color:#7dd3fc;border:1px solid rgba(56,189,248,.28)}
     .bp-reason--neg{background:rgba(239,68,68,.13);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
     .bp-reason--pool{background:rgba(255,225,90,.16);color:var(--yellow);border:1px solid rgba(255,225,90,.4)}
-    .bp-rec-actions{display:flex;flex-direction:column;gap:5px}
+    .bp-rec-actions{display:flex;align-items:center;gap:5px}
     .bp-rec-pick{
-      padding:6px 12px;border-radius:8px;border:0;background:var(--yellow);color:var(--ink-dark);
-      font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;
+      padding:5px 10px;border-radius:7px;border:0;background:var(--yellow);color:var(--ink-dark);
+      font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;
     }
     .bp-rec-pick:hover{filter:brightness(1.08)}
     .bp-rec-pick--ban{background:#ef4444;color:#fff}
-    .bp-rec-build{
-      padding:4px 10px;border-radius:7px;border:1px solid var(--line);background:#1b1b1b;
-      color:var(--gold);font-size:11px;font-weight:700;text-align:center;text-decoration:none;white-space:nowrap;
-    }
-    .bp-rec-build:hover{border-color:var(--yellow);color:var(--yellow)}
 
-    /* Quick Hero Picker */
+    /* Quick Hero Picker (Primary Center Focus) */
     .bp-picker-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
     .bp-picker-tools .search{flex:1;min-width:160px;margin:0}
     .bp-lane-pills{display:flex;gap:5px;flex-wrap:wrap}
@@ -169,8 +164,8 @@
     }
     .bp-lane-pill.active,.bp-lane-pill:hover{background:var(--gold);color:var(--ink-dark);border-color:var(--gold)}
     .bp-hero-grid{
-      display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;
-      max-height:260px;overflow-y:auto;padding:4px 2px;
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;
+      max-height:340px;overflow-y:auto;padding:4px 2px;
     }
     .bp-hero-cell{
       position:relative;border-radius:8px;overflow:hidden;border:1.5px solid #2b2b2b;background:#141414;
@@ -316,26 +311,29 @@
         <div class="bp-picks" id="bluePicks"></div>
       </section>
 
-      <!-- CENTER: RECOMMENDATIONS + QUICK HERO PICKER -->
+      <!-- CENTER: QUICK HERO PICKER (TOP) + COMPACT RECOMMENDATIONS (BOTTOM) -->
       <section class="bp-center">
         <div class="bp-panel">
           <div class="bp-panel__head">
-            <h2 class="bp-panel__title" id="recTitle">✨ Top Gợi Ý Pick Tối Ưu</h2>
-            <span class="bp-active-pill" id="activeSlotPill">Đội mình · Đường DSL</span>
-          </div>
-          <div class="bp-rec-list" id="recList"></div>
-        </div>
-
-        <div class="bp-panel">
-          <div class="bp-panel__head">
             <h2 class="bp-panel__title">⚔️ Kho Chọn Nhanh Tướng</h2>
-            <span class="count" id="pickerCount">130 tướng</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="bp-active-pill" id="activeSlotPill">Đội mình · Đường DSL</span>
+              <span class="count" id="pickerCount">130 tướng</span>
+            </div>
           </div>
           <div class="bp-picker-tools">
             <input type="search" id="heroSearch" class="search" placeholder="Tìm nhanh tên tướng để điền vào ô đang chọn…">
             <div class="bp-lane-pills" id="pickerLanePills"></div>
           </div>
           <div class="bp-hero-grid" id="heroGrid"></div>
+        </div>
+
+        <div class="bp-panel" style="padding:11px 12px">
+          <div class="bp-panel__head" style="margin-bottom:8px">
+            <h2 class="bp-panel__title" id="recTitle" style="font-size:13.5px">✨ Gợi Ý Pick Nhanh</h2>
+            <span class="count">Top 5 · 200G Pro</span>
+          </div>
+          <div class="bp-rec-list" id="recList"></div>
         </div>
       </section>
 
@@ -845,7 +843,7 @@
         )
         .filter((c) => isBanMode || !targetLane || c.lanes.includes(targetLane))
         .sort((a, b) => b.score - a.score)
-        .slice(0, 8);
+        .slice(0, 5);
 
       const listEl = document.getElementById("recList");
       listEl.innerHTML = "";
@@ -863,16 +861,15 @@
           <div class="bp-rec-body">
             <div class="bp-rec-head">
               <span class="bp-rec-name">${escapeHtml(hero.name)}</span>
-              <span class="bp-rec-lanes">${c.lanes.join(" / ")}</span>
-              <span class="bp-rec-score${isBanMode ? " bp-rec-score--ban" : ""}">${c.score} điểm</span>
+              <span class="bp-rec-lanes">${c.lanes.join("/")}</span>
+              <span class="bp-rec-score${isBanMode ? " bp-rec-score--ban" : ""}">${c.score}đ</span>
             </div>
             <div class="bp-rec-reasons">
-              ${c.reasons.map((r) => `<span class="bp-reason bp-reason--${r.type}">${escapeHtml(r.text)}</span>`).join("")}
+              ${c.reasons.slice(0, 2).map((r) => `<span class="bp-reason bp-reason--${r.type}">${escapeHtml(r.text)}</span>`).join("")}
             </div>
           </div>
           <div class="bp-rec-actions">
-            <button class="bp-rec-pick${isBanMode ? " bp-rec-pick--ban" : ""}">${isBanMode ? "Cấm ngay" : "Chọn ngay"}</button>
-            <a class="bp-rec-build" href="./index.html?hero=${encodeURIComponent(hero.slug)}" target="_blank" rel="noopener">Xem Build</a>
+            <button class="bp-rec-pick${isBanMode ? " bp-rec-pick--ban" : ""}">${isBanMode ? "Cấm" : "Chọn"}</button>
           </div>
         `;
         card.querySelector(".bp-rec-pick").addEventListener("click", () => {
