@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATG Patch Note · Máy Chủ Thử Nghiệm Liên Quân Mobile</title>
+  <meta name="description" content="Tổng hợp thay đổi Máy Chủ Thử Nghiệm (MCTN) Liên Quân Mobile: trang bị cấp 1-3, cơ chế đòn đánh tướng, năng lượng, Dấu ấn Thánh quang, hệ thống và sửa lỗi.">
+  <meta property="og:title" content="ATG Patch Note · Máy Chủ Thử Nghiệm">
+  <meta property="og:image" content="img/brand/atg-cover.webp">
+  <link rel="icon" href="img/brand/favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./nav.css">
+  <script src="./nav.js" defer></script>
+  <style>
+    .pn-banner{
+      background:linear-gradient(135deg,#1d1b14,#151515);border:1px solid rgba(255,225,90,.35);
+      border-radius:14px;padding:16px 18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    }
+    .pn-badge{
+      display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+      background:rgba(255,225,90,.16);border:1px solid rgba(255,225,90,.5);color:var(--yellow);
+      font-size:11px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;
+    }
+    .pn-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+    .pn-kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+    .pn-kpi small{display:block;font-size:11px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}
+    .pn-kpi b{display:block;font-size:22px;font-weight:900;color:var(--yellow);margin-top:2px}
+
+    .pn-bar{
+      background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+      margin-bottom:14px;display:flex;flex-direction:column;gap:10px;
+    }
+    .pn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .pn-pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .pn-pill{
+      padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:#151515;
+      color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;
+    }
+    .pn-pill:hover{color:var(--ink);border-color:var(--gold)}
+    .pn-pill.active{background:var(--yellow);color:var(--ink-dark);border-color:var(--yellow);font-weight:900}
+    .pn-pill--sm{padding:4px 10px;font-size:11.5px}
+
+    .pn-sections{display:flex;flex-direction:column;gap:16px}
+    .pn-sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .pn-sec__head{
+      padding:11px 16px;background:#191815;border-bottom:1px solid #2d2d2d;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    .pn-sec__head h2{margin:0;font-size:15px;font-weight:900;color:var(--yellow);letter-spacing:.2px}
+    .pn-sec__cnt{font-size:11.5px;font-weight:900;color:var(--gold);padding:2px 9px;border-radius:999px;background:#242117;border:1px solid rgba(216,199,160,.3)}
+
+    .pn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:10px;padding:12px}
+    .pn-item{
+      background:#151515;border:1px solid #2b2b2b;border-radius:11px;padding:12px 13px;
+      display:flex;flex-direction:column;gap:8px;transition:border-color .14s;
+    }
+    .pn-item:hover{border-color:#444}
+    .pn-item--new{border-left:3px solid #4ade80}
+    .pn-item--del{border-left:3px solid #f87171}
+    .pn-item--major{border-left:3px solid #c084fc}
+    .pn-item--adj{border-left:3px solid #FFE15A}
+    .pn-item--fix{border-left:3px solid #38bdf8}
+
+    .pn-item__top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .pn-item__id{display:flex;align-items:center;gap:9px;min-width:0}
+    .pn-item__icon{
+      width:36px;height:36px;border-radius:8px;object-fit:cover;border:1.5px solid #3a3a3a;
+      background:#1d1d1d;flex-shrink:0;
+    }
+    .pn-item__ico-ph{
+      width:36px;height:36px;border-radius:8px;border:1.5px solid #333;background:#1f1d16;
+      display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+    }
+    .pn-item__name{font-size:14px;font-weight:900;color:var(--ink);line-height:1.25}
+
+    .pn-tag{
+      font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:6px;white-space:nowrap;flex-shrink:0;
+    }
+    .pn-tag--new{background:rgba(34,197,94,.18);color:#4ade80;border:1px solid rgba(34,197,94,.4)}
+    .pn-tag--del{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.4)}
+    .pn-tag--major{background:rgba(192,132,252,.18);color:#d8b4fe;border:1px solid rgba(192,132,252,.45)}
+    .pn-tag--adj{background:rgba(255,225,90,.15);color:var(--yellow);border:1px solid rgba(255,225,90,.4)}
+    .pn-tag--fix{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.4)}
+    .pn-tag--note{background:#242424;color:var(--gold);border:1px solid #3e3e3e}
+
+    .pn-detail{font-size:12.8px;color:#d6d6d6;line-height:1.55}
+    .pn-arrow{color:var(--yellow);font-weight:900;margin:0 2px}
+    .pn-recipe{
+      display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+      padding:6px 9px;border-radius:8px;background:#1b1a16;border:1px dashed rgba(216,199,160,.3);
+      font-size:11.5px;color:var(--gold);font-weight:700;
+    }
+    .pn-recipe__chip{
+      display:inline-flex;align-items:center;gap:4px;padding:2px 6px 2px 3px;border-radius:6px;
+      background:#141414;border:1px solid #333;color:var(--ink);font-size:11px;
+    }
+    .pn-recipe__chip img{width:18px;height:18px;border-radius:4px;object-fit:cover}
+    .pn-src{font-size:11px;color:var(--muted);font-weight:700;margin-top:auto}
+
+    @media (max-width:860px){
+      .pn-kpis{grid-template-columns:repeat(2,1fr)}
+      .pn-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified ATG Tools Top Navigation Bar -->
+  <nav class="atg-nav" aria-label="ATG Tools">
+    <div class="atg-nav__inner">
+      <a class="atg-nav__brand" href="./index.html">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>ATG <b>TOOLS</b></span>
+      </a>
+      <div class="atg-nav__links">
+        <a class="atg-nav__link" href="./index.html">⚔️ Build Maker</a>
+        <a class="atg-nav__link" href="./tierlist.html">🏆 Tier List Maker</a>
+        <div class="atg-nav__dropdown">
+          <a class="atg-nav__link" href="./mechanic.html">⚙️ Game Mechanic ▾</a>
+          <div class="atg-nav__menu">
+            <a href="./mechanic.html"><span>⚡ Breakpoint Tốc Đánh</span></a>
+            <a href="./gold-efficiency.html"><span>💰 Hiệu Quả Vàng</span></a>
+            <a href="./magic-lifesteal.html"><span>🩸 Hút Máu Phép</span></a>
+          </div>
+        </div>
+        <a class="atg-nav__link" href="./banpick.html">🎯 Ban/Pick</a>
+        <a class="atg-nav__link" href="./esports.html">🏟️ Esports</a>
+        <a class="atg-nav__link active" href="./patch-note.html">📜 Patch Note</a>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="top">
+      <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
+      <div class="brand">
+        <h1>PATCH NOTE</h1>
+        <p>Theo dõi chi tiết các thay đổi đang thử nghiệm tại Máy Chủ Thử Nghiệm (MCTN)</p>
+      </div>
+      <nav class="social">
+        <a href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6V14h2.8v8h3.1z"/></svg>AoV Tactics &amp; Guides
+        </a>
+        <a href="https://www.tiktok.com/@aov.tactics.guides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.2v12.4a2.6 2.6 0 1 1-1.8-2.5V9.6a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>@aov.tactics.guides
+        </a>
+      </nav>
+    </header>
+
+    <div class="pn-banner">
+      <div>
+        <span class="pn-badge">🧪 Máy Chủ Thử Nghiệm (MCTN) · Cập nhật 01/12/2026</span>
+        <div style="font-size:13.5px;color:var(--ink);font-weight:700;margin-top:6px">
+          Đại tu toàn bộ hệ thống trang bị (Cấp 1–3), thống nhất cơ chế hiệu ứng đòn đánh thường, chuẩn hóa năng lượng, trang bị mùa Dấu Ấn Thánh Quang, tối ưu hệ thống &amp; sửa lỗi.
+        </div>
+      </div>
+    </div>
+
+    <div class="pn-kpis" id="pnKpis"></div>
+
+    <div class="pn-bar">
+      <div class="pn-row">
+        <div class="pn-pills" id="pnCatPills"></div>
+        <input id="pnSearch" class="search" style="max-width:270px;margin:0" type="search" placeholder="Tìm tên trang bị, tướng, nội dung…">
+      </div>
+      <div class="pn-row">
+        <div class="pn-pills" id="pnTypePills"></div>
+        <span class="count" id="pnCount"></span>
+      </div>
+    </div>
+
+    <div class="pn-sections" id="pnSections"></div>
+
+    <footer class="foot" data-include="./footer.html"></footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+  (() => {
+    const PATCH_ENTRIES = [{"group":"Cấp 1 – Công vật lý","name":"Dao găm","type":"Điều chỉnh","detail":"Giá 290 → 300.","recipe":"","source":"Trang bị – Phần 1"},{"group":"Cấp 1 – Công vật lý","name":"Kiếm ngắn","type":"Điều chỉnh","detail":"Giá 250 → 275.","recipe":"","source":"Trang bị – Phần 1"},{"group":"Cấp 1 – Công vật lý","name":"Chùy máu","type":"Điều chỉnh","detail":"Giá 410 → 300; xóa 10 công vật lý.","recipe":"","source":"Trang bị – Phần 1"},{"group":"Cấp 1 – Phòng thủ","name":"Bùa sức mạnh","type":"Xóa","detail":"Xóa trang bị.","recipe":"","source":"Trang bị – Phần 1"},{"group":"Cấp 1 – Phòng thủ","name":"Găng giác đấu","type":"Điều chỉnh","detail":"Giá 220 → 275; giáp phép 90 → 100.","recipe":"","source":"Trang bị – Phần 1"},{"group":"Cấp 1 – Phòng thủ","name":"Giáp nhẹ","type":"Điều chỉnh","detail":"Giá 220 → 275; giáp 90 → 100.","recipe":"","source":"Trang bị – Phần 1"},{"group":"Cấp 1 – Phép","name":"Dây chuyền ma thuật","type":"Xóa","detail":"Xóa trang bị.","recipe":"","source":"Trang bị – Phần 1"},{"group":"Cấp 1 – Phép","name":"Huyết thạch","type":"Mới","detail":"Giá 300; +8% hút máu phép.","recipe":"","source":"Trang bị – Phần 1"},{"group":"Cấp 1 – Phép","name":"Nhẫn Lapis","type":"Điều chỉnh","detail":"Giá 220 → 275; năng lượng 300 → 400.","recipe":"","source":"Trang bị – Phần 1"},{"group":"Cấp 1 – Phép","name":"Sách phép","type":"Điều chỉnh","detail":"Giá 300 → 275; công phép 40 → 35.","recipe":"","source":"Trang bị – Phần 1"},{"group":"Cấp 2 – Công vật lý","name":"Đinh ba sấm sét","type":"Mới","detail":"Giá 820; +35 công vật lý; +12% chí mạng.","recipe":"Kiếm ngắn + Găng tay","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Công vật lý","name":"Huyết ảnh đao","type":"Điều chỉnh","detail":"Giá 830 → 800; công vật lý 30 → 35; hút máu 10% → 12%; xóa nội tại Huyết Yến.","recipe":"Chùy máu + Kiếm ngắn","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Công vật lý","name":"Huyết cung","type":"Điều chỉnh","detail":"Giá 1100 → 800; xóa 40 công vật lý; thêm 12% chí mạng; tốc đánh 10% → 15%; xóa nội tại Xuyên Thấu.","recipe":"Dao găm + Găng tay","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Công vật lý","name":"Chùy cổ","type":"Điều chỉnh","detail":"Giá 740 → 800; công vật lý 25 → 35; xóa nội tại Cuồng bạo.","recipe":"Kiếm ngắn + Dao găm","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Công vật lý","name":"Chùy xích","type":"Điều chỉnh","detail":"Giá 450 → 760; thêm 450 máu; công vật lý 40 → 35.","recipe":"Kiếm ngắn + Nhẫn hồng ngọc","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Công vật lý","name":"Song đao","type":"Điều chỉnh","detail":"Giá 780 → 760; tốc đánh 25% → 15%; tốc chạy 5% → 7,5%.","recipe":"Dao găm + Lông Vũ","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Công vật lý","name":"Kiếm dài","type":"Điều chỉnh","detail":"Giá 910 → 850; công vật lý 80 → 75.","recipe":"Kiếm ngắn + Kiếm ngắn","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phép","name":"Gươm nguyên tố","type":"Xóa","detail":"Xóa trang bị.","recipe":"","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phép","name":"Vương miện linh hồn","type":"Mới","detail":"Giá 840; +60 công phép; +450 máu.","recipe":"Sách phép + Nhẫn hồng ngọc","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phép","name":"Huyết trượng","type":"Điều chỉnh","detail":"Công phép 80 → 60.","recipe":"Sách phép + Huyết thạch","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phép","name":"Phượng hoàng lệ","type":"Điều chỉnh","detail":"Giá 500 → 750; thêm 450 năng lượng; công phép 50 → 60.","recipe":"Sách phép + Nhẫn Lapis","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phép","name":"Sách cổ","type":"Điều chỉnh","detail":"Giá 540 → 800; thêm 7,5% tốc chạy; công phép 80 → 60.","recipe":"Sách phép + Lông Vũ","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phép","name":"Vòng đức hạnh","type":"Điều chỉnh","detail":"Giá 720 → 800; xóa 20 hồi năng lượng; giảm hồi chiêu 5% → 7,5%.","recipe":"Sách phép + Nhẫn ma pháp","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phép","name":"Mặt nạ ma quái","type":"Điều chỉnh","detail":"Giá 960 → 850; công phép 100 → 80.","recipe":"Sách phép + Sách phép","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phòng thủ","name":"Găng chúc phúc","type":"Mới","detail":"Giá 800; +450 máu; +150 giáp.","recipe":"Nhẫn hồng ngọc + Giáp nhẹ","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phòng thủ","name":"Đôi cánh thần linh","type":"Mới","detail":"Giá 800; +450 máu; +7,5% tốc chạy.","recipe":"Nhẫn hồng ngọc + Lông Vũ","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phòng thủ","name":"Khiên tròn","type":"Mới","detail":"Giá 750; +35 công vật lý; +150 giáp.","recipe":"Giáp nhẹ + Kiếm ngắn","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phòng thủ","name":"Đai kháng phép","type":"Điều chỉnh","detail":"Giá 1000 → 800; máu 700 → 450; giáp phép 110 → 150; xóa nội tại Hồi phục.","recipe":"Găng giác đấu + Nhẫn hồng ngọc","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phòng thủ","name":"Tim Incubus","type":"Điều chỉnh","detail":"Giá 720 → 800; thêm 450 máu.","recipe":"Giáp nhẹ + Nhẫn hồng ngọc","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phòng thủ","name":"Giáp chân","type":"Điều chỉnh","detail":"Giá 900 → 850; máu 1000 → 900.","recipe":"Nhẫn hồng ngọc + Nhẫn hồng ngọc","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phòng thủ","name":"Dây chuyền hồng ngọc","type":"Điều chỉnh","detail":"Giá 540 → 800; thêm 7,5% giảm hồi chiêu; máu 600 → 450.","recipe":"Nhẫn hồng ngọc + Nhẫn ma pháp","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phòng thủ","name":"Găng bạch kim","type":"Điều chỉnh","detail":"Giá 660 → 750; giáp 110 → 150; giảm hồi chiêu 10% → 7,5%.","recipe":"Giáp nhẹ + Nhẫn ma pháp","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Phòng thủ","name":"Giáp hiệp sĩ","type":"Điều chỉnh","detail":"Giá 730 → 800.","recipe":"Giáp nhẹ + Giáp nhẹ","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Giày","name":"Giày kiên cường","type":"Điều chỉnh","detail":"Thêm 50 giáp; giáp phép 90 → 100; kháng hiệu ứng 35% → 30%.","recipe":"Giày thép + Găng giác đấu","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Giày","name":"Giày hộ vệ","type":"Điều chỉnh","detail":"Thêm 50 giáp phép; giáp 110 → 100.","recipe":"Giày thép + Giáp nhẹ","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Giày","name":"Giày du mục","type":"Điều chỉnh","detail":"Nội tại: đòn đánh thường hồi 20 máu (hồi 0,3s) → 30 máu (hồi 0,2s).","recipe":"","source":"Trang bị – Phần 2"},{"group":"Cấp 2 – Giày","name":"Giày phù thủy","type":"Điều chỉnh","detail":"Thêm 400 năng lượng.","recipe":"Giày thép + Nhẫn Lapis","source":"Trang bị – Phần 2"},{"group":"Cấp 3 – Công vật lý","name":"Cung tà ma","type":"Điều chỉnh","detail":"Chí mạng 10% → 12%; hút máu 10% → 12%.","recipe":"Huyết ảnh đao + Đinh ba sấm sét","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Thánh kiếm","type":"Điều chỉnh","detail":"Công vật lý 100 → 110.","recipe":"Kiếm dài + Đinh ba sấm sét","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Kiếm Muramasa","type":"Điều chỉnh","detail":"Xóa 10% giảm hồi chiêu; thêm 7,5% tốc chạy; máu 500 → 700.","recipe":"Thương đấu sĩ + Đôi cánh thần linh","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Gươm Uriel","type":"Điều chỉnh","detail":"Thêm 500 máu.","recipe":"Chùy cổ + Đai kháng phép","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Đao Truy hồn","type":"Điều chỉnh","detail":"Máu 800 → 900.","recipe":"Chùy xích + Dây chuyền hồng ngọc","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Xạ Nhật cung","type":"Điều chỉnh","detail":"Thêm 40 công vật lý; tốc đánh 30% → 20%; chí mạng 10% → 15%; Ngắm chuẩn: hồi 0,35s → 0,2s.","recipe":"Phi tiêu + Đinh ba sấm sét","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Diệt thần cung","type":"Điều chỉnh","detail":"Giá 2980 → 2600; công vật lý 50 → 75; chí mạng 10% → 15%; Phá thần: hồi 0,35s → 0,2s.","recipe":"Thương đấu sĩ + Huyết cung","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Nanh Fenrir","type":"Điều chỉnh","detail":"Giá 2800 → 2550; công vật lý 180 → 150.","recipe":"Kiếm dài + Kiếm dài","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Thương xuyên phá","type":"Điều chỉnh","detail":"Giá 1900 → 2000; thêm 500 máu; công vật lý 110 → 100.","recipe":"Thương đấu sĩ + Chùy xích","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Song đao bão táp","type":"Điều chỉnh","detail":"Thêm 40 công vật lý; chí mạng 25% → 20%; tốc chạy 7% → 7,5%; Cuồng phong: kháng hiệu ứng 35% → 30%.","recipe":"Song đao + Đinh ba sấm sét","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Kiếm Fafnir","type":"Điều chỉnh","detail":"Hút máu 10% → 12%; Hơi thở rồng: hồi 0,35s → 0,2s.","recipe":"Phi tiêu + Huyết ảnh đao","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Gươm sấm sét","type":"Điều chỉnh","detail":"Chớp giật: hồi 0,35s → 0,2s.","recipe":"Phi tiêu + Song đao","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Công vật lý","name":"Thương Longinus","type":"Điều chỉnh","detail":"Phá giáp: hồi 0,35s → 0,2s; một lần sát thương trúng nhiều mục tiêu chỉ tác dụng lên một mục tiêu → tất cả mục tiêu.","recipe":"","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Thệ ước Carano","type":"Điều chỉnh","detail":"Công phép 180 → 160; tốc chạy 5% → 7,5%.","recipe":"Huyết trượng + Sách cổ","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Trượng băng","type":"Điều chỉnh","detail":"Công phép 140 → 160; máu 850 → 600; tốc chạy 5% → 7,5%. Giá băng: chiêu trúng đích → đòn đánh thường và chiêu trúng đích. Thêm Hàn khí: đòn đánh thường và chiêu gây thêm 140–280 (+15% công phép) ST phép; hồi 3s.","recipe":"Cầu chiêm tinh + Đôi cánh thần linh","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Vương miện Hecate","type":"Điều chỉnh","detail":"Giá 2400 → 2150; công phép 240 → 210.","recipe":"Sổ ma thuật + Sổ ma thuật","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Mặt nạ Berith","type":"Điều chỉnh","detail":"Máu 600 → 900; giảm hồi chiêu 10% → 7,5%.","recipe":"Cầu chiêm tinh + Dây chuyền hồng ngọc","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Sách Truy hồn","type":"Điều chỉnh","detail":"Công phép 140 → 180; giảm hồi chiêu 10% → 7,5%.","recipe":"Sổ ma thuật + Dây chuyền hồng ngọc","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Thập tự kiếm","type":"Điều chỉnh","detail":"Công phép 180 → 160; tốc chạy 5% → 7,5%; Thánh quang: hồi 0,35s → 0,2s.","recipe":"Phi tiêu + Sách cổ","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Băng nhẫn Skadi","type":"Điều chỉnh","detail":"Thêm 500 năng lượng; giảm hồi chiêu 5% → 7,5%; thêm Tưởng thưởng anh hùng: sau khi thăng cấp, hồi 20% máu và 10% năng lượng trong 3s.","recipe":"Phượng hoàng lệ + Dây chuyền hồng ngọc","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Trượng hỗn mang","type":"Điều chỉnh","detail":"Công phép 180 → 210.","recipe":"Mặt nạ ma quái + Vòng đức hạnh","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Trượng bùng nổ","type":"Điều chỉnh","detail":"Tốc chạy 5% → 7,5%.","recipe":"Cầu chiêm tinh + Sách cổ","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Gươm tận thế","type":"Điều chỉnh","detail":"Giảm hồi chiêu 10% → 7,5%; tốc chạy 5% → 7,5%.","recipe":"Sách cổ + Vòng đức hạnh","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Ngọc đại pháp sư","type":"Điều chỉnh","detail":"Thêm 500 năng lượng.","recipe":"Phượng hoàng lệ + Vòng đức hạnh","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Dây chuyền lục bảo","type":"Điều chỉnh","detail":"Xóa 25 hồi năng lượng; thêm 500 máu; công phép 160 → 150.","recipe":"Vòng đức hạnh + Dây chuyền hồng ngọc","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Xuyên tâm lệnh","type":"Điều chỉnh","detail":"Thêm 7,5% tốc chạy.","recipe":"Mặt nạ ma quái + Đôi cánh thần linh","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phép","name":"Ma pháp trường bào","type":"Điều chỉnh","detail":"Công phép 120 → 140.","recipe":"Mặt nạ ma quái + Vương miện linh hồn","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phòng thủ","name":"Áo choàng băng giá","type":"Điều chỉnh","detail":"Thêm 50 công vật lý; máu 800 → 600.","recipe":"Găng bạch kim + Chùy xích","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phòng thủ","name":"Giáp cuồng nộ","type":"Điều chỉnh","detail":"Thêm 35 công vật lý; máu 1200 → 1000; giáp 225 → 210; tốc chạy 5% → 7,5%; Điên cuồng: tốc chạy mỗi tầng 1% → 0,5%.","recipe":"Đôi cánh thần linh + Khiên tròn tấn công","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phòng thủ","name":"Khiên huyền thoại","type":"Điều chỉnh","detail":"Xóa 400 năng lượng; thêm 600 máu.","recipe":"Giáp hiệp sĩ + Dây chuyền hồng ngọc","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phòng thủ","name":"Giáp thống khổ","type":"Điều chỉnh","detail":"Thêm 50 công vật lý; máu 1200 → 700.","recipe":"Khiên tròn tấn công + Găng chúc phúc","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phòng thủ","name":"Giáp Gaia","type":"Điều chỉnh","detail":"Thêm 7,5% tốc chạy; máu 1200 → 1000; giáp phép 200 → 180.","recipe":"Đai kháng phép + Đôi cánh thần linh","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phòng thủ","name":"Khiên thất truyền","type":"Điều chỉnh","detail":"Giáp 275 → 300.","recipe":"Giáp hiệp sĩ + Giáp chân","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phòng thủ","name":"Giáp hộ mệnh","type":"Điều chỉnh","detail":"Thêm 600 máu, 150 giáp phép, 7,5% giảm hồi chiêu; giáp 120 → 150; xóa Chiến khí.","recipe":"Găng bạch kim + Đai kháng phép","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phòng thủ","name":"Áo choàng thần Ra","type":"Điều chỉnh","detail":"Xóa 60 hồi máu; máu 1000 → 1350; giáp 225 → 240.","recipe":"Tim Incubus + Giáp chân","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Phòng thủ","name":"Phù chú trường sinh","type":"Điều chỉnh","detail":"Giá 2190 → 2450; máu 1500 → 1800.","recipe":"Giáp chân + Giáp chân","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Đi rừng","name":"Gươm Loki","type":"Điều chỉnh","detail":"Tốc chạy 7% → 7,5%.","recipe":"Gươm hiến tế + Sách cổ","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Đi rừng","name":"Rìu Leviathan","type":"Điều chỉnh","detail":"Tốc chạy 6% → 7,5%.","recipe":"Rìu Gnoll + Đôi cánh thần linh","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Đi rừng","name":"Kiếm truy hồn","type":"Điều chỉnh","detail":"Tốc chạy 8% → 7,5%.","recipe":"","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Đi rừng","name":"Cung bão tố","type":"Điều chỉnh","detail":"Tốc chạy 7% → 7,5%; Lốc xoáy: hồi 0,35s → 0,2s; khi một đòn trúng nhiều mục tiêu, chỉ hiệu lực với một mục tiêu → tất cả mục tiêu.","recipe":"Cung gió lốc + Song đao","source":"Trang bị – Phần 3"},{"group":"Cấp 3 – Điều chỉnh lớn","name":"Khiên hoàng kim","type":"Mới","detail":"+1100 máu tối đa, +150 giáp, +150 giáp phép. Chúc phúc: đánh thường và chiêu gây ST vật lý bằng 7% máu tối đa lên lính/quái rừng, hồi 50% sát thương gây ra; đánh xa giảm một nửa, hồi 2,5s. Phá Kích: đánh thường và chiêu gây ST vật lý bằng 3,5% máu tối đa lên tướng/trụ địch; đánh xa giảm một nửa, hồi 2,5s.","recipe":"","source":"Văn bản – trang bị mới và điều chỉnh lớn"},{"group":"Cấp 3 – Điều chỉnh lớn","name":"Nham thuẫn","type":"Điều chỉnh lớn","detail":"Thêm 7,5% giảm hồi chiêu; máu 1200 → 950; giáp 240 → 150. Kích hoạt Hóa thạch: vùng 450 quanh bản thân, kéo dài 0,75s, làm chậm 30–60%, sau đó gây 140–280 ST phép và hóa đá 0,75s; hồi 75s. Nội tại Nham thuẫn: bị khống chế cứng nhận lá chắn 10% máu tối đa trong 5s; hồi 15s.","recipe":"Dây chuyền hồng ngọc + Găng chúc phúc","source":"Văn bản – trang bị mới và điều chỉnh lớn"},{"group":"Cấp 3 – Điều chỉnh lớn","name":"Hercule thịnh nộ","type":"Điều chỉnh lớn","detail":"Xóa 240 giáp; thêm 900 máu. Kích hoạt Thanh cao: lá chắn 15% máu tối đa + 15% máu đã mất trong 4s; hồi 75s. Cuồng nộ chiến ý: đánh thường gây thêm 1,5% máu tối đa ST vật lý; dưới 50% máu, sát thương tăng 50%; hồi 0,2s.","recipe":"Kiếm dài + Giáp chân","source":"Văn bản – trang bị mới và điều chỉnh lớn"},{"group":"Cấp 3 – Điều chỉnh lớn","name":"Vuốt hung tàn","type":"Điều chỉnh lớn","detail":"Xóa 20% chí mạng; thêm 50 công vật lý; tốc chạy 5% → 7,5%. Hung bạo: đánh thường và chiêu trúng đích tăng 2% tốc đánh, tốc chạy và sát thương gây ra trong 2,5s, tối đa 5 tầng; hồi 0,2s.","recipe":"Song đao + Chùy cổ","source":"Văn bản – trang bị mới và điều chỉnh lớn"},{"group":"Quy tắc trang bị","name":"Hồi chiêu kích hoạt","type":"Thống nhất","detail":"Hồi chiêu kích hoạt 0,2s. Áp dụng: Kiếm Fafnir, Gươm sấm sét, Diệt thần cung, Xạ Nhật cung, Thập tự kiếm, Hercule thịnh nộ, Cung bão tố, Thương Longinus.","recipe":"","source":"Văn bản người dùng cung cấp"},{"group":"Quy tắc trang bị","name":"Hiệu ứng nhiều mục tiêu","type":"Thống nhất","detail":"Trúng nhiều mục tiêu: chỉ hiệu lực với 1 mục tiêu → tất cả mục tiêu. Áp dụng: Kiếm Fafnir, Gươm sấm sét, Sao trời, Xạ Nhật cung, Thập tự kiếm, Hercule thịnh nộ, Cung bão tố, Thương Longinus.","recipe":"","source":"Văn bản người dùng cung cấp"},{"group":"Cơ chế đòn đánh tướng","name":"Hayate","type":"Điều chỉnh","detail":"Chiêu 1 và 3: mỗi 3 phi tiêu kích hoạt 1 lần hiệu ứng đòn đánh thường; có thể chí mạng (chỉ phần công vật lý) và hút máu. Chiêu 3: số phi tiêu 10/13/20 → 14/17/20.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Yorn","type":"Điều chỉnh","detail":"Nội tại: cứ 3 lần gây sát thương kích hoạt 1 lần hiệu ứng đòn đánh thường; tối ưu logic xác định sát thương.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Capheny","type":"Điều chỉnh","detail":"Chiêu 1 dạng pháo bắn nhanh: mỗi 4 viên đạn kích hoạt 1 lần hiệu ứng đòn đánh thường; sửa lỗi mất sát thương khi bắn liên tục. ST gốc 35 (+13/cấp chiêu) (+0,3 công vật lý) → 25 (+5/cấp chiêu) (+0,25 công vật lý) STVL.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Erin","type":"Điều chỉnh","detail":"Chiêu 3: mỗi 3 mũi tên kích hoạt 1 lần hiệu ứng đòn đánh thường.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Xạ thủ Flowborn","type":"Điều chỉnh","detail":"Chiêu 3: cứ 3 loạt tên kích hoạt 1 lần hiệu ứng đòn đánh thường.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Lindis","type":"Điều chỉnh","detail":"Nội tại: cứ 2 mũi nỏ kích hoạt 1 lần hiệu ứng đòn đánh thường. Chiêu 3: kích hoạt 1 lần.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Eland'orr","type":"Điều chỉnh","detail":"Nội tại: đòn đánh thường cường hóa có thể kích hoạt 2 lần hiệu ứng đòn đánh thường.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Allain","type":"Điều chỉnh","detail":"Nội tại: cứ 2 đợt chém thường gây sát thương kích hoạt 1 lần hiệu ứng đòn đánh thường; chiêu 1: cứ 2 đợt sát thương kích hoạt 1 lần.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Billow","type":"Điều chỉnh","detail":"Chiêu 2: đòn đánh thường cường hóa không thể kích hoạt hiệu ứng đòn đánh thường.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Wisp","type":"Điều chỉnh","detail":"Nội tại: cứ 2 viên đạn kích hoạt 1 lần hiệu ứng đòn đánh thường.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Omen","type":"Điều chỉnh","detail":"Nội tại: đòn đánh thường cường hóa kích hoạt 1 lần hiệu ứng đòn đánh thường.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Cơ chế đòn đánh tướng","name":"Edras","type":"Điều chỉnh","detail":"Nội tại (trạng thái hắc ám): kích hoạt 1 lần hiệu ứng đòn đánh thường.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Năng lượng","name":"Chính: Pháp sư","type":"Chuẩn hóa","detail":"Năng lượng 640–1284; hồi năng lượng mỗi 5s: 16–32 (theo cấp tướng).","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Năng lượng","name":"Phụ: Pháp sư","type":"Chuẩn hóa","detail":"Năng lượng 620–1250; hồi năng lượng mỗi 5s: 15–30 (theo cấp tướng).","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Năng lượng","name":"Chính: Đỡ đòn / Xạ thủ / Trợ thủ","type":"Chuẩn hóa","detail":"Năng lượng 600–1202; hồi năng lượng mỗi 5s: 15–30 (theo cấp tướng).","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Năng lượng","name":"Chính: Đấu sĩ","type":"Chuẩn hóa","detail":"Năng lượng 580–1168; hồi năng lượng mỗi 5s: 14–28 (theo cấp tướng).","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Năng lượng","name":"Chính: Sát thủ","type":"Chuẩn hóa","detail":"Năng lượng 560–1120; hồi năng lượng mỗi 5s: 14–28 (theo cấp tướng).","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Năng lượng","name":"Tiêu hao kỹ năng","type":"Thống nhất","detail":"Tiêu hao cố định, không còn tăng theo cấp chiêu. Sau khi thống nhất năng lượng và hồi năng lượng theo vai trò, giảm tiêu hao mỗi lần dùng của phần lớn chiêu ở mức phù hợp dựa trên tần suất sử dụng. Chưa có số riêng từng tướng.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Dấu ấn Thánh quang","name":"Quy tắc chung","type":"Trang bị mùa","detail":"Thuộc tính tự thay đổi theo vai trò. Dùng chiêu cuối kích hoạt nội tại thích ứng, hồi 20s. Có hiệu lực trong mùa hiện tại.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Dấu ấn Thánh quang","name":"Đỡ đòn / Đỡ đòn hỗ trợ","type":"Trang bị mùa","detail":"+900 máu tối đa, +150 giáp, +150 giáp phép, +7,5% giảm hồi chiêu. Sau chiêu cuối: triệu hồi bão tuyết gây ST phép và làm chậm kẻ địch lân cận trong 5s.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Dấu ấn Thánh quang","name":"Đấu sĩ","type":"Trang bị mùa","detail":"+100 công vật lý, +7,5% giảm hồi chiêu, +600 máu. Sau chiêu cuối: nhận hồi máu và công vật lý; với mỗi tướng địch lân cận nhận thêm hồi máu liên tục và công vật lý, kéo dài 5s.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Dấu ấn Thánh quang","name":"Sát thủ","type":"Trang bị mùa","detail":"+135 công vật lý, +7,5% tốc chạy, +7,5% giảm hồi chiêu. Sau chiêu cuối: lập tức giảm hồi chiêu, thêm tốc chạy trong 5s; làm mới hiệu ứng khi hạ hoặc phụ hạ.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Dấu ấn Thánh quang","name":"Pháp sư","type":"Trang bị mùa","detail":"+160 công phép, +10% giảm hồi chiêu, +700 máu. Sau chiêu cuối: lập tức giảm hồi chiêu và giảm hồi tất cả chiêu liên tục trong 5s.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Dấu ấn Thánh quang","name":"Xạ thủ","type":"Trang bị mùa","detail":"+40 công vật lý, +20% chí mạng, +20% tốc đánh, +15% hút máu. Sau chiêu cuối: thêm tốc đánh trong 5s và triệu hồi 15 phi kiếm xoay quanh người tấn công địch lân cận.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Dấu ấn Thánh quang","name":"Pháp sư hỗ trợ","type":"Trang bị mùa","detail":"+100 công phép, +10% giảm hồi chiêu, +1000 máu. Sau chiêu cuối: đồng đội lân cận nhận 3 lần hồi máu và hồi năng lượng.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Xếp hạng Cao Thủ","type":"Tính năng mới","detail":"Đạt Cao Thủ mở hệ thống xếp hạng; khi đạt thứ hạng nhất định tỉnh/thành hoặc toàn máy chủ, hiển thị hạng và biến động tại trang chủ Đấu hạng, màn chọn tướng BP và kết thúc trận. Tối ưu hiển thị Chiến thần top 50 BXH.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Màn hình tải trận","type":"Tối ưu","detail":"Thẻ người chơi không tự động lật; có thể bấm để lật thủ công.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Kết thúc trận","type":"Tối ưu","detail":"Thêm cài đặt hiện model hoặc hình ảnh tướng (hình ảnh giảm thời gian tải); bật/tắt màn hình MVP cuối trận; tinh giản và tối ưu hiệu ứng.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Giao diện","type":"Tối ưu","detail":"Nâng cấp hiển thị tương tác (kênh Chat, thẻ Chat, mời lập đội...) và Cửa hàng.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Cấu hình thiết bị","type":"Tối ưu","detail":"Đề xuất cấu hình mặc định phù hợp ở một số dòng máy nhằm hạn chế nóng máy, giật lag; người chơi vẫn có thể chọn mức khác.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Tỷ lệ thắng trang cá nhân","type":"Điều chỉnh","detail":"Không tính chế độ giải trí. Chỉ gồm 5V5 ghép trận, Đấu hạng, Giải đấu quốc tế, Đấu Đỉnh cao, Cup vinh quang. Không tính phòng tự tạo và PvE. Có hiệu lực ngay khi cập nhật, tính lại tỷ lệ thắng trước đây.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Nút tín hiệu","type":"Tối ưu","detail":"Kéo nút chấm than ra một khoảng nhất định thì nút biến mất để tránh che nút trang bị kích hoạt chủ động hoặc gây bất tiện khi gửi tín hiệu.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Chồng lấn nút","type":"Tối ưu","detail":"Tối ưu lỗi chồng lấn giữa nút Đầu hàng, nhắc nhở mạng và nút tín hiệu trong trận.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Trung tâm tải xuống DLC","type":"Tối ưu","detail":"Điều khiển tiến độ tải ngay tại trang chủ Trung tâm tải xuống DLC và chuyển đến Trung tâm dọn dẹp dữ liệu.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Trung tâm dọn dẹp","type":"Tối ưu","detail":"Chia thành bộ nhớ đệm / nguồn hệ thống; hỗ trợ chọn nhanh Đề xuất dọn dẹp.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Trang phục trong trận","type":"Tối ưu","detail":"Tách mục tải xuống đã sở hữu / chưa sở hữu. Nếu chưa tải xong nguồn trang phục, tướng tương ứng hiển thị trang phục gốc mặc định trong trận.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Cửa hàng Hiệu ứng","type":"Tối ưu","detail":"Hiển thị tiến độ tải nguồn rõ hơn; nguồn dung lượng lớn cần xác nhận thủ công mới bắt đầu tải.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Vừa chơi vừa tải","type":"Tối ưu","detail":"Hạn chế giật lag khi vừa chơi vừa tải.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Butterfly / Triệu Vân / Amily","type":"Thử nghiệm","detail":"Điều chỉnh tầm truy đuổi, thử nghiệm truy đuổi cự ly gần; khi bấm đánh thường không khóa mục tiêu quá xa.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Công tắc tự động tấn công","type":"Tính năng mới","detail":"Có thể tắt hỗ trợ tự động tấn công do hệ thống đề cử trong Cài đặt – Cài đặt thao tác.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Hệ thống / trải nghiệm","name":"Teeri","type":"Thử nghiệm","detail":"Lưu đệm đánh thường, giúp không mất đòn đánh thường khi đã tắt nút tự động đánh thường.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Sửa lỗi","name":"Dyadia / Bijan","type":"Sửa lỗi","detail":"Dyadia nhảy tương tác khi ở trên sa thú của Bijan, sau khi kết thúc tự rơi xuống và không thể di chuyển.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Sửa lỗi","name":"Capheny","type":"Sửa lỗi","detail":"Mất sát thương khi đánh thường liên tục ở dạng súng đại liên.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Sửa lỗi","name":"Biron / Valhein","type":"Sửa lỗi","detail":"Hiệu ứng khống chế của chiêu thuộc nhóm đòn đánh thường không được tính vào thời gian khống chế hiển thị sau trận.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Sửa lỗi","name":"Rương vạn vật","type":"Sửa lỗi","detail":"Không có thông báo sau khi nhận rương ở màn tổng kết khi rương không tự động mở.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Sửa lỗi","name":"Rouie","type":"Sửa lỗi","detail":"Khi đồng đội dịch chuyển, Rouie dùng chiêu cuối dịch chuyển làm nút chuyển góc nhìn đồng đội bị thay bằng nút dịch chuyển chiêu cuối.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Sửa lỗi","name":"Cụm di chuyển cố định","type":"Sửa lỗi","detail":"Kéo chạm cụm di chuyển xuống dưới bên phải thì hướng tự động lệch thành thẳng xuống dưới.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Sửa lỗi","name":"Nút chức năng","type":"Sửa lỗi","detail":"Các nút chức năng trong trận biến mất.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Sửa lỗi","name":"iPhone 17 Pro","type":"Sửa lỗi","detail":"Xuất hiện viền đen hai bên trái phải giao diện game.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Sửa lỗi","name":"Cấm/Chọn (BP)","type":"Sửa lỗi","detail":"Mô tả vẫn hiển thị cấm 3 tướng, chưa cập nhật thành 5 tướng.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Sửa lỗi","name":"Evita","type":"Sửa lỗi","detail":"Âm hiệu chiêu cuối phát liên tục không dứt.","recipe":"","source":"Ảnh MCTN ghi 05/12/2026"},{"group":"Ghi chú đối chiếu","name":"Phạm vi công bố","type":"Đối chiếu","detail":"Cấp 1: 4 công vật lý, 4 phép, 3 phòng thủ (11). Cấp 2: 7 công vật lý, 7 phép, 12 phòng thủ, 4 giày (30). Cấp 3: 12 công vật lý, 14 phép, 10 phòng thủ, 4 đi rừng (40). Tổng công bố: 81.","recipe":"","source":"Đối chiếu nội dung người dùng gửi"},{"group":"Ghi chú đối chiếu","name":"Danh sách thực tế","type":"Thiếu / lệch","detail":"Cấp 1: 11 mục; cấp 2: 27 mục (thiếu 3 phòng thủ); Phần 3: 40 mục (13 công vật lý, 14 phép, 9 phòng thủ, 4 đi rừng), cộng 4 mục điều chỉnh lớn riêng = 82 mục trang bị đã mô tả. Không khẳng định 82 là tổng công bố.","recipe":"","source":"Đối chiếu nội dung người dùng gửi"},{"group":"Ghi chú đối chiếu","name":"Tên nguyên liệu","type":"Cần đối chiếu","detail":"Giữ Khiên tròn ở cấp 2 và Khiên tròn tấn công trong công thức cấp 3 như nguồn. Giữ Sổ ma thuật theo Phần 3.","recipe":"","source":"Đối chiếu nội dung người dùng gửi"},{"group":"Ghi chú đối chiếu","name":"Mốc ngày","type":"Cần đối chiếu","detail":"7 tướng: 03/11/2026. Các ảnh có dòng ghi MCTN 05/12/2026 (mốc này sau ngày hiện tại 01/12/2026); chưa xác minh lịch phát hành. Các phần văn bản trang bị không nêu ngày riêng.","recipe":"","source":"Đối chiếu nội dung người dùng gửi"},{"group":"Ghi chú đối chiếu","name":"Công thức ghép","type":"Chưa cung cấp","detail":"Ô trống nghĩa là nguồn không cung cấp công thức mới, không suy luận. Trang bị phép trùng lặp đã dùng dữ liệu Phần 3; không cộng hai lần.","recipe":"","source":"Đối chiếu nội dung người dùng gửi"}];
+
+    const CATS = [
+      { id: "ALL", label: "Tất cả" },
+      { id: "items", label: "⚔️ Trang bị (Cấp 1–3)", test: g => g.startsWith("Cấp ") || g === "Quy tắc trang bị" },
+      { id: "heroes", label: "🎯 Cơ chế Tướng", test: g => g === "Cơ chế đòn đánh tướng" },
+      { id: "season", label: "✨ Dấu ấn Thánh quang", test: g => g === "Dấu ấn Thánh quang" },
+      { id: "mana", label: "💧 Năng lượng", test: g => g === "Năng lượng" },
+      { id: "system", label: "⚙️ Hệ thống", test: g => g === "Hệ thống / trải nghiệm" },
+      { id: "bugs", label: "🛠️ Sửa lỗi", test: g => g === "Sửa lỗi" },
+      { id: "notes", label: "📌 Đối chiếu", test: g => g === "Ghi chú đối chiếu" },
+    ];
+
+    const TYPE_FILTERS = [
+      { id: "ALL", label: "Tất cả loại" },
+      { id: "Mới", label: "Mới" },
+      { id: "Điều chỉnh lớn", label: "Điều chỉnh lớn" },
+      { id: "Điều chỉnh", label: "Điều chỉnh" },
+      { id: "Xóa", label: "Xóa" },
+      { id: "Trang bị mùa", label: "Trang bị mùa" },
+      { id: "Tối ưu", label: "Tối ưu / Mới" },
+      { id: "Sửa lỗi", label: "Sửa lỗi" },
+    ];
+
+    const state = {
+      cat: "ALL",
+      type: "ALL",
+      query: "",
+      itemIcons: {},
+      heroIcons: {},
+    };
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "");
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function getTagStyle(type) {
+      if (type === "Mới" || type === "Tính năng mới") return ["pn-item--new", "pn-tag--new"];
+      if (type === "Xóa") return ["pn-item--del", "pn-tag--del"];
+      if (type === "Điều chỉnh lớn" || type === "Trang bị mùa") return ["pn-item--major", "pn-tag--major"];
+      if (type === "Sửa lỗi" || type === "Tối ưu") return ["pn-item--fix", "pn-tag--fix"];
+      if (type === "Điều chỉnh" || type === "Thống nhất" || type === "Chuẩn hóa" || type === "Thử nghiệm") return ["pn-item--adj", "pn-tag--adj"];
+      return ["", "pn-tag--note"];
+    }
+
+    function resolveIcon(entry) {
+      const k = norm(entry.name);
+      if (entry.group.startsWith("Cấp ") || entry.group === "Quy tắc trang bị") {
+        if (state.itemIcons[k]) return `<img class="pn-item__icon" src="${state.itemIcons[k]}" alt="" loading="lazy">`;
+        const iconMap = { "Mới": "✨", "Xóa": "🗑️" };
+        return `<span class="pn-item__ico-ph">${iconMap[entry.type] || "⚔️"}</span>`;
+      }
+      if (entry.group === "Cơ chế đòn đánh tướng" || entry.group === "Sửa lỗi" || entry.group === "Hệ thống / trải nghiệm") {
+        // Check exact or first hero in "A / B"
+        const firstPart = norm(entry.name.split("/")[0].replace(/xạ thủ/i, "").trim());
+        const hit = state.heroIcons[k] || state.heroIcons[firstPart] || Object.entries(state.heroIcons).find(([hk]) => firstPart.length >= 4 && hk.startsWith(firstPart))?.[1];
+        if (hit) return `<img class="pn-item__icon" src="${hit}" alt="" loading="lazy">`;
+      }
+      const grpIcons = {
+        "Dấu ấn Thánh quang": "✨",
+        "Năng lượng": "💧",
+        "Hệ thống / trải nghiệm": "⚙️",
+        "Sửa lỗi": "🛠️",
+        "Ghi chú đối chiếu": "📌",
+      };
+      return `<span class="pn-item__ico-ph">${grpIcons[entry.group] || "📜"}</span>`;
+    }
+
+    function formatDetail(text) {
+      return esc(text).replace(/→/g, '<span class="pn-arrow">→</span>');
+    }
+
+    function formatRecipe(recipe) {
+      if (!recipe) return "";
+      const parts = recipe.split("+").map(p => p.trim()).filter(Boolean);
+      return `
+        <div class="pn-recipe">
+          <span>Ghép mới:</span>
+          ${parts.map(p => {
+            const ic = state.itemIcons[norm(p)];
+            return `<span class="pn-recipe__chip">${ic ? `<img src="${ic}" alt="" loading="lazy">` : ""}${esc(p)}</span>`;
+          }).join('<span>+</span>')}
+        </div>
+      `;
+    }
+
+    function renderKpis() {
+      const itemsCnt = PATCH_ENTRIES.filter(e => e.group.startsWith("Cấp ") || e.group === "Quy tắc trang bị").length;
+      const newItems = PATCH_ENTRIES.filter(e => e.type === "Mới").length;
+      const heroesCnt = PATCH_ENTRIES.filter(e => e.group === "Cơ chế đòn đánh tướng").length;
+      const sysBugCnt = PATCH_ENTRIES.filter(e => e.group === "Hệ thống / trải nghiệm" || e.group === "Sửa lỗi").length;
+
+      document.getElementById("pnKpis").innerHTML = `
+        <div class="pn-kpi"><small>Tổng hạng mục MCTN</small><b>${PATCH_ENTRIES.length}</b></div>
+        <div class="pn-kpi"><small>Trang bị thay đổi</small><b>${itemsCnt} <span style="font-size:13px;color:#4ade80">(+${newItems} mới)</span></b></div>
+        <div class="pn-kpi"><small>Cơ chế đòn đánh tướng</small><b>${heroesCnt}</b></div>
+        <div class="pn-kpi"><small>Hệ thống &amp; Sửa lỗi</small><b>${sysBugCnt}</b></div>
+      `;
+    }
+
+    function renderAll() {
+      // Category pills
+      document.getElementById("pnCatPills").innerHTML = CATS.map(c =>
+        `<button type="button" class="pn-pill${state.cat === c.id ? " active" : ""}" data-cat="${c.id}">${c.label}</button>`
+      ).join("");
+      document.querySelectorAll("#pnCatPills button").forEach(b => b.addEventListener("click", () => {
+        state.cat = b.dataset.cat;
+        renderAll();
+      }));
+
+      // Type pills
+      document.getElementById("pnTypePills").innerHTML = TYPE_FILTERS.map(t =>
+        `<button type="button" class="pn-pill pn-pill--sm${state.type === t.id ? " active" : ""}" data-tp="${t.id}">${t.label}</button>`
+      ).join("");
+      document.querySelectorAll("#pnTypePills button").forEach(b => b.addEventListener("click", () => {
+        state.type = b.dataset.tp;
+        renderAll();
+      }));
+
+      const catObj = CATS.find(c => c.id === state.cat);
+      const nq = norm(state.query);
+      const filtered = PATCH_ENTRIES.filter(e => {
+        if (catObj && catObj.test && !catObj.test(e.group)) return false;
+        if (state.type !== "ALL") {
+          if (state.type === "Tối ưu") {
+            if (e.type !== "Tối ưu" && e.type !== "Tính năng mới") return false;
+          } else if (e.type !== state.type) return false;
+        }
+        if (nq && !norm(`${e.group} ${e.name} ${e.type} ${e.detail} ${e.recipe}`).includes(nq)) return false;
+        return true;
+      });
+
+      document.getElementById("pnCount").textContent = `Hiển thị ${filtered.length} / ${PATCH_ENTRIES.length} mục`;
+
+      // Group preserving original order
+      const groups = new Map();
+      for (const e of filtered) {
+        if (!groups.has(e.group)) groups.set(e.group, []);
+        groups.get(e.group).push(e);
+      }
+
+      const wrap = document.getElementById("pnSections");
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="pn-sec" style="padding:28px;text-align:center;color:var(--muted);font-weight:700">Không tìm thấy mục nào khớp từ khóa lọc.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = [...groups.entries()].map(([grpName, list]) => `
+        <section class="pn-sec">
+          <div class="pn-sec__head">
+            <h2>${esc(grpName)}</h2>
+            <span class="pn-sec__cnt">${list.length} mục</span>
+          </div>
+          <div class="pn-grid">
+            ${list.map(e => {
+              const [itemCls, tagCls] = getTagStyle(e.type);
+              return `
+                <article class="pn-item ${itemCls}">
+                  <div class="pn-item__top">
+                    <div class="pn-item__id">
+                      ${resolveIcon(e)}
+                      <div class="pn-item__name">${esc(e.name)}</div>
+                    </div>
+                    <span class="pn-tag ${tagCls}">${esc(e.type)}</span>
+                  </div>
+                  <div class="pn-detail">${formatDetail(e.detail)}</div>
+                  ${formatRecipe(e.recipe)}
+                  <div class="pn-src">${esc(e.source)}</div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `).join("");
+    }
+
+    document.getElementById("pnSearch").addEventListener("input", e => {
+      state.query = e.target.value;
+      renderAll();
+    });
+    document.querySelectorAll("[data-soon]").forEach(b => b.addEventListener("click", () => showToast(b.dataset.soon)));
+
+    renderKpis();
+    renderAll();
+
+    // Load existing local icons purely for visual polish (non-blocking)
+    Promise.all([
+      fetch("./data/equipments.json?v=20261129c").then(r => r.json()).catch(() => []),
+      fetch("./data/heroes.json?v=20261129c").then(r => r.json()).catch(() => []),
+    ]).then(([equips, heroes]) => {
+      for (const it of equips) {
+        if (!it.icon) continue;
+        for (const k of [it.name, it.name_vi, it.name_en, it.slug]) {
+          if (k) state.itemIcons[norm(k)] = `./${it.icon}`;
+        }
+      }
+      for (const h of heroes) {
+        if (!h.avatar) continue;
+        for (const k of [h.name, h.name_vi, h.name_en, h.slug]) {
+          if (k) state.heroIcons[norm(k)] = `./${h.avatar}`;
+        }
+      }
+      renderAll();
+    });
+  })();
+  </script>
+</body>
+</html>
