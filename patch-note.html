@@ -49,29 +49,35 @@
     .pn-sec__head h2{margin:0;font-size:15px;font-weight:900;color:var(--yellow);letter-spacing:.2px}
     .pn-sec__cnt{font-size:11.5px;font-weight:900;color:var(--gold);padding:2px 9px;border-radius:999px;background:#242117;border:1px solid rgba(216,199,160,.3)}
 
-    .pn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:10px;padding:12px}
+    .pn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px;padding:12px}
     .pn-item{
-      background:#151515;border:1px solid #2b2b2b;border-radius:11px;padding:12px 13px;
-      display:flex;flex-direction:column;gap:8px;transition:border-color .14s;
+      background:#111;border:1px solid #2b2b2b;border-radius:11px;overflow:hidden;
+      display:grid;grid-template-columns:80px 1fr;transition:border-color .14s;
     }
-    .pn-item:hover{border-color:#444}
+    .pn-item:hover{border-color:#4a4a4a}
     .pn-item--new{border-left:3px solid #4ade80}
     .pn-item--del{border-left:3px solid #f87171}
     .pn-item--major{border-left:3px solid #c084fc}
     .pn-item--adj{border-left:3px solid #FFE15A}
     .pn-item--fix{border-left:3px solid #38bdf8}
 
-    .pn-item__top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .pn-item__id{display:flex;align-items:center;gap:9px;min-width:0}
+    .pn-item__rail{
+      display:flex;align-items:center;justify-content:center;padding:12px 10px;
+      background:#0c0c0c;border-right:1px solid #262626;
+    }
     .pn-item__icon{
-      width:36px;height:36px;border-radius:8px;object-fit:cover;border:1.5px solid #3a3a3a;
-      background:#1d1d1d;flex-shrink:0;
+      width:54px;height:54px;border-radius:10px;object-fit:cover;border:1.5px solid #3c3c3c;
+      background:#1a1a1a;box-shadow:0 4px 12px rgba(0,0,0,.6);
     }
     .pn-item__ico-ph{
-      width:36px;height:36px;border-radius:8px;border:1.5px solid #333;background:#1f1d16;
-      display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+      width:54px;height:54px;border-radius:10px;border:1.5px solid #333;background:#191712;
+      display:inline-flex;align-items:center;justify-content:center;font-size:22px;
     }
-    .pn-item__name{font-size:14px;font-weight:900;color:var(--ink);line-height:1.25}
+    .pn-item__body{
+      padding:11px 14px;display:flex;flex-direction:column;gap:6px;min-width:0;
+    }
+    .pn-item__top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .pn-item__name{font-size:15.5px;font-weight:900;color:#fff;line-height:1.25}
 
     .pn-tag{
       font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:6px;white-space:nowrap;flex-shrink:0;
@@ -83,23 +89,32 @@
     .pn-tag--fix{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.4)}
     .pn-tag--note{background:#242424;color:var(--gold);border:1px solid #3e3e3e}
 
-    .pn-detail{font-size:12.8px;color:#d6d6d6;line-height:1.55}
-    .pn-arrow{color:var(--yellow);font-weight:900;margin:0 2px}
-    .pn-recipe{
-      display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-      padding:6px 9px;border-radius:8px;background:#1b1a16;border:1px dashed rgba(216,199,160,.3);
-      font-size:11.5px;color:var(--gold);font-weight:700;
+    .pn-bullets{
+      list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;
+      font-size:13px;color:#efefef;line-height:1.45;font-weight:700;
+    }
+    .pn-bullets li{position:relative;padding-left:13px}
+    .pn-bullets li::before{
+      content:"•";position:absolute;left:0;top:0;color:#fff;font-weight:900;
+    }
+    .pn-old{color:#ef4444;font-weight:900}
+    .pn-new{color:#22c55e;font-weight:900}
+    .pn-arrow{color:#fff;font-weight:900;margin:0 4px}
+    .pn-recipe-inline{
+      display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;vertical-align:middle;margin-left:3px;
     }
     .pn-recipe__chip{
-      display:inline-flex;align-items:center;gap:4px;padding:2px 6px 2px 3px;border-radius:6px;
-      background:#141414;border:1px solid #333;color:var(--ink);font-size:11px;
+      display:inline-flex;align-items:center;gap:4px;padding:1px 6px 1px 2px;border-radius:5px;
+      background:#1c1b17;border:1px solid #353535;color:#fff;font-size:12px;font-weight:700;
     }
-    .pn-recipe__chip img{width:18px;height:18px;border-radius:4px;object-fit:cover}
-    .pn-src{font-size:11px;color:var(--muted);font-weight:700;margin-top:auto}
+    .pn-recipe__chip img{width:17px;height:17px;border-radius:4px;object-fit:cover}
+    .pn-src{font-size:10.5px;color:#777;font-weight:700;margin-top:auto;padding-top:2px}
 
     @media (max-width:860px){
       .pn-kpis{grid-template-columns:repeat(2,1fr)}
       .pn-grid{grid-template-columns:1fr}
+      .pn-item{grid-template-columns:66px 1fr}
+      .pn-item__icon,.pn-item__ico-ph{width:46px;height:46px}
     }
   </style>
 </head>
@@ -253,22 +268,44 @@
       return `<span class="pn-item__ico-ph">${grpIcons[entry.group] || "📜"}</span>`;
     }
 
-    function formatDetail(text) {
-      return esc(text).replace(/→/g, '<span class="pn-arrow">→</span>');
+    function formatBulletLine(raw) {
+      let s = raw.trim().replace(/\.$/, "");
+      if (!s) return "";
+      s = s.charAt(0).toUpperCase() + s.slice(1);
+      let safe = esc(s);
+      // Colorize numeric / token transitions: "old → new" (red old, white arrow, green new)
+      if (safe.includes("→")) {
+        safe = safe.replace(
+          /([0-9][0-9.,\/–-]*[%s]?)\s*→\s*([0-9][0-9.,\/–-]*[%s]?)/g,
+          '<span class="pn-old">$1</span><span class="pn-arrow">→</span><span class="pn-new">$2</span>'
+        );
+        // Fallback for text-only transitions (e.g. "một mục tiêu → tất cả mục tiêu")
+        safe = safe.replace(/(?<!<\/span>)→(?!<span)/g, '<span class="pn-arrow">→</span>');
+      } else if (/^Thêm\s+/i.test(s)) {
+        safe = safe.replace(/^(Thêm\s+)(.+)$/i, '$1<span class="pn-new">$2</span>');
+      } else if (/^\+/.test(s)) {
+        safe = `<span class="pn-new">${safe}</span>`;
+      } else if (/^Xóa\s+/i.test(s)) {
+        safe = safe.replace(/^(Xóa\s+)(.+)$/i, '<span class="pn-old">$1$2</span>');
+      }
+      return `<li>${safe}</li>`;
     }
 
-    function formatRecipe(recipe) {
-      if (!recipe) return "";
-      const parts = recipe.split("+").map(p => p.trim()).filter(Boolean);
-      return `
-        <div class="pn-recipe">
-          <span>Ghép mới:</span>
-          ${parts.map(p => {
-            const ic = state.itemIcons[norm(p)];
-            return `<span class="pn-recipe__chip">${ic ? `<img src="${ic}" alt="" loading="lazy">` : ""}${esc(p)}</span>`;
-          }).join('<span>+</span>')}
-        </div>
-      `;
+    function formatBullets(entry) {
+      const parts = String(entry.detail || "")
+        .split(";")
+        .map(p => p.trim())
+        .filter(Boolean);
+      const lis = parts.map(formatBulletLine).filter(Boolean);
+      if (entry.recipe) {
+        const comps = entry.recipe.split("+").map(p => p.trim()).filter(Boolean);
+        const recHtml = comps.map(p => {
+          const ic = state.itemIcons[norm(p)];
+          return `<span class="pn-recipe__chip">${ic ? `<img src="${ic}" alt="" loading="lazy">` : ""}${esc(p)}</span>`;
+        }).join('<span style="color:var(--gold)">+</span>');
+        lis.push(`<li>Công thức: <span class="pn-recipe-inline">${recHtml}</span></li>`);
+      }
+      return `<ul class="pn-bullets">${lis.join("")}</ul>`;
     }
 
     function renderKpis() {
@@ -343,16 +380,15 @@
               const [itemCls, tagCls] = getTagStyle(e.type);
               return `
                 <article class="pn-item ${itemCls}">
-                  <div class="pn-item__top">
-                    <div class="pn-item__id">
-                      ${resolveIcon(e)}
+                  <div class="pn-item__rail">${resolveIcon(e)}</div>
+                  <div class="pn-item__body">
+                    <div class="pn-item__top">
                       <div class="pn-item__name">${esc(e.name)}</div>
+                      <span class="pn-tag ${tagCls}">${esc(e.type)}</span>
                     </div>
-                    <span class="pn-tag ${tagCls}">${esc(e.type)}</span>
+                    ${formatBullets(e)}
+                    <div class="pn-src">${esc(e.source)}</div>
                   </div>
-                  <div class="pn-detail">${formatDetail(e.detail)}</div>
-                  ${formatRecipe(e.recipe)}
-                  <div class="pn-src">${esc(e.source)}</div>
                 </article>
               `;
             }).join("")}
