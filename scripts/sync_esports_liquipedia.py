@@ -587,8 +587,26 @@ def main() -> None:
                 t_games += len(match_games)
         print(f"  -> {t['name']}: {t_matches} matches, {t_games} games")
 
-    tourn_out = [
-        {
+    # Attach local team & league logo paths automatically so daily sync preserves all logos
+    team_logo_dir = ROOT / "img" / "teams"
+    team_logos = {}
+    if team_logo_dir.exists():
+        for p in team_logo_dir.glob("*.png"):
+            team_logos[p.stem.upper()] = f"img/teams/{p.name}"
+    if "BRU" in team_logos:
+        team_logos["BU"] = team_logos["BRU"]
+
+    teams_out = []
+    for tm in teams_by_name.values():
+        logo = team_logos.get(tm["code"].upper())
+        if logo:
+            tm["logo"] = logo
+        teams_out.append(tm)
+
+    league_logo_dir = ROOT / "img" / "leagues"
+    tourn_out = []
+    for t in TOURNAMENTS:
+        row = {
             "id": t["id"],
             "name": t["name"],
             "slug": t["slug"],
@@ -597,13 +615,19 @@ def main() -> None:
             "tier": t["tier"],
             "status": "completed",
         }
-        for t in TOURNAMENTS
-    ]
+        name_up = t["name"].upper()
+        for lg in ("AOG", "RPL", "GCS"):
+            cand = league_logo_dir / f"{lg.lower()}_logo.png"
+            if name_up.startswith(lg) and cand.exists():
+                row["logo"] = f"img/leagues/{cand.name}"
+                break
+        tourn_out.append(row)
+
     out_obj = {
-        "source": "Liquipedia Arena of Valor (4 Latest 2026 Tournaments)",
+        "source": "Liquipedia Arena of Valor (2026 Pro Tournaments)",
         "syncedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "tournaments": tourn_out,
-        "teams": list(teams_by_name.values()),
+        "teams": teams_out,
         "matches": matches_out,
         "games": games_out,
     }
