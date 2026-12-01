@@ -299,6 +299,11 @@
       </div>
     </div>
 
+    <!-- Live Esports Pro Meta Banner -->
+    <div id="bpDataBadge" style="margin-bottom:12px;padding:9px 14px;border-radius:11px;background:#161614;border:1px solid rgba(255,225,90,.3);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--gold);font-weight:700">
+      <span>🏟️ Đang tải dữ liệu 200 ván đấu Esports gần nhất…</span>
+    </div>
+
     <!-- 3-Column Draft Arena -->
     <div class="bp-arena">
       <!-- LEFT: BLUE TEAM (ALLY) -->
@@ -393,6 +398,7 @@
       heroes: [],
       heroMap: {},
       meta: null,
+      proStats: null, // Computed from 200 most recent pro games in data/esports.json
       mode: "pick", // "pick" | "ban"
       blueBans: [null, null, null, null, null],
       redBans: [null, null, null, null, null],
@@ -404,6 +410,127 @@
       myPool: new Set(),
       preferPool: true,
     };
+
+    /* ==================== LIVE 200-GAME ESPORTS META ENGINE ==================== */
+    function buildEsportsProStats(esports, limit = 200) {
+      const LANE_KEYS = ["DSL", "Rừng", "Mid", "AD", "SP"];
+      const matchMap = Object.fromEntries((esports.matches || []).map((m) => [m.id, m]));
+      const tournMap = Object.fromEntries((esports.tournaments || []).map((t) => [t.id, t]));
+
+      // Sort all games newest -> oldest and take the 200 most recent games
+      const sortedGames = [...(esports.games || [])].sort((a, b) => {
+        const ma = matchMap[a.mid] || {}, mb = matchMap[b.mid] || {};
+        return (mb.date || "").localeCompare(ma.date || "") || b.mid - a.mid || b.g - a.g;
+      });
+      const recent = sortedGames.slice(0, limit);
+      const totalG = recent.length || 1;
+
+      const byHero = {};
+      const ensure = (sl) => {
+        if (!byHero[sl]) {
+          byHero[sl] = {
+            slug: sl, picks: 0, bans: 0, wins: 0,
+            lanes: [0, 0, 0, 0, 0],
+            allies: {}, enemies: {},
+          };
+        }
+        return byHero[sl];
+      };
+
+      const dates = [];
+      const tournIds = new Set();
+
+      for (const g of recent) {
+        const m = matchMap[g.mid];
+        if (m?.date) dates.push(m.date);
+        if (m?.tid) tournIds.add(m.tid);
+
+        const blueWon = g.wt && g.wt === g.bt;
+        const redWon = g.wt && g.wt === g.rt;
+
+        // Bans
+        new Set([...(g.bb || []), ...(g.rb || [])]).forEach((sl) => {
+          if (sl) ensure(sl).bans++;
+        });
+
+        // Blue picks
+        (g.bp || []).forEach((sl, laneIdx) => {
+          if (!sl) return;
+          const st = ensure(sl);
+          st.picks++;
+          if (laneIdx >= 0 && laneIdx < 5) st.lanes[laneIdx]++;
+          if (blueWon) st.wins++;
+          (g.bp || []).forEach((ally) => {
+            if (ally && ally !== sl) {
+              if (!st.allies[ally]) st.allies[ally] = { p: 0, w: 0 };
+              st.allies[ally].p++;
+              if (blueWon) st.allies[ally].w++;
+            }
+          });
+          (g.rp || []).forEach((enm) => {
+            if (enm) {
+              if (!st.enemies[enm]) st.enemies[enm] = { p: 0, w: 0 };
+              st.enemies[enm].p++;
+              if (blueWon) st.enemies[enm].w++;
+            }
+          });
+        });
+
+        // Red picks
+        (g.rp || []).forEach((sl, laneIdx) => {
+          if (!sl) return;
+          const st = ensure(sl);
+          st.picks++;
+          if (laneIdx >= 0 && laneIdx < 5) st.lanes[laneIdx]++;
+          if (redWon) st.wins++;
+          (g.rp || []).forEach((ally) => {
+            if (ally && ally !== sl) {
+              if (!st.allies[ally]) st.allies[ally] = { p: 0, w: 0 };
+              st.allies[ally].p++;
+              if (redWon) st.allies[ally].w++;
+            }
+          });
+          (g.bp || []).forEach((enm) => {
+            if (enm) {
+              if (!st.enemies[enm]) st.enemies[enm] = { p: 0, w: 0 };
+              st.enemies[enm].p++;
+              if (redWon) st.enemies[enm].w++;
+            }
+          });
+        });
+      }
+
+      // Finalize derived metrics & dynamic Pro Tier
+      for (const st of Object.values(byHero)) {
+        st.presence = ((st.picks + st.bans) / totalG) * 100;
+        st.banRate = (st.bans / totalG) * 100;
+        st.pickRate = (st.picks / totalG) * 100;
+        st.wr = st.picks ? (st.wins / st.picks) * 100 : 50;
+        // Bayesian-smoothed WR (prior = 50% with weight 6 games)
+        st.smoothedWr = ((st.wins + 3) / (st.picks + 6)) * 100;
+        // Pro lanes played >= 2 times or >= 20% of hero's picks
+        st.proLanes = st.lanes
+          .map((cnt, i) => ({ lane: LANE_KEYS[i], cnt }))
+          .filter((x) => x.cnt >= 2 || (st.picks > 0 && x.cnt / st.picks >= 0.25))
+          .sort((a, b) => b.cnt - a.cnt)
+          .map((x) => x.lane);
+
+        if (st.presence >= 35 || (st.picks >= 14 && st.wr >= 56)) st.proTier = "S";
+        else if (st.presence >= 14 || (st.picks >= 8 && st.wr >= 52)) st.proTier = "A";
+        else if (st.presence >= 3.5 || st.picks >= 3) st.proTier = "B";
+        else st.proTier = "C";
+      }
+
+      dates.sort();
+      const tournNames = [...tournIds].map((id) => tournMap[id]?.name).filter(Boolean);
+      return {
+        totalGames: recent.length,
+        oldestDate: dates[0] || "",
+        newestDate: dates[dates.length - 1] || "",
+        tournNames,
+        byHero,
+      };
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -426,7 +553,18 @@
     }
 
     function getMeta(slug) {
-      return state.meta?.heroes?.[slug] || { lanes: ["DSL"], tier: "B", tags: ["ad"] };
+      const base = state.meta?.heroes?.[slug] || { lanes: ["DSL"], tier: "C", tags: ["ad"] };
+      const pro = state.proStats?.byHero?.[slug];
+      if (!pro) return { ...base, tier: base.tier || "C", pro: null };
+      const mergedLanes = pro.proLanes.length
+        ? [...new Set([...pro.proLanes, ...(base.lanes || [])])]
+        : (base.lanes || ["DSL"]);
+      return {
+        ...base,
+        lanes: mergedLanes,
+        tier: pro.proTier,
+        pro,
+      };
     }
 
     function countTags(slugs) {
@@ -440,21 +578,43 @@
       return counts;
     }
 
-    /* ==================== 4-LAYER SCORING ENGINE ==================== */
+    /* ==================== 4-LAYER SCORING ENGINE (POWERED BY 200 PRO GAMES) ==================== */
     function scorePickCandidate(slug, targetLane, allies, enemies) {
       const hm = getMeta(slug);
+      const pro = hm.pro;
       const tags = new Set(hm.tags || []);
       const reasons = [];
 
-      // Layer 1: Meta Tier Score
-      const tierScore = state.meta.tierScores[hm.tier] || 44;
-      let score = tierScore;
+      // Layer 1: Live Pro Meta Score (from 200 most recent Esports games)
+      let score = 34;
+      if (pro) {
+        const presBonus = Math.min(34, pro.presence * 0.55);
+        const wrBonus = (pro.smoothedWr - 50) * 1.1; // positive if WR > 50%, negative if < 50%
+        score = Math.round(42 + presBonus + wrBonus);
+        if (pro.picks > 0) {
+          reasons.push({
+            type: pro.wr >= 50 ? "pos" : "neg",
+            text: `🏟️ 200G Pro: ${pro.presence.toFixed(0)}% P/B · ${pro.wr.toFixed(0)}% WR (${pro.picks}P/${pro.bans}B)`,
+          });
+        } else if (pro.bans > 0) {
+          reasons.push({
+            type: "pos",
+            text: `🏟️ 200G Pro: Bị cấm ${pro.bans} lần (${pro.banRate.toFixed(0)}%)`,
+          });
+        }
+      } else {
+        score = Math.round((state.meta?.tierScores?.[hm.tier] || 38) * 0.72);
+      }
 
-      // Lane fit bonus / penalty
-      if (targetLane && hm.lanes.includes(targetLane)) {
-        score += 10;
-      } else if (targetLane) {
-        score -= 22;
+      // Lane fit bonus (extra weight if actually played in targetLane in recent 200 Pro games)
+      if (targetLane) {
+        if (pro && pro.proLanes.includes(targetLane)) {
+          score += 12;
+        } else if (hm.lanes.includes(targetLane)) {
+          score += 6;
+        } else {
+          score -= 24;
+        }
       }
 
       const allyTags = countTags(allies);
@@ -524,23 +684,54 @@
         reasons.push({ type: "neg", text: "-8 Kém cơ động trước nhiều tướng lao vào" });
       }
 
-      // Layer 4: Hard Counters & Synergies
+      // Layer 4: Live Pro 200-Game Synergies & Matchups + Hard Counters
+      if (pro) {
+        for (const ally of allies) {
+          if (!ally) continue;
+          const syn = pro.allies?.[ally];
+          if (syn && syn.p >= 2) {
+            const synWr = (syn.w / syn.p) * 100;
+            if (synWr >= 55) {
+              const pts = Math.min(16, Math.round(6 + (synWr - 50) * 0.28 + Math.min(4, syn.p * 0.5)));
+              score += pts;
+              reasons.push({ type: "syn", text: `🤝 +${pts} Pro Combo ${state.heroMap[ally]?.name || ally}: ${synWr.toFixed(0)}% WR (${syn.w}W-${syn.p - syn.w}L)` });
+            }
+          }
+        }
+        for (const enm of enemies) {
+          if (!enm) continue;
+          const mu = pro.enemies?.[enm];
+          if (mu && mu.p >= 2) {
+            const muWr = (mu.w / mu.p) * 100;
+            if (muWr >= 58) {
+              const pts = Math.min(15, Math.round(5 + (muWr - 50) * 0.25 + Math.min(4, mu.p * 0.5)));
+              score += pts;
+              reasons.push({ type: "pos", text: `⚔️ +${pts} Khắc chế ${state.heroMap[enm]?.name || enm} (200G): ${muWr.toFixed(0)}% WR (${mu.w}W-${mu.p - mu.w}L)` });
+            } else if (muWr <= 40) {
+              const pen = Math.min(12, Math.round(5 + (50 - muWr) * 0.22));
+              score -= pen;
+              reasons.push({ type: "neg", text: `⚠️ -${pen} Kèo khó gặp ${state.heroMap[enm]?.name || enm}: ${muWr.toFixed(0)}% WR (${mu.w}W-${mu.p - mu.w}L)` });
+            }
+          }
+        }
+      }
+
       for (const [a, b, desc] of state.meta.synergies || []) {
         if (a === slug && allies.includes(b)) {
-          score += 14;
-          reasons.push({ type: "syn", text: `+14 Combo ${state.heroMap[b]?.name || b}: ${desc}` });
+          score += 10;
+          reasons.push({ type: "syn", text: `+10 Combo ${state.heroMap[b]?.name || b}: ${desc}` });
         } else if (b === slug && allies.includes(a)) {
-          score += 14;
-          reasons.push({ type: "syn", text: `+14 Combo ${state.heroMap[a]?.name || a}: ${desc}` });
+          score += 10;
+          reasons.push({ type: "syn", text: `+10 Combo ${state.heroMap[a]?.name || a}: ${desc}` });
         }
       }
       for (const [counter, target, desc] of state.meta.hardCounters || []) {
         if (counter === slug && enemies.includes(target)) {
-          score += 16;
-          reasons.push({ type: "pos", text: `+16 Khắc chế ${state.heroMap[target]?.name || target}: ${desc}` });
+          score += 12;
+          reasons.push({ type: "pos", text: `+12 Khắc chế ${state.heroMap[target]?.name || target}: ${desc}` });
         } else if (target === slug && enemies.includes(counter)) {
-          score -= 16;
-          reasons.push({ type: "neg", text: `-16 Bị ${state.heroMap[counter]?.name || counter} khắc chế cứng` });
+          score -= 12;
+          reasons.push({ type: "neg", text: `-12 Bị ${state.heroMap[counter]?.name || counter} khắc chế cứng` });
         }
       }
 
@@ -555,18 +746,56 @@
         reasons.push({ type: "pos", text: `Meta Tier ${hm.tier} · Ổn định ở ${hm.lanes.join("/")}` });
       }
 
-      return { slug, score, tier: hm.tier, lanes: hm.lanes, reasons: reasons.slice(0, 4) };
+      return { slug, score: Math.round(score), tier: hm.tier, lanes: hm.lanes, reasons: reasons.slice(0, 4) };
     }
 
     function scoreBanCandidate(slug, allies, enemies) {
       const hm = getMeta(slug);
+      const pro = hm.pro;
       const tags = new Set(hm.tags || []);
       const reasons = [];
-      let score = (state.meta.tierScores[hm.tier] || 40) - 10;
+      let score = 28;
 
-      if (hm.tier === "S") {
-        score += 14;
-        reasons.push({ type: "neg", text: "Tier S Meta — tỷ lệ áp đảo cao" });
+      // Base Pro Ban priority from 200 recent Esports games
+      if (pro) {
+        const banScore = pro.banRate * 0.95;
+        const presScore = pro.presence * 0.42;
+        const wrScore = pro.picks >= 4 ? Math.max(0, (pro.wr - 50) * 0.55) : 0;
+        score = Math.round(30 + banScore + presScore + wrScore);
+        if (pro.bans > 0) {
+          reasons.push({
+            type: "neg",
+            text: `🚫 Pro 200G: Bị cấm ${pro.banRate.toFixed(0)}% (${pro.bans}/200 ván) · ${pro.presence.toFixed(0)}% P/B`,
+          });
+        } else if (pro.picks >= 5) {
+          reasons.push({
+            type: "neg",
+            text: `🔥 Pro 200G: Chọn ${pro.picks} lần · ${pro.wr.toFixed(0)}% WR`,
+          });
+        }
+
+        // Threatens our picked allies in recent 200 Pro games
+        for (const ally of allies) {
+          if (!ally) continue;
+          const mu = pro.enemies?.[ally];
+          if (mu && mu.p >= 2 && (mu.w / mu.p) * 100 >= 60) {
+            const pts = Math.min(18, Math.round(8 + ((mu.w / mu.p) * 100 - 55) * 0.3));
+            score += pts;
+            reasons.push({ type: "neg", text: `⚠️ +${pts} Khắc chế ${state.heroMap[ally]?.name || ally} (${((mu.w / mu.p) * 100).toFixed(0)}% WR / ${mu.p}G)` });
+          }
+        }
+        // Strong Pro combo with enemy picks
+        for (const enm of enemies) {
+          if (!enm) continue;
+          const syn = pro.allies?.[enm];
+          if (syn && syn.p >= 2 && (syn.w / syn.p) * 100 >= 60) {
+            const pts = Math.min(16, Math.round(7 + ((syn.w / syn.p) * 100 - 55) * 0.25));
+            score += pts;
+            reasons.push({ type: "neg", text: `🔗 +${pts} Combo mạnh với ${state.heroMap[enm]?.name || enm} (${((syn.w / syn.p) * 100).toFixed(0)}% WR / ${syn.p}G)` });
+          }
+        }
+      } else {
+        score = (state.meta?.tierScores?.[hm.tier] || 35) - 14;
       }
 
       const allyTags = countTags(allies);
@@ -574,39 +803,39 @@
       // Threatens our picks via hard counter
       for (const [counter, target, desc] of state.meta.hardCounters || []) {
         if (counter === slug && allies.includes(target)) {
-          score += 22;
-          reasons.push({ type: "neg", text: `+22 Khắc chế cứng ${state.heroMap[target]?.name || target} bên mình` });
+          score += 18;
+          reasons.push({ type: "neg", text: `+18 Khắc chế cứng ${state.heroMap[target]?.name || target} bên mình` });
         }
       }
       // Strong synergy with enemy picks
       for (const [a, b] of state.meta.synergies || []) {
         if (a === slug && enemies.includes(b)) {
-          score += 15;
-          reasons.push({ type: "neg", text: `+15 Combo cực mạnh với ${state.heroMap[b]?.name || b} bên địch` });
+          score += 12;
+          reasons.push({ type: "neg", text: `+12 Combo cực mạnh với ${state.heroMap[b]?.name || b} bên địch` });
         } else if (b === slug && enemies.includes(a)) {
-          score += 15;
-          reasons.push({ type: "neg", text: `+15 Combo cực mạnh với ${state.heroMap[a]?.name || a} bên địch` });
+          score += 12;
+          reasons.push({ type: "neg", text: `+12 Combo cực mạnh với ${state.heroMap[a]?.name || a} bên địch` });
         }
       }
       // Tag threats against our picked team
       if ((allyTags.tank || 0) >= 2 && (tags.has("anti_tank") || tags.has("true_dmg"))) {
-        score += 12;
-        reasons.push({ type: "neg", text: "+12 Đe dọa đội hình nhiều Tank của mình" });
+        score += 10;
+        reasons.push({ type: "neg", text: "+10 Đe dọa đội hình nhiều Tank của mình" });
       }
       if ((allyTags.immobile || 0) >= 1 && (tags.has("dive") || tags.has("stealth"))) {
-        score += 10;
-        reasons.push({ type: "neg", text: "+10 Dễ bắt chủ lực kém cơ động của mình" });
+        score += 9;
+        reasons.push({ type: "neg", text: "+9 Dễ bắt chủ lực kém cơ động của mình" });
       }
       if ((allyTags.mobile || 0) >= 2 && tags.has("hard_cc")) {
-        score += 11;
-        reasons.push({ type: "neg", text: "+11 Khóa cứng các tướng cơ động của mình" });
+        score += 10;
+        reasons.push({ type: "neg", text: "+10 Khóa cứng các tướng cơ động của mình" });
       }
 
       if (!reasons.length) {
         reasons.push({ type: "pos", text: `Tướng mạnh Tier ${hm.tier} (${hm.lanes.join("/")})` });
       }
 
-      return { slug, score, tier: hm.tier, lanes: hm.lanes, reasons: reasons.slice(0, 3) };
+      return { slug, score: Math.round(score), tier: hm.tier, lanes: hm.lanes, reasons: reasons.slice(0, 3) };
     }
 
     /* ==================== RENDERING ==================== */
@@ -912,14 +1141,26 @@
         if (Array.isArray(saved)) state.myPool = new Set(saved);
       } catch {}
 
-      const v = "20261129b";
-      const [heroes, meta] = await Promise.all([
+      const v = "20261201a";
+      const [heroes, meta, esports] = await Promise.all([
         fetch(`./data/heroes.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
         fetch(`./data/draft_meta.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()),
+        fetch(`./data/esports.json?v=${v}`, { cache: "no-cache" }).then((r) => r.json()).catch(() => null),
       ]);
       state.heroes = heroes;
       state.heroMap = Object.fromEntries(heroes.map((h) => [h.slug, h]));
       state.meta = meta;
+      if (esports && esports.games?.length) {
+        state.proStats = buildEsportsProStats(esports, 200);
+        const badge = document.getElementById("bpDataBadge");
+        if (badge) {
+          const ps = state.proStats;
+          badge.innerHTML = `
+            <span>🏟️ Gợi ý Ban/Pick chạy trực tiếp từ <b style="color:var(--yellow)">${ps.totalGames} ván đấu Esports gần nhất</b> (${escapeHtml(ps.oldestDate)} → ${escapeHtml(ps.newestDate)})</span>
+            <span style="font-size:11.5px;color:var(--muted)">${escapeHtml(ps.tournNames.slice(0, 4).join(" · "))}</span>
+          `;
+        }
+      }
       window.addEventListener("atg-lang-change", () => {
         state.heroes.forEach((h) => { h.name = window.ATG_LANG === "en" ? (h.name_en || h.name_vi || h.name) : (h.name_vi || h.name); });
         renderAll();
