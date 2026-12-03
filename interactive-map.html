@@ -411,7 +411,8 @@
             <button type="button" class="im-swatch" data-col="#ffffff" style="background:#ffffff"></button>
           </div>
           <div class="im-tgrp">
-            <button type="button" class="im-tbtn active" id="btnTogglePins" title="Ẩn/Hiện các mục tiêu trên map">👁️ Mục tiêu</button>
+            <button type="button" class="im-tbtn active" id="btnTogglePins" title="Ẩn/Hiện toàn bộ mục tiêu trên map">👁️ Mục tiêu</button>
+            <button type="button" class="im-tbtn active" id="btnToggleMonsters" title="Ẩn/Hiện riêng các biểu tượng quái rừng &amp; Caesar / Rồng">🐺 Ẩn quái</button>
             <button type="button" class="im-tbtn" id="btnUndo" title="Hoàn tác nét vẽ">↩️</button>
             <button type="button" class="im-tbtn" id="btnClearDraw" title="Xóa toàn bộ nét vẽ">🧹</button>
             <button type="button" class="im-tbtn" id="btnZoomOut" title="Thu nhỏ bản đồ (tối thiểu 85%)">➖</button>
@@ -640,6 +641,7 @@
       flipped: false,
       activeId: null,
       showPins: true,
+      showMonsters: true,
       // Zoom & Pan (supports zoom out to 0.5x up to 2.8x!)
       zoom: 1,
       panX: 0,
@@ -877,9 +879,12 @@
       }
     }
 
+    const isMonsterMarker = m => m.id !== "portal" && (m.tags || []).some(t => t === "Quái rừng" || t === "Quái to");
+
     function renderMapPins() {
       if (!state.showPins) { markerLayer.innerHTML = ""; return; }
-      markerLayer.innerHTML = MAP_MARKERS.map(m => `
+      const visibleMarkers = state.showMonsters ? MAP_MARKERS : MAP_MARKERS.filter(m => !isMonsterMarker(m));
+      markerLayer.innerHTML = visibleMarkers.map(m => `
         <button type="button" class="bk-pin" data-mid="${m.id}" style="left:${m.x}%;top:${m.y}%">
           <img src="${m.icon}" alt="${esc(m.name)}">
           <span class="bk-pin__cd" style="display:none"></span>
@@ -888,14 +893,14 @@
       `).join("");
 
       const selectIdx = (idx) => {
-        const i = (idx + MAP_MARKERS.length) % MAP_MARKERS.length;
-        const m = MAP_MARKERS[i];
+        const i = (idx + visibleMarkers.length) % visibleMarkers.length;
+        const m = visibleMarkers[i];
         state.activeId = m.id;
         markerLayer.querySelectorAll(".bk-pin").forEach(el => el.classList.toggle("is-active", el.dataset.mid === m.id));
         focusCamera(m.x, m.y, 1.9);
         openDrawer({
           icon: m.icon, title: m.name, tags: m.tags, sections: m.sections,
-          counter: `${i + 1} / ${MAP_MARKERS.length}`, markerObj: m,
+          counter: `${i + 1} / ${visibleMarkers.length}`, markerObj: m,
           onPrev: () => selectIdx(i - 1), onNext: () => selectIdx(i + 1),
         });
       };
@@ -903,7 +908,7 @@
       markerLayer.querySelectorAll(".bk-pin").forEach((el, idx) =>
         el.addEventListener("click", e => {
           e.stopPropagation();
-          if (state.tool === "kill") { killMarker(MAP_MARKERS[idx]); return; }
+          if (state.tool === "kill") { killMarker(visibleMarkers[idx]); return; }
           if (state.tool !== "move") return;
           selectIdx(idx);
         })
@@ -1231,6 +1236,12 @@
     document.getElementById("btnTogglePins").addEventListener("click", e => {
       state.showPins = !state.showPins;
       e.currentTarget.classList.toggle("active", state.showPins);
+      renderMapPins();
+    });
+    document.getElementById("btnToggleMonsters").addEventListener("click", e => {
+      state.showMonsters = !state.showMonsters;
+      e.currentTarget.classList.toggle("active", state.showMonsters);
+      e.currentTarget.textContent = state.showMonsters ? "🐺 Ẩn quái" : "🐺 Hiện quái";
       renderMapPins();
     });
     document.getElementById("btnUndo").addEventListener("click", () => { state.strokes.pop(); activeShapeIdx = -1; redrawCanvas(); });
