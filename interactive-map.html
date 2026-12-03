@@ -414,7 +414,7 @@
             <button type="button" class="im-tbtn active" id="btnTogglePins" title="Ẩn/Hiện các mục tiêu trên map">👁️ Mục tiêu</button>
             <button type="button" class="im-tbtn" id="btnUndo" title="Hoàn tác nét vẽ">↩️</button>
             <button type="button" class="im-tbtn" id="btnClearDraw" title="Xóa toàn bộ nét vẽ">🧹</button>
-            <button type="button" class="im-tbtn" id="btnZoomOut" title="Thu nhỏ bản đồ (tới 50%)">➖</button>
+            <button type="button" class="im-tbtn" id="btnZoomOut" title="Thu nhỏ bản đồ (tối thiểu 85%)">➖</button>
             <button type="button" class="im-tbtn" id="btnZoomReset" title="Về 100%">100%</button>
             <button type="button" class="im-tbtn" id="btnZoomIn" title="Phóng to bản đồ (tới 280%)">➕</button>
             <button type="button" class="im-tbtn active" id="btnExportPng">📸 PNG</button>
@@ -697,7 +697,7 @@
     }
 
     function setZoom(nextZoom, instant = false) {
-      state.zoom = Math.max(0.5, Math.min(2.8, +nextZoom.toFixed(2)));
+      state.zoom = Math.max(0.85, Math.min(2.8, +nextZoom.toFixed(2)));
       if (state.zoom <= 1) { state.panX = 0; state.panY = 0; }
       applyCamera(instant);
     }
@@ -860,7 +860,7 @@
       if (state.mode !== "lanes") { state.flipped = false; camera.classList.remove("is-flipped"); }
 
       const hints = {
-        map: "Kéo tướng vào bản đồ, dùng <b>⚔️ Hạ quái</b> để đếm ngược hồi sinh thực, lăn chuột để <b>Zoom 50%–280%</b>.",
+        map: "Kéo tướng vào bản đồ, dùng <b>⚔️ Hạ quái</b> để đếm ngược hồi sinh thực, lăn chuột để <b>Zoom 85%–280%</b>.",
         lanes: "Bấm vào biểu tượng <b>5 Đường (DSL / Rừng / Mid / AD / SP)</b> để xem vai trò, hoặc bấm <b>Đổi góc nhìn phe đỏ</b>.",
         rhythm: "Chọn mốc <b>0:00 · 2:00 · 4:00 · 8:00 · 15:00</b> bên dưới để theo dõi nhịp điệu xuất hiện và tiến hóa mục tiêu."
       };
