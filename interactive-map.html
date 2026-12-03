@@ -468,7 +468,7 @@
         <!-- Map Viewport -->
         <div class="bk-viewport" id="mapViewport">
           <div class="bk-camera" id="mapCamera">
-            <img id="mapImg" class="bk-map-img" src="./img/map/aov-map.jpg" alt="Bản đồ Liên Quân Mobile 5v5">
+            <img id="mapImg" class="bk-map-img" src="./img/map/aov-map.jpg?v=hd2k" alt="Bản đồ Liên Quân Mobile 5v5">
             <canvas id="drawCanvas" class="bk-canvas is-draw"></canvas>
             <div id="markerLayer" class="bk-layer"></div>
             <div id="tokenLayer" class="bk-layer"></div>
@@ -1289,9 +1289,10 @@
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
         const img = document.getElementById("mapImg");
         const natW = img.naturalWidth || 1280, natH = img.naturalHeight || 760;
-        const scale = Math.max(1, 1280 / natW);
-        const W = Math.round(natW * scale), H = Math.round(natH * scale);
-        const headH = 96, footH = 48, totalH = headH + H + footH;
+        const W = Math.min(2560, Math.max(1280, natW));
+        const H = Math.round(natH * (W / natW));
+        const u = W / 1280;
+        const headH = Math.round(96 * u), footH = Math.round(48 * u), totalH = headH + H + footH;
 
         const out = document.createElement("canvas");
         out.width = W; out.height = totalH;
@@ -1311,42 +1312,42 @@
 
         // Gold accent divider under header
         c.fillStyle = "#FFE15A";
-        c.fillRect(0, headH - 4, W, 4);
+        c.fillRect(0, headH - 4 * u, W, 4 * u);
 
         // Title & Subtitle (Left)
         c.textBaseline = "alphabetic";
-        c.font = `900 32px ${F}`;
+        c.font = `900 ${Math.round(32 * u)}px ${F}`;
         c.fillStyle = "rgba(255,225,90,0.35)";
-        c.fillText("BẢN ĐỒ CHIẾN THUẬT", 31, 49);
+        c.fillText("BẢN ĐỒ CHIẾN THUẬT", 31 * u, 49 * u);
         c.fillStyle = "#111111";
-        c.fillText("BẢN ĐỒ CHIẾN THUẬT", 30, 48);
+        c.fillText("BẢN ĐỒ CHIẾN THUẬT", 30 * u, 48 * u);
         c.fillStyle = "#FFE15A";
-        c.fillText("BẢN ĐỒ CHIẾN THUẬT", 28, 46);
+        c.fillText("BẢN ĐỒ CHIẾN THUẬT", 28 * u, 46 * u);
 
-        c.font = `700 14px ${F}`;
+        c.font = `700 ${Math.round(14 * u)}px ${F}`;
         c.fillStyle = "#D8C7A0";
         const subTxt = `Bách khoa chiến trường · Mốc thời gian ${fmtClock(state.simTime)}${state.tokens.length ? ` · ${state.tokens.length} tướng trên bản đồ` : ""}`;
-        c.fillText(subTxt, 28, 72);
+        c.fillText(subTxt, 28 * u, 72 * u);
 
         // ATG Brand Stamp (Right)
         const logo = await loadImg("./img/brand/atg-logo.webp");
-        const stampTextX = W - 28;
+        const stampTextX = W - 28 * u;
         c.textAlign = "right";
-        c.font = `700 11px ${F}`;
+        c.font = `700 ${Math.round(11 * u)}px ${F}`;
         c.fillStyle = "#9a9a9a";
-        c.fillText("TACTICS MAP BY", stampTextX, 40);
-        c.font = `900 16px ${F}`;
+        c.fillText("TACTICS MAP BY", stampTextX, 40 * u);
+        c.font = `900 ${Math.round(16 * u)}px ${F}`;
         c.fillStyle = "#f2f2f2";
-        c.fillText("AoV Tactics & Guides", stampTextX, 61);
+        c.fillText("AoV Tactics & Guides", stampTextX, 61 * u);
         const brandW = c.measureText("AoV Tactics & Guides").width;
         if (logo) {
-          const lr = 26, lx = stampTextX - brandW - 14 - lr, ly = (headH - 4) / 2;
+          const lr = 26 * u, lx = stampTextX - brandW - 14 * u - lr, ly = (headH - 4 * u) / 2;
           c.save();
           c.beginPath(); c.arc(lx, ly, lr, 0, Math.PI * 2); c.clip();
           c.drawImage(logo, lx - lr, ly - lr, lr * 2, lr * 2);
           c.restore();
           c.beginPath(); c.arc(lx, ly, lr, 0, Math.PI * 2);
-          c.lineWidth = 2.5; c.strokeStyle = "#D8C7A0"; c.stroke();
+          c.lineWidth = 2.5 * u; c.strokeStyle = "#D8C7A0"; c.stroke();
         }
         c.textAlign = "left";
 
@@ -1385,17 +1386,18 @@
           if (st.state === "dead" || st.state === "waiting") {
             const cdTxt = fmtClock(st.rem);
             c.save();
-            c.font = `900 11px ${F}`;
-            const tw = c.measureText(cdTxt).width + 10;
+            c.font = `900 ${Math.round(11 * u)}px ${F}`;
+            const tw = c.measureText(cdTxt).width + 10 * u;
+            const th = 18 * u;
             c.fillStyle = "rgba(10,10,14,0.92)";
             c.strokeStyle = "rgba(255,225,90,0.8)";
-            c.lineWidth = 1.5;
+            c.lineWidth = 1.5 * u;
             c.beginPath();
-            c.roundRect(mx - tw / 2, my - 9, tw, 18, 5);
+            c.roundRect(mx - tw / 2, my - th / 2, tw, th, 5 * u);
             c.fill(); c.stroke();
             c.fillStyle = "#FFE15A";
             c.textAlign = "center"; c.textBaseline = "middle";
-            c.fillText(cdTxt, mx, my + 0.5);
+            c.fillText(cdTxt, mx, my + 0.5 * u);
             c.restore();
           }
         }
@@ -1409,7 +1411,7 @@
           const cx = tk.x * W, cy = tk.y * H, r = Math.max(16, W * 0.015);
           const av = await loadImg(`./${h.avatar}`);
           c.save();
-          c.shadowColor = "rgba(0,0,0,0.85)"; c.shadowBlur = 10; c.shadowOffsetY = 3;
+          c.shadowColor = "rgba(0,0,0,0.85)"; c.shadowBlur = 10 * u; c.shadowOffsetY = 3 * u;
           c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
           c.fillStyle = "#111"; c.fill();
           c.restore();
@@ -1419,17 +1421,18 @@
           c.restore();
 
           c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
-          c.lineWidth = 3; c.strokeStyle = tk.side === "blue" ? "#38bdf8" : "#f87171"; c.stroke();
+          c.lineWidth = 3 * u; c.strokeStyle = tk.side === "blue" ? "#38bdf8" : "#f87171"; c.stroke();
 
           if (tk.lane) {
             c.save();
-            c.font = `900 9.5px ${F}`;
-            const lw = c.measureText(tk.lane).width + 10;
-            const ly = cy + r - 1;
-            c.fillStyle = "#111"; c.strokeStyle = "#444"; c.lineWidth = 1;
-            c.beginPath(); c.roundRect(cx - lw / 2, ly - 6, lw, 13, 4); c.fill(); c.stroke();
+            c.font = `900 ${Math.round(9.5 * u)}px ${F}`;
+            const lw = c.measureText(tk.lane).width + 10 * u;
+            const lh = 13 * u;
+            const ly = cy + r - u;
+            c.fillStyle = "#111"; c.strokeStyle = "#444"; c.lineWidth = u;
+            c.beginPath(); c.roundRect(cx - lw / 2, ly - lh / 2, lw, lh, 4 * u); c.fill(); c.stroke();
             c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle";
-            c.fillText(tk.lane, cx, ly + 1);
+            c.fillText(tk.lane, cx, ly + 0.5 * u);
             c.restore();
           }
         }
@@ -1440,33 +1443,33 @@
         c.fillStyle = "#111111";
         c.fillRect(0, fy, W, footH);
         c.fillStyle = "#2c2c2c";
-        c.fillRect(0, fy, W, 1.5);
+        c.fillRect(0, fy, W, 1.5 * u);
 
-        let fx = 24;
+        let fx = 24 * u;
         if (logo) {
-          const fr = 12, flx = fx + fr, fly = fy + footH / 2;
+          const fr = 12 * u, flx = fx + fr, fly = fy + footH / 2;
           c.save();
           c.beginPath(); c.arc(flx, fly, fr, 0, Math.PI * 2); c.clip();
           c.drawImage(logo, flx - fr, fly - fr, fr * 2, fr * 2);
           c.restore();
-          fx += fr * 2 + 10;
+          fx += fr * 2 + 10 * u;
         }
         c.textAlign = "left"; c.textBaseline = "middle";
-        c.font = `700 13px ${F}`;
+        c.font = `700 ${Math.round(13 * u)}px ${F}`;
         c.fillStyle = "#D8C7A0";
-        c.fillText("fb.com/aovtacticsguides · TikTok @aov.tactics.guides", fx, fy + footH / 2 + 1);
+        c.fillText("fb.com/aovtacticsguides · TikTok @aov.tactics.guides", fx, fy + footH / 2 + u);
 
         const now = new Date();
         const dateStr = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
         c.textAlign = "right";
-        c.font = `700 12.5px ${F}`;
+        c.font = `700 ${Math.round(12.5 * u)}px ${F}`;
         c.fillStyle = "#9a9a9a";
-        c.fillText(`ATG TOOLS · ${dateStr}`, W - 24, fy + footH / 2 + 1);
+        c.fillText(`ATG TOOLS · ${dateStr}`, W - 24 * u, fy + footH / 2 + u);
 
         // Outer frame hairline border
         c.strokeStyle = "#333333";
-        c.lineWidth = 2;
-        c.strokeRect(1, 1, W - 2, totalH - 2);
+        c.lineWidth = 2 * u;
+        c.strokeRect(u, u, W - 2 * u, totalH - 2 * u);
 
         const a = document.createElement("a");
         a.download = `atg-map-${Date.now()}.png`;
