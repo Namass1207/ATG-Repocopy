@@ -271,16 +271,16 @@
 
     .bk-tactics-tray{
       margin-top:6px;padding-top:10px;border-top:1px solid #2b2b2b;
-      display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;
+      display:flex;flex-direction:column;gap:8px;flex:none;
     }
     .bk-tactics-tray.hidden{display:none}
     .bk-hstrip{
-      display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
-      max-height:340px;overflow-y:auto;padding-right:2px;align-content:start;
+      display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:46px;gap:5px;
+      height:300px;overflow-y:auto;padding-right:3px;align-content:start;flex:none;
     }
     .bk-hbtn{
-      width:100%;aspect-ratio:1/1;border-radius:8px;border:1.5px solid #2e2e2e;background:#181818;
-      padding:0;overflow:hidden;cursor:grab;touch-action:none;
+      width:100%;height:46px;border-radius:8px;border:1.5px solid #2e2e2e;background:#181818;
+      padding:0;overflow:hidden;cursor:grab;touch-action:none;display:block;
     }
     .bk-hbtn:active{cursor:grabbing}
     .bk-hbtn:hover{border-color:var(--yellow)}
@@ -379,7 +379,7 @@
             <button type="button" class="im-tbtn active" id="btnSideBlue">🔵 Xanh</button>
             <button type="button" class="im-tbtn" id="btnSideRed">🔴 Đỏ</button>
           </div>
-          <input type="search" id="tacHeroSearch" class="search" style="width:100%;margin:0;padding:6px 9px;font-size:12px" placeholder="Tìm tướng kéo lên map…">
+          <input type="search" id="tacHeroSearch" class="search" style="width:100%;height:34px;flex:none;margin:0;padding:6px 9px;font-size:12px" placeholder="Tìm tướng kéo lên map…">
           <div class="bk-hstrip" id="tacHeroStrip"></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
             <button type="button" class="im-tbtn" id="btnPreset5v5">⚡ Xếp 5v5</button>
