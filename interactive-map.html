@@ -431,8 +431,8 @@
             <button type="button" class="im-swatch" data-col="#ffffff" style="background:#ffffff"></button>
           </div>
           <div class="im-tgrp">
-            <button type="button" class="im-tbtn active" id="btnTogglePins" title="Ẩn/Hiện toàn bộ mục tiêu trên map">👁️ Mục tiêu</button>
-            <button type="button" class="im-tbtn active" id="btnToggleMonsters" title="Ẩn/Hiện riêng các biểu tượng quái rừng &amp; Caesar / Rồng">🐺 Ẩn quái</button>
+            <button type="button" class="im-tbtn active" id="btnTogglePins" title="Ẩn/Hiện công trình &amp; cơ chế bản đồ (Trụ, Nhà chính, Bụi cỏ, Cổng, Gói máu…)">👁️ Mục tiêu</button>
+            <button type="button" class="im-tbtn active" id="btnToggleMonsters" title="Ẩn/Hiện quái rừng, Bùa Xanh/Đỏ &amp; Caesar / Rồng">🐺 Quái</button>
             <button type="button" class="im-tbtn" id="btnUndo" title="Hoàn tác nét vẽ">↩️</button>
             <button type="button" class="im-tbtn" id="btnClearDraw" title="Xóa toàn bộ nét vẽ">🧹</button>
             <button type="button" class="im-tbtn" id="btnZoomOut" title="Thu nhỏ bản đồ (tối thiểu 85%)">➖</button>
@@ -793,7 +793,7 @@
 
     function updateMapPinStates() {
       document.getElementById("simClock").textContent = fmtClock(state.simTime);
-      if (state.mode !== "map" || !state.showPins) return;
+      if (state.mode !== "map" || (!state.showPins && !state.showMonsters)) return;
       for (const m of MAP_MARKERS) {
         const el = markerLayer.querySelector(`.bk-pin[data-mid="${m.id}"]`);
         if (!el) continue;
@@ -901,8 +901,8 @@
     const isMonsterMarker = m => m.id !== "portal" && (m.tags || []).some(t => t === "Quái rừng" || t === "Quái to");
 
     function renderMapPins() {
-      if (!state.showPins) { markerLayer.innerHTML = ""; return; }
-      const visibleMarkers = state.showMonsters ? MAP_MARKERS : MAP_MARKERS.filter(m => !isMonsterMarker(m));
+      const visibleMarkers = MAP_MARKERS.filter(m => isMonsterMarker(m) ? state.showMonsters : state.showPins);
+      if (!visibleMarkers.length) { markerLayer.innerHTML = ""; return; }
       markerLayer.classList.toggle("is-kill-mode", state.tool === "kill");
       markerLayer.innerHTML = visibleMarkers.map(m => {
         const killable = m.respawn !== undefined;
@@ -1308,7 +1308,6 @@
     document.getElementById("btnToggleMonsters").addEventListener("click", e => {
       state.showMonsters = !state.showMonsters;
       e.currentTarget.classList.toggle("active", state.showMonsters);
-      e.currentTarget.textContent = state.showMonsters ? "🐺 Ẩn quái" : "🐺 Hiện quái";
       renderMapPins();
     });
     document.getElementById("btnUndo").addEventListener("click", () => { state.strokes.pop(); activeShapeIdx = -1; redrawCanvas(); });
