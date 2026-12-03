@@ -267,14 +267,14 @@
     /* Hero Tokens + Sidebar Hero Picker */
     .im-token{
       position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:grab;
-      width:38px;height:38px;border-radius:999px;z-index:15;box-shadow:0 4px 14px rgba(0,0,0,.85);
+      width:30px;height:30px;border-radius:999px;z-index:15;box-shadow:0 3px 10px rgba(0,0,0,.85);
     }
-    .im-token--blue{border:3px solid #38bdf8}
-    .im-token--red{border:3px solid #f87171}
+    .im-token--blue{border:2.5px solid #38bdf8}
+    .im-token--red{border:2.5px solid #f87171}
     .im-token img{width:100%;height:100%;border-radius:999px;object-fit:cover;display:block;pointer-events:none}
     .im-token__tag{
-      position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
-      padding:0 5px;border-radius:4px;font-size:8.5px;font-weight:900;white-space:nowrap;
+      position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+      padding:0 4px;border-radius:4px;font-size:8px;font-weight:900;white-space:nowrap;
       background:#111;color:#fff;border:1px solid #444;pointer-events:none;
     }
     .im-token__del{
@@ -306,7 +306,7 @@
     .bk-hbtn:hover{border-color:var(--yellow)}
     .bk-hbtn img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
     .bk-drag-ghost{
-      position:fixed;left:0;top:0;width:44px;height:44px;border-radius:999px;pointer-events:none;
+      position:fixed;left:0;top:0;width:34px;height:34px;border-radius:999px;pointer-events:none;
       z-index:9999;transform:translate(-50%,-50%) scale(1.08);overflow:hidden;
       box-shadow:0 8px 24px rgba(0,0,0,.85);
     }
@@ -1270,7 +1270,7 @@
       for (const s of state.strokes) drawStroke(c, s, W, H);
       for (const tk of state.tokens) {
         const h = state.heroMap[tk.slug]; if (!h) continue;
-        const cx = tk.x * W, cy = tk.y * H, r = Math.max(20, W * 0.019);
+        const cx = tk.x * W, cy = tk.y * H, r = Math.max(16, W * 0.015);
         const av = new Image(); av.crossOrigin = "anonymous";
         await new Promise(res => { av.onload = res; av.onerror = res; av.src = `./${h.avatar}`; });
         c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
