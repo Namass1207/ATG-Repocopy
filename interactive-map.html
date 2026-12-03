@@ -124,24 +124,37 @@
     .bk-flip-btn:hover{border-color:var(--yellow);color:var(--yellow)}
     .bk-flip-btn.is-red{border-color:#38bdf8;color:#7dd3fc}
 
-    /* Rhythm Callouts (Nhịp điệu) */
-    .bk-rhythm-svg{
-      position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;
+    /* Rhythm Callouts (Nhịp điệu — Holographic Light-Beam Stem) */
+    .bk-rhythm-stem{
+      position:absolute;width:2px;transform:translateX(-50%);pointer-events:none;z-index:8;
+      border-radius:999px;
+      background:linear-gradient(180deg,rgba(255,255,255,.95),var(--rc,#38bdf8) 45%,rgba(255,255,255,.35));
+      box-shadow:0 0 8px var(--rc,#38bdf8),0 0 16px var(--rc,#38bdf8);
     }
+    .bk-rhythm-stem::before{
+      content:"";position:absolute;left:50%;transform:translateX(-50%);
+      width:6px;height:6px;border-radius:999px;background:#fff;
+      box-shadow:0 0 8px var(--rc,#38bdf8),0 0 14px var(--rc,#38bdf8);
+    }
+    .bk-rhythm-stem--up::before{top:-2px}
+    .bk-rhythm-stem--down::before{bottom:-2px}
     .bk-rhythm-pin{
-      position:absolute;transform:translate(-19px,-50%);pointer-events:auto;cursor:pointer;
+      position:absolute;transform:translate(-24px,-50%);pointer-events:auto;cursor:pointer;
       z-index:12;display:flex;align-items:center;gap:0;
     }
     .bk-rhythm-anchor{
-      position:absolute;width:16px;height:16px;border-radius:999px;transform:translate(-50%,-50%);
-      pointer-events:none;z-index:7;
+      position:absolute;width:22px;height:22px;border-radius:999px;transform:translate(-50%,-50%);
+      pointer-events:none;z-index:9;border:1.5px solid currentColor;
+      background:radial-gradient(circle,rgba(255,255,255,.85) 0%,currentColor 26%,transparent 65%);
+      box-shadow:0 0 14px currentColor;
     }
     .bk-rhythm-anchor::before{
       content:"";position:absolute;inset:-10px;border-radius:999px;
-      border:2px solid currentColor;opacity:.7;animation:bkPulse 1.8s infinite;
+      border:1.5px solid currentColor;opacity:.75;animation:bkPulse 2s cubic-bezier(.2,.8,.3,1) infinite;
     }
     .bk-rhythm-anchor::after{
-      content:"";position:absolute;inset:3px;border-radius:999px;background:currentColor;
+      content:"";position:absolute;inset:7px;border-radius:999px;background:#fff;
+      box-shadow:0 0 6px #fff,0 0 10px currentColor;
     }
     @keyframes bkPulse{
       0%{transform:scale(.6);opacity:.9}
@@ -879,19 +892,12 @@
     function renderRhythmPins() {
       document.querySelectorAll(".bk-tm-step").forEach(b => b.classList.toggle("active", Number(b.dataset.time) === state.rhythmTime));
       const items = RHYTHM_DATA[state.rhythmTime] || [];
-      const svgLines = items.map(it => {
-        // Draw glowing stem + arrowhead pointing directly into (ax, ay)
-        const dirY = it.ay > it.cy ? 1 : -1;
-        const tipY = it.ay - dirY * 1.4;
-        const baseY = tipY - dirY * 2.2;
+      markerLayer.innerHTML = items.map(it => {
+        const topPct = Math.min(it.ay, it.cy);
+        const hPct = Math.abs(it.cy - it.ay);
+        const dirCls = it.ay < it.cy ? "bk-rhythm-stem--up" : "bk-rhythm-stem--down";
         return `
-          <line x1="${it.cx}" y1="${it.cy}" x2="${it.ax}" y2="${tipY}" stroke="${it.color}" stroke-width="0.45" stroke-opacity="0.9" filter="drop-shadow(0 0 1.2px ${it.color})"/>
-          <polygon points="${it.ax},${tipY} ${it.ax - 0.85},${baseY} ${it.ax + 0.85},${baseY}" fill="${it.color}"/>
-        `;
-      }).join("");
-      markerLayer.innerHTML = `
-        <svg class="bk-rhythm-svg" viewBox="0 0 100 100" preserveAspectRatio="none">${svgLines}</svg>
-        ${items.map(it => `
+          <div class="bk-rhythm-stem ${dirCls}" style="left:${it.ax}%;top:${topPct}%;height:${hPct}%;--rc:${it.color}"></div>
           <div class="bk-rhythm-anchor" style="left:${it.ax}%;top:${it.ay}%;color:${it.color}"></div>
           <div class="bk-rhythm-pin" data-rid="${it.id}" style="left:${it.cx}%;top:${it.cy}%">
             <div class="bk-rhythm-card">
@@ -899,8 +905,8 @@
               <span>${esc(it.title)}</span>
             </div>
           </div>
-        `).join("")}
-      `;
+        `;
+      }).join("");
 
       const selectRhythm = (idx) => {
         const i = (idx + items.length) % items.length;
