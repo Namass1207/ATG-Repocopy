@@ -110,9 +110,7 @@
     .bk-camera.is-instant{transition:none}
     .bk-map-img{
       width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;
-      transition:transform .45s cubic-bezier(.22,1,.36,1);
     }
-    .bk-camera.is-flipped .bk-map-img{transform:rotate(180deg)}
     .bk-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     .bk-canvas.is-draw{pointer-events:auto}
     .bk-layer{position:absolute;inset:0;pointer-events:none}
@@ -183,14 +181,6 @@
     .bk-lane--red{background:rgba(42,14,16,.92);border:2.5px solid #f87171;box-shadow:0 0 16px rgba(248,113,113,.5),0 4px 12px rgba(0,0,0,.8)}
     .bk-lane img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
     .bk-lane:hover,.bk-lane.is-active{transform:translate(-50%,-50%) scale(1.2);z-index:20;border-color:var(--yellow);box-shadow:0 0 20px rgba(255,225,90,.85)}
-    .bk-flip-btn{
-      position:absolute;right:14px;bottom:14px;z-index:22;pointer-events:auto;
-      display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
-      background:rgba(14,16,24,.9);border:1px solid rgba(248,113,113,.6);color:#fca5a5;
-      font:inherit;font-size:12px;font-weight:800;cursor:pointer;backdrop-filter:blur(6px);
-    }
-    .bk-flip-btn:hover{border-color:var(--yellow);color:var(--yellow)}
-    .bk-flip-btn.is-red{border-color:#38bdf8;color:#7dd3fc}
 
     /* Rhythm Callouts (Holographic Light-Beam Stem) */
     .bk-rhythm-stem{
@@ -478,7 +468,6 @@
             <div id="tokenLayer" class="bk-layer"></div>
           </div>
 
-          <button type="button" class="bk-flip-btn hidden" id="btnFlipSide">🔄 Đổi góc nhìn phe đỏ</button>
           <div class="bk-drawer hidden" id="bkDrawer"></div>
         </div>
 
@@ -665,7 +654,6 @@
     const state = {
       mode: "map", // map (with integrated tactics + live respawn) | lanes | rhythm
       rhythmTime: 0,
-      flipped: false,
       activeId: null,
       showPins: true,
       showMonsters: true,
@@ -884,14 +872,12 @@
       document.getElementById("simBar").classList.toggle("hidden", !isMap);
       document.getElementById("tacticsTray").classList.toggle("hidden", !isMap);
       document.getElementById("bkTimeline").classList.toggle("hidden", state.mode !== "rhythm");
-      document.getElementById("btnFlipSide").classList.toggle("hidden", state.mode !== "lanes");
       canvas.classList.toggle("is-draw", isMap);
       tokenLayer.style.display = isMap ? "" : "none";
-      if (state.mode !== "lanes") { state.flipped = false; camera.classList.remove("is-flipped"); }
 
       const hints = {
         map: "Kéo tướng vào bản đồ, dùng <b>⚔️ Hạ quái</b> để đếm ngược hồi sinh thực, lăn chuột để <b>Zoom 85%–280%</b>.",
-        lanes: "Bấm vào biểu tượng <b>5 Đường (DSL / Rừng / Mid / AD / SP)</b> để xem vai trò, hoặc bấm <b>Đổi góc nhìn phe đỏ</b>.",
+        lanes: "Bấm vào biểu tượng <b>5 Đường (DSL / Rừng / Mid / AD / SP)</b> trên bản đồ để xem chi tiết vai trò từng đường.",
         rhythm: "Chọn mốc <b>0:00 · 2:00 · 4:00 · 8:00 · 15:00</b> bên dưới để theo dõi nhịp điệu xuất hiện và tiến hóa mục tiêu."
       };
       document.getElementById("bkHint").innerHTML = hints[state.mode];
@@ -953,14 +939,9 @@
     }
 
     function renderLanePins() {
-      const btnFlip = document.getElementById("btnFlipSide");
-      btnFlip.textContent = state.flipped ? "🔄 Đổi góc nhìn phe xanh" : "🔄 Đổi góc nhìn phe đỏ";
-      btnFlip.classList.toggle("is-red", state.flipped);
-      camera.classList.toggle("is-flipped", state.flipped);
       markerLayer.innerHTML = LANE_PINS.map(p => {
         const info = LANE_INFO[p.lane];
-        const px = state.flipped ? 100 - p.x : p.x, py = state.flipped ? 100 - p.y : p.y;
-        return `<button type="button" class="bk-lane bk-lane--${p.side}" data-lpid="${p.id}" style="left:${px}%;top:${py}%" title="${esc(info.name)}"><img src="${info.icon}" alt=""></button>`;
+        return `<button type="button" class="bk-lane bk-lane--${p.side}" data-lpid="${p.id}" style="left:${p.x}%;top:${p.y}%" title="${esc(info.name)}"><img src="${info.icon}" alt=""></button>`;
       }).join("");
       const laneOrder = ["dsl", "jg", "mid", "sp", "ad"];
       const selectLane = (laneKey, px, py) => {
@@ -968,15 +949,15 @@
         focusCamera(px, py, 1.75);
         openDrawer({
           icon: info.icon, title: info.name, tags: info.tags, sections: [{ h: "Giới thiệu đường", t: info.desc }], counter: `${lIdx + 1} / 5 Đường`,
-          onPrev: () => { const nk = laneOrder[(lIdx + 4) % 5], np = LANE_PINS.find(x => x.lane === nk && x.side === (state.flipped ? "red" : "blue")); selectLane(nk, state.flipped ? 100 - np.x : np.x, state.flipped ? 100 - np.y : np.y); },
-          onNext: () => { const nk = laneOrder[(lIdx + 1) % 5], np = LANE_PINS.find(x => x.lane === nk && x.side === (state.flipped ? "red" : "blue")); selectLane(nk, state.flipped ? 100 - np.x : np.x, state.flipped ? 100 - np.y : np.y); },
+          onPrev: () => { const nk = laneOrder[(lIdx + 4) % 5], np = LANE_PINS.find(x => x.lane === nk && x.side === "blue"); selectLane(nk, np.x, np.y); },
+          onNext: () => { const nk = laneOrder[(lIdx + 1) % 5], np = LANE_PINS.find(x => x.lane === nk && x.side === "blue"); selectLane(nk, np.x, np.y); },
         });
       };
       markerLayer.querySelectorAll(".bk-lane").forEach(el => el.addEventListener("click", e => {
         e.stopPropagation();
         const p = LANE_PINS.find(x => x.id === el.dataset.lpid); if (!p) return;
         markerLayer.querySelectorAll(".bk-lane").forEach(b => b.classList.toggle("is-active", b === el));
-        selectLane(p.lane, state.flipped ? 100 - p.x : p.x, state.flipped ? 100 - p.y : p.y);
+        selectLane(p.lane, p.x, p.y);
       }));
     }
 
@@ -1256,7 +1237,6 @@
     /* ==================== EVENT BINDINGS ==================== */
     document.querySelectorAll(".bk-tab").forEach(b => b.addEventListener("click", () => { state.mode = b.dataset.mode; renderMode(); }));
     document.querySelectorAll(".bk-tm-step").forEach(b => b.addEventListener("click", () => { state.rhythmTime = Number(b.dataset.time); closeDrawer(true); renderRhythmPins(); }));
-    document.getElementById("btnFlipSide").addEventListener("click", () => { state.flipped = !state.flipped; closeDrawer(true); renderLanePins(); });
     viewport.addEventListener("click", e => { if (!e.target.closest(".bk-drawer") && state.activeId) closeDrawer(true); });
 
     document.querySelectorAll("#toolBtns button").forEach(b => b.addEventListener("click", () => {
