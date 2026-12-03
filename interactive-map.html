@@ -767,7 +767,7 @@
       document.getElementById("btnFlipSide").classList.toggle("hidden", state.mode !== "lanes");
       document.getElementById("tacticsBar").classList.toggle("hidden", state.mode !== "tactics");
       document.getElementById("tacticsTray").classList.toggle("hidden", state.mode !== "tactics");
-      canvas.classList.toggle("is-draw", state.mode === "tactics" && state.tool !== "move");
+      canvas.classList.toggle("is-draw", state.mode === "tactics");
       tokenLayer.style.display = state.mode === "tactics" ? "" : "none";
       if (state.mode !== "lanes") {
         state.flipped = false;
@@ -957,26 +957,143 @@
       c.restore();
     }
     let draftStroke = null;
+    let activeShapeIdx = -1;
+    let shapeDrag = null; // { idx, kind: 'move'|'arrow-start'|'arrow-end'|'circle-resize', startX, startY, orig }
+
+    function distToSeg(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      if (len2 < 1e-6) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function hitTestShape(p) {
+      const W = canvas.width, H = canvas.height;
+      const px = p.x * W, py = p.y * H;
+      const tol = Math.max(16, W * 0.014);
+      for (let i = state.strokes.length - 1; i >= 0; i--) {
+        const s = state.strokes[i];
+        if (s.type === "arrow") {
+          const x1 = s.x1 * W, y1 = s.y1 * H, x2 = s.x2 * W, y2 = s.y2 * H;
+          if (Math.hypot(px - x2, py - y2) <= tol) return { idx: i, kind: "arrow-end" };
+          if (Math.hypot(px - x1, py - y1) <= tol) return { idx: i, kind: "arrow-start" };
+          if (distToSeg(px, py, x1, y1, x2, y2) <= tol) return { idx: i, kind: "move" };
+        } else if (s.type === "circle") {
+          const x1 = s.x1 * W, y1 = s.y1 * H;
+          const r = Math.hypot((s.x2 - s.x1) * W, (s.y2 - s.y1) * H);
+          const d = Math.hypot(px - x1, py - y1);
+          if (Math.abs(d - r) <= tol) return { idx: i, kind: "circle-resize" };
+          if (d <= r) return { idx: i, kind: "move" };
+        }
+      }
+      return null;
+    }
+
+    function drawHandle(c, x, y) {
+      c.save();
+      c.beginPath();
+      c.arc(x, y, 7, 0, Math.PI * 2);
+      c.fillStyle = "#FFE15A";
+      c.fill();
+      c.lineWidth = 2.5;
+      c.strokeStyle = "#111";
+      c.stroke();
+      c.restore();
+    }
+
     function redrawCanvas() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const s of state.strokes) drawStroke(ctx, s, canvas.width, canvas.height);
-      if (draftStroke) drawStroke(ctx, draftStroke, canvas.width, canvas.height);
+      const W = canvas.width, H = canvas.height;
+      state.strokes.forEach((s, idx) => {
+        drawStroke(ctx, s, W, H);
+        if (state.mode === "tactics" && state.tool === "move" && idx === activeShapeIdx) {
+          if (s.type === "arrow") {
+            drawHandle(ctx, s.x1 * W, s.y1 * H);
+            drawHandle(ctx, s.x2 * W, s.y2 * H);
+          } else if (s.type === "circle") {
+            drawHandle(ctx, s.x1 * W, s.y1 * H);
+            drawHandle(ctx, s.x2 * W, s.y2 * H);
+          }
+        }
+      });
+      if (draftStroke) drawStroke(ctx, draftStroke, W, H);
     }
+
     canvas.addEventListener("pointerdown", e => {
-      if (state.mode !== "tactics" || state.tool === "move") return;
-      canvas.setPointerCapture(e.pointerId);
+      if (state.mode !== "tactics") return;
       const p = clientToNorm(e.clientX, e.clientY);
+      if (state.tool === "move") {
+        const hit = hitTestShape(p);
+        if (hit) {
+          activeShapeIdx = hit.idx;
+          const s = state.strokes[hit.idx];
+          shapeDrag = { idx: hit.idx, kind: hit.kind, startX: p.x, startY: p.y, orig: { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 } };
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = "grabbing";
+          redrawCanvas();
+        } else {
+          activeShapeIdx = -1;
+          redrawCanvas();
+        }
+        return;
+      }
+      canvas.setPointerCapture(e.pointerId);
       draftStroke = state.tool === "pen" ? { type: "pen", color: state.color, pts: [p] } : { type: state.tool, color: state.color, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
       redrawCanvas();
     });
+
     canvas.addEventListener("pointermove", e => {
-      if (!draftStroke) return;
+      if (state.mode !== "tactics") return;
       const p = clientToNorm(e.clientX, e.clientY);
+      if (shapeDrag) {
+        const s = state.strokes[shapeDrag.idx];
+        const dx = p.x - shapeDrag.startX, dy = p.y - shapeDrag.startY;
+        if (shapeDrag.kind === "move") {
+          s.x1 = shapeDrag.orig.x1 + dx; s.y1 = shapeDrag.orig.y1 + dy;
+          s.x2 = shapeDrag.orig.x2 + dx; s.y2 = shapeDrag.orig.y2 + dy;
+        } else if (shapeDrag.kind === "arrow-start") {
+          s.x1 = p.x; s.y1 = p.y;
+        } else if (shapeDrag.kind === "arrow-end" || shapeDrag.kind === "circle-resize") {
+          s.x2 = p.x; s.y2 = p.y;
+        }
+        redrawCanvas();
+        return;
+      }
+      if (state.tool === "move") {
+        const hit = hitTestShape(p);
+        canvas.style.cursor = hit ? (hit.kind === "move" ? "grab" : "nwse-resize") : "default";
+        return;
+      }
+      if (!draftStroke) return;
       if (draftStroke.type === "pen") draftStroke.pts.push(p); else { draftStroke.x2 = p.x; draftStroke.y2 = p.y; }
       redrawCanvas();
     });
+
     canvas.addEventListener("pointerup", () => {
-      if (draftStroke) { state.strokes.push(draftStroke); draftStroke = null; redrawCanvas(); }
+      if (shapeDrag) {
+        shapeDrag = null;
+        canvas.style.cursor = "grab";
+        redrawCanvas();
+        return;
+      }
+      if (draftStroke) {
+        state.strokes.push(draftStroke);
+        activeShapeIdx = state.strokes.length - 1;
+        draftStroke = null;
+        redrawCanvas();
+      }
+    });
+
+    canvas.addEventListener("dblclick", e => {
+      if (state.mode !== "tactics" || state.tool !== "move") return;
+      const hit = hitTestShape(clientToNorm(e.clientX, e.clientY));
+      if (hit) {
+        state.strokes.splice(hit.idx, 1);
+        activeShapeIdx = -1;
+        redrawCanvas();
+        showToast("Đã xóa hình đã chọn");
+      }
     });
 
     function renderTokens() {
@@ -1014,7 +1131,7 @@
       state.tokens.push({ id: state.nextId++, slug, side: state.side, x, y, lane: "" });
       state.tool = "move";
       document.querySelectorAll("#toolBtns button").forEach(btn => btn.classList.toggle("active", btn.dataset.tool === "move"));
-      canvas.classList.remove("is-draw");
+      canvas.classList.toggle("is-draw", state.mode === "tactics");
       renderTokens();
     }
 
@@ -1105,7 +1222,9 @@
     document.querySelectorAll("#toolBtns button").forEach(b => b.addEventListener("click", () => {
       state.tool = b.dataset.tool;
       document.querySelectorAll("#toolBtns button").forEach(x => x.classList.toggle("active", x === b));
-      canvas.classList.toggle("is-draw", state.mode === "tactics" && state.tool !== "move");
+      canvas.classList.toggle("is-draw", state.mode === "tactics");
+      canvas.style.cursor = state.tool === "move" ? "default" : "crosshair";
+      redrawCanvas();
     }));
     document.querySelectorAll("#colorSwatches button").forEach(b => b.addEventListener("click", () => {
       state.color = b.dataset.col;
