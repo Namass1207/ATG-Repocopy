@@ -286,7 +286,12 @@
 
     .bk-tactics-tray{
       margin-top:6px;padding-top:10px;border-top:1px solid #2b2b2b;
-      display:flex;flex-direction:column;gap:8px;flex:none;
+      display:flex;flex-direction:column;gap:8px;flex:none;border-radius:10px;
+      transition:box-shadow .15s,background .15s;
+    }
+    .bk-tactics-tray.is-drop-del{
+      background:rgba(239,68,68,.16);
+      box-shadow:inset 0 0 0 2px #ef4444;
     }
     .bk-tactics-tray.hidden{display:none}
     .bk-hstrip{
@@ -1149,15 +1154,60 @@
         btn.addEventListener("pointerdown", e => e.stopPropagation());
         btn.addEventListener("click", e => { e.stopPropagation(); state.tokens = state.tokens.filter(t => t.id !== Number(btn.dataset.deltk)); renderTokens(); });
       });
+      const trayEl = document.getElementById("tacticsTray");
       tokenLayer.querySelectorAll(".im-token").forEach(el => {
         el.addEventListener("pointerdown", e => {
           if (state.tool !== "move") return;
           e.stopPropagation();
           const tk = state.tokens.find(t => t.id === Number(el.dataset.tkid)); if (!tk) return;
-          el.setPointerCapture(e.pointerId);
-          const onMove = ev => { const p = clientToNorm(ev.clientX, ev.clientY); tk.x = p.x; tk.y = p.y; el.style.left = `${p.x * 100}%`; el.style.top = `${p.y * 100}%`; };
-          const onUp = () => { el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", onUp); };
-          el.addEventListener("pointermove", onMove); el.addEventListener("pointerup", onUp);
+          const h = state.heroMap[tk.slug];
+          let ghost = null;
+          let overTray = false;
+
+          const isOverTray = (cx, cy) => {
+            if (!trayEl || trayEl.classList.contains("hidden")) return false;
+            const r = trayEl.getBoundingClientRect();
+            return cx >= r.left - 12 && cx <= r.right + 12 && cy >= r.top - 12 && cy <= r.bottom + 12;
+          };
+
+          const onMove = ev => {
+            overTray = isOverTray(ev.clientX, ev.clientY);
+            trayEl?.classList.toggle("is-drop-del", overTray);
+            if (overTray) {
+              el.style.opacity = "0.25";
+              if (!ghost && h) {
+                ghost = document.createElement("div");
+                ghost.className = `bk-drag-ghost bk-drag-ghost--red`;
+                ghost.innerHTML = `<img src="./${h.avatar}" alt="">`;
+                document.body.appendChild(ghost);
+              }
+              if (ghost) { ghost.style.left = `${ev.clientX}px`; ghost.style.top = `${ev.clientY}px`; }
+            } else {
+              el.style.opacity = "";
+              if (ghost) { ghost.remove(); ghost = null; }
+              const p = clientToNorm(ev.clientX, ev.clientY);
+              tk.x = p.x; tk.y = p.y;
+              el.style.left = `${p.x * 100}%`;
+              el.style.top = `${p.y * 100}%`;
+            }
+          };
+
+          const onUp = () => {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+            trayEl?.classList.remove("is-drop-del");
+            if (ghost) { ghost.remove(); ghost = null; }
+            if (overTray) {
+              state.tokens = state.tokens.filter(t => t.id !== tk.id);
+              renderTokens();
+              showToast(`Đã gỡ ${h?.name || "tướng"} khỏi bản đồ`);
+            } else {
+              el.style.opacity = "";
+            }
+          };
+
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp);
         });
       });
     }
