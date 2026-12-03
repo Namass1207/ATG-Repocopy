@@ -8,12 +8,14 @@
       bp: "⚡ Breakpoint Tốc Đánh",
       gold: "💰 Hiệu Quả Vàng",
       mls: "🩸 Hút Máu Phép",
+      imap: "🗺️ Interactive Map",
       cmp: "📊 So sánh",
     },
     en: {
       bp: "⚡ Attack Speed Breakpoints",
       gold: "💰 Gold Efficiency",
       mls: "🩸 Magic Life Steal",
+      imap: "🗺️ Interactive Map",
       cmp: "📊 Compare",
     },
   };
@@ -55,6 +57,7 @@
       if (href.includes("mechanic.html")) span.textContent = dict.bp;
       else if (href.includes("gold-efficiency.html")) span.textContent = dict.gold;
       else if (href.includes("magic-lifesteal.html")) span.textContent = dict.mls;
+      else if (href.includes("interactive-map.html")) span.textContent = dict.imap;
     });
     const btn = document.getElementById("atgLangBtn");
     if (btn) {

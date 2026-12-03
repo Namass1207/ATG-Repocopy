@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATG Interactive Map · Bản Đồ Chiến Thuật Liên Quân Mobile</title>
+  <meta name="description" content="Bản đồ chiến thuật tương tác Liên Quân Mobile (Interactive Map): kéo thả tướng 5v5, vẽ mũi tên di chuyển, vòng tầm nhìn, mốc thời gian Caesar / Rồng / Bùa và xuất ảnh PNG.">
+  <meta property="og:title" content="ATG Interactive Map · Bản Đồ Chiến Thuật Liên Quân">
+  <meta property="og:image" content="img/map/aov-map.jpg">
+  <link rel="icon" href="img/brand/favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./nav.css">
+  <script src="./nav.js" defer></script>
+  <style>
+    .mech-subnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+
+    /* Main Workspace Layout */
+    .im-layout{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
+    .im-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+
+    /* Toolbar */
+    .im-toolbar{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+      padding:10px 12px;background:#171717;border-bottom:1px solid #2c2c2c;
+    }
+    .im-tgrp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+    .im-tbtn{
+      padding:6px 10px;border-radius:8px;border:1px solid #333;background:#1d1d1d;
+      color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:all .14s;white-space:nowrap;
+    }
+    .im-tbtn:hover{color:var(--ink);border-color:var(--gold)}
+    .im-tbtn.active{background:var(--yellow);color:var(--ink-dark);border-color:var(--yellow);font-weight:900}
+    .im-swatch{
+      width:22px;height:22px;border-radius:999px;border:2px solid #333;cursor:pointer;padding:0;
+      transition:transform .12s,border-color .12s;
+    }
+    .im-swatch:hover{transform:scale(1.12)}
+    .im-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--yellow);transform:scale(1.1)}
+
+    /* Map Viewport & Stage */
+    .im-viewport{
+      position:relative;width:100%;aspect-ratio:16/9.6;background:#070707;overflow:hidden;
+      user-select:none;-webkit-user-select:none;touch-action:none;
+    }
+    .im-stage{
+      position:absolute;inset:0;transform-origin:0 0;will-change:transform;
+    }
+    .im-map-img{
+      width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;
+    }
+    .im-canvas{
+      position:absolute;inset:0;width:100%;height:100%;
+    }
+    .im-layer{
+      position:absolute;inset:0;pointer-events:none;
+    }
+
+    /* Map Objective / Buff / Zone Pins */
+    .im-pin{
+      position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;flex-direction:column;
+      transition:transform .14s;z-index:4;
+    }
+    .im-pin:hover{transform:translate(-50%,-50%) scale(1.15);z-index:10}
+    .im-pin__dot{
+      width:28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+      font-size:14px;background:rgba(15,15,15,.88);border:2px solid var(--gold);
+      box-shadow:0 3px 10px rgba(0,0,0,.75);
+    }
+    .im-pin--obj .im-pin__dot{width:34px;height:34px;font-size:17px;border-color:#c084fc;background:rgba(28,16,42,.92)}
+    .im-pin--dragon .im-pin__dot{border-color:#38bdf8;background:rgba(12,30,44,.92)}
+    .im-pin--blue .im-pin__dot{border-color:#38bdf8;background:rgba(14,32,48,.9)}
+    .im-pin--red .im-pin__dot{border-color:#f87171;background:rgba(44,16,16,.9)}
+    .im-pin__lbl{
+      margin-top:2px;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.8);
+      color:#fff;font-size:9.5px;font-weight:900;white-space:nowrap;border:1px solid rgba(255,255,255,.15);
+    }
+    .im-pin.is-ready .im-pin__dot{box-shadow:0 0 14px rgba(255,225,90,.85);border-color:var(--yellow)}
+    .im-pin.is-dim{opacity:.42}
+
+    .im-zone-lbl{
+      position:absolute;transform:translate(-50%,-50%);pointer-events:none;
+      padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.62);border:1px solid rgba(216,199,160,.3);
+      color:var(--gold);font-size:10.5px;font-weight:900;letter-spacing:.4px;white-space:nowrap;
+    }
+
+    /* Draggable Hero Tokens */
+    .im-token{
+      position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:grab;
+      width:38px;height:38px;border-radius:999px;z-index:12;
+      box-shadow:0 4px 14px rgba(0,0,0,.85);transition:box-shadow .12s;
+    }
+    .im-token:active{cursor:grabbing;z-index:20;transform:translate(-50%,-50%) scale(1.12)}
+    .im-token--blue{border:3px solid #38bdf8;box-shadow:0 0 12px rgba(56,189,248,.65),0 4px 12px rgba(0,0,0,.8)}
+    .im-token--red{border:3px solid #f87171;box-shadow:0 0 12px rgba(248,113,113,.65),0 4px 12px rgba(0,0,0,.8)}
+    .im-token img{width:100%;height:100%;border-radius:999px;object-fit:cover;display:block;pointer-events:none}
+    .im-token__tag{
+      position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
+      padding:0 5px;border-radius:4px;font-size:8.5px;font-weight:900;white-space:nowrap;
+      background:#111;color:#fff;border:1px solid #444;pointer-events:none;
+    }
+    .im-token--blue .im-token__tag{border-color:#38bdf8;color:#7dd3fc}
+    .im-token--red .im-token__tag{border-color:#f87171;color:#fca5a5}
+    .im-token__del{
+      position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:999px;
+      border:0;background:#ef4444;color:#fff;font-size:10px;font-weight:900;cursor:pointer;
+      display:none;align-items:center;justify-content:center;padding:0;
+    }
+    .im-token:hover .im-token__del{display:flex}
+
+    /* Ping Markers */
+    .im-ping{
+      position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
+      font-size:22px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.9));z-index:11;
+    }
+    .im-ping:hover{transform:translate(-50%,-50%) scale(1.2)}
+
+    /* Pin Info Popover */
+    .im-info-bar{
+      padding:9px 14px;background:#141414;border-top:1px solid #2b2b2b;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      font-size:12px;color:var(--muted);font-weight:700;min-height:38px;
+    }
+    .im-info-bar b{color:var(--yellow)}
+
+    /* Sidebar Controls */
+    .im-side{display:flex;flex-direction:column;gap:12px}
+    .im-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
+    .im-card h3{
+      margin:0 0 10px;font-size:12.5px;font-weight:900;color:var(--gold);
+      text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;justify-content:space-between;
+    }
+    .im-clock-val{font-size:20px;font-weight:900;color:var(--yellow)}
+    .im-slider{width:100%;accent-color:#FFE15A;cursor:pointer;margin:4px 0 8px}
+    .im-phase-box{
+      padding:8px 10px;border-radius:9px;background:#151515;border:1px solid #2c2c2c;
+      font-size:12px;color:var(--ink);line-height:1.45;font-weight:700;
+    }
+    .im-checks{display:flex;flex-direction:column;gap:7px}
+    .im-chk{
+      display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;
+    }
+    .im-chk input{accent-color:#FFE15A;width:15px;height:15px;cursor:pointer}
+
+    /* Hero Picker in Sidebar */
+    .im-team-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+    .im-team-btn{
+      padding:7px;border-radius:8px;border:1px solid #333;background:#151515;
+      color:var(--muted);font-size:12px;font-weight:900;cursor:pointer;
+    }
+    .im-team-btn--blue.active{background:rgba(56,189,248,.18);border-color:#38bdf8;color:#7dd3fc}
+    .im-team-btn--red.active{background:rgba(248,113,113,.18);border-color:#f87171;color:#fca5a5}
+    .im-hgrid{
+      display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-height:210px;overflow-y:auto;margin-top:8px;padding-right:2px;
+    }
+    .im-hcell{
+      border:1.5px solid #2b2b2b;border-radius:7px;background:#141414;padding:0;overflow:hidden;
+      cursor:pointer;display:flex;flex-direction:column;transition:border-color .12s,transform .12s;
+    }
+    .im-hcell:hover{border-color:var(--yellow);transform:translateY(-1px)}
+    .im-hcell img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+    .im-hcell span{
+      font-size:9px;font-weight:700;color:var(--ink);text-align:center;padding:1px 2px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+
+    @media (max-width:1080px){
+      .im-layout{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified ATG Tools Top Navigation Bar -->
+  <nav class="atg-nav" aria-label="ATG Tools">
+    <div class="atg-nav__inner">
+      <a class="atg-nav__brand" href="./index.html">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>ATG <b>TOOLS</b></span>
+      </a>
+      <div class="atg-nav__links">
+        <a class="atg-nav__link" href="./index.html">⚔️ Build Maker</a>
+        <a class="atg-nav__link" href="./tierlist.html">🏆 Tier List Maker</a>
+        <div class="atg-nav__dropdown">
+          <a class="atg-nav__link active" href="./mechanic.html">⚙️ Game Mechanic ▾</a>
+          <div class="atg-nav__menu">
+            <a href="./mechanic.html"><span>⚡ Breakpoint Tốc Đánh</span></a>
+            <a href="./gold-efficiency.html"><span>💰 Hiệu Quả Vàng</span></a>
+            <a href="./magic-lifesteal.html"><span>🩸 Hút Máu Phép</span></a>
+            <a href="./interactive-map.html"><span>🗺️ Interactive Map</span></a>
+          </div>
+        </div>
+        <a class="atg-nav__link" href="./banpick.html">🎯 Ban/Pick</a>
+        <a class="atg-nav__link" href="./esports.html">🏟️ Esports</a>
+        <a class="atg-nav__link" href="./patch-note.html">📜 Patch Note</a>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="top">
+      <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
+      <div class="brand">
+        <h1>INTERACTIVE MAP</h1>
+        <p>Bản đồ chiến thuật 5v5 · Kéo thả tướng, vẽ hướng di chuyển, mốc Caesar / Rồng &amp; xuất ảnh PNG</p>
+      </div>
+      <nav class="social">
+        <a href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.6V14h2.8v8h3.1z"/></svg>AoV Tactics &amp; Guides
+        </a>
+        <a href="https://www.tiktok.com/@aov.tactics.guides" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.2v12.4a2.6 2.6 0 1 1-1.8-2.5V9.6a5.8 5.8 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"/></svg>@aov.tactics.guides
+        </a>
+      </nav>
+    </header>
+
+    <div class="mech-subnav">
+      <a class="btn" style="text-decoration:none" href="./mechanic.html">⚡ Breakpoint Tốc Đánh</a>
+      <a class="btn" style="text-decoration:none" href="./gold-efficiency.html">💰 Hiệu Quả Vàng</a>
+      <a class="btn" style="text-decoration:none" href="./magic-lifesteal.html">🩸 Hút Máu Phép</a>
+      <a class="btn primary" style="text-decoration:none" href="./interactive-map.html">🗺️ Interactive Map</a>
+    </div>
+
+    <div class="im-layout">
+      <!-- LEFT: TACTICAL MAP CANVAS -->
+      <section class="im-panel">
+        <div class="im-toolbar">
+          <div class="im-tgrp" id="toolBtns">
+            <button type="button" class="im-tbtn active" data-tool="move">👆 Di chuyển</button>
+            <button type="button" class="im-tbtn" data-tool="pen">✏️ Vẽ</button>
+            <button type="button" class="im-tbtn" data-tool="arrow">➡️ Mũi tên</button>
+            <button type="button" class="im-tbtn" data-tool="circle">⭕ Vòng tầm</button>
+            <button type="button" class="im-tbtn" data-tool="ping">📍 Ping</button>
+          </div>
+          <div class="im-tgrp" id="colorSwatches">
+            <button type="button" class="im-swatch active" data-col="#FFE15A" style="background:#FFE15A" title="Vàng ATG"></button>
+            <button type="button" class="im-swatch" data-col="#38bdf8" style="background:#38bdf8" title="Xanh"></button>
+            <button type="button" class="im-swatch" data-col="#f87171" style="background:#f87171" title="Đỏ"></button>
+            <button type="button" class="im-swatch" data-col="#4ade80" style="background:#4ade80" title="Xanh lá"></button>
+            <button type="button" class="im-swatch" data-col="#ffffff" style="background:#ffffff" title="Trắng"></button>
+          </div>
+          <div class="im-tgrp">
+            <button type="button" class="im-tbtn" id="btnUndo" title="Hoàn tác nét vẽ">↩️ Hoàn tác</button>
+            <button type="button" class="im-tbtn" id="btnClearDraw" title="Xóa toàn bộ nét vẽ">🧹 Xóa vẽ</button>
+            <button type="button" class="im-tbtn" id="btnZoomOut" title="Thu nhỏ">➖</button>
+            <button type="button" class="im-tbtn" id="btnZoomReset" title="Về 100%">1:1</button>
+            <button type="button" class="im-tbtn" id="btnZoomIn" title="Phóng to">➕</button>
+            <button type="button" class="im-tbtn active" id="btnExportPng">📸 Xuất PNG</button>
+          </div>
+        </div>
+
+        <div class="im-viewport" id="mapViewport">
+          <div class="im-stage" id="mapStage">
+            <img id="mapImg" class="im-map-img" src="./img/map/aov-map.jpg" alt="Bản đồ Liên Quân Mobile 5v5">
+            <canvas id="drawCanvas" class="im-canvas"></canvas>
+            <div id="overlayLayer" class="im-layer"></div>
+            <div id="tokenLayer" class="im-layer"></div>
+          </div>
+        </div>
+
+        <div class="im-info-bar" id="mapInfoBar">
+          <span>💡 <b>Mẹo:</b> Chọn <b>Di chuyển</b> để kéo thả tướng (hoặc lăn chuột để Zoom); chọn <b>Mũi tên / Vẽ / Vòng tầm</b> để vẽ chiến thuật. Bấm vào các biểu tượng trên bản đồ để xem mốc hồi sinh.</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: CONTROLS SIDEBAR -->
+      <aside class="im-side">
+        <!-- 1. Game Clock & Macro Phase -->
+        <div class="im-card">
+          <h3><span>⏱️ Thời Gian Trận Đấu</span><span class="im-clock-val" id="clockVal">02:00</span></h3>
+          <input id="clockSlider" class="im-slider" type="range" min="0" max="1200" step="10" value="120">
+          <div class="im-phase-box" id="phaseBox"></div>
+        </div>
+
+        <!-- 2. Map Overlays -->
+        <div class="im-card">
+          <h3>👁️ Lớp hiển thị bản đồ</h3>
+          <div class="im-checks">
+            <label class="im-chk"><input type="checkbox" id="chkObj" checked> 🐉 Mục tiêu lớn (Caesar &amp; Rồng)</label>
+            <label class="im-chk"><input type="checkbox" id="chkBuffs" checked> 🔵🔴 Bùa Xanh / Bùa Đỏ</label>
+            <label class="im-chk"><input type="checkbox" id="chkZones" checked> 📍 Tên đường &amp; Khu vực</label>
+          </div>
+        </div>
+
+        <!-- 3. 5v5 Hero Token Spawner -->
+        <div class="im-card">
+          <h3>
+            <span>⚔️ Đặt Tướng lên Bản Đồ</span>
+            <span id="tokenCount" style="color:var(--yellow)">0</span>
+          </h3>
+          <div class="im-team-tabs">
+            <button type="button" class="im-team-btn im-team-btn--blue active" data-side="blue">🔵 Đội Xanh</button>
+            <button type="button" class="im-team-btn im-team-btn--red" data-side="red">🔴 Đội Đỏ</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px">
+            <button type="button" class="btn" id="btnPreset5v5" style="flex:1;padding:6px 8px;font-size:11.5px">⚡ Xếp 5v5 mẫu</button>
+            <button type="button" class="btn" id="btnClearTokens" style="padding:6px 8px;font-size:11.5px">🗑️ Xóa tướng</button>
+          </div>
+          <input type="search" id="imHeroSearch" class="search" style="margin:0;padding:7px 10px;font-size:12px" placeholder="Tìm tên tướng để đặt lên map…">
+          <div class="im-hgrid" id="imHeroGrid"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="foot" data-include="./footer.html"></footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+  (() => {
+    const MAP_PINS = [
+      // Major Objectives
+      {
+        id: "caesar", kind: "obj", cls: "im-pin--obj", x: 42.5, y: 27.5, icon: "🟣", label: "Caesar",
+        spawnSec: 120,
+        info: "<b>Caesar (Tà Thần):</b> Xuất hiện phút <b>02:00</b> (hồi sinh 3 phút). Phút <b>08:00</b> tiến hóa thành <b>Caesar Bạo Chúa</b> (triệu hồi Tiên Phong Rồng). Phút <b>15:00</b> thành <b>Caesar Bạo Chúa Tiến Hóa</b> (triệu hồi siêu cấp đẩy 3 đường)."
+      },
+      {
+        id: "dragon", kind: "obj", cls: "im-pin--obj im-pin--dragon", x: 65.5, y: 59.5, icon: "🐉", label: "Rồng",
+        spawnSec: 120,
+        info: "<b>Rồng Ánh Sáng / Kraydus:</b> Xuất hiện phút <b>02:00</b> (hồi sinh 3 phút) — tăng vàng + kinh nghiệm + bùa sát thương. Phút <b>08:00</b> tiến hóa thành <b>Rồng Ánh Sáng Cấp 2</b> giúp đẩy trụ &amp; giao tranh mạnh."
+      },
+      // Jungle Buffs
+      {
+        id: "b-blue", kind: "buff", cls: "im-pin--blue", x: 37.5, y: 39.5, icon: "🔵", label: "Bùa Xanh",
+        spawnSec: 30,
+        info: "<b>Bùa Xanh (Đội Xanh):</b> Xuất hiện <b>00:30</b>, hồi sinh mỗi <b>90 giây</b>. Giảm 20% hồi chiêu &amp; hồi năng lượng liên tục."
+      },
+      {
+        id: "b-red", kind: "buff", cls: "im-pin--red", x: 55.5, y: 64.5, icon: "🔴", label: "Bùa Đỏ",
+        spawnSec: 30,
+        info: "<b>Bùa Đỏ (Đội Xanh):</b> Xuất hiện <b>00:30</b>, hồi sinh mỗi <b>90 giây</b>. Đòn đánh thường làm chậm &amp; gây thêm sát thương chuẩn thiêu đốt."
+      },
+      {
+        id: "r-red", kind: "buff", cls: "im-pin--red", x: 59.5, y: 35.5, icon: "🔴", label: "Bùa Đỏ",
+        spawnSec: 30,
+        info: "<b>Bùa Đỏ (Đội Đỏ):</b> Xuất hiện <b>00:30</b>, hồi sinh mỗi <b>90 giây</b>. Mục tiêu cướp rừng quan trọng đầu trận."
+      },
+      {
+        id: "r-blue", kind: "buff", cls: "im-pin--blue", x: 67.8, y: 44.0, icon: "🔵", label: "Bùa Xanh",
+        spawnSec: 30,
+        info: "<b>Bùa Xanh (Đội Đỏ):</b> Xuất hiện <b>00:30</b>, hồi sinh mỗi <b>90 giây</b>."
+      },
+    ];
+
+    const MAP_ZONES = [
+      { x: 24, y: 15, text: "ĐƯỜNG TÀ THẦN (DSL)" },
+      { x: 52.5, y: 44, text: "ĐƯỜNG GIỮA (MID)" },
+      { x: 84, y: 74, text: "ĐƯỜNG RỒNG (AD)" },
+      { x: 17.5, y: 80, text: "🔵 NHÀ CHÍNH XANH" },
+      { x: 76.5, y: 16.5, text: "🔴 NHÀ CHÍNH ĐỎ" },
+    ];
+
+    const PING_ICONS = ["⚔️", "⚠️", "👁️", "🎯"];
+
+    const state = {
+      heroes: [],
+      heroMap: {},
+      tool: "move", // move | pen | arrow | circle | ping
+      color: "#FFE15A",
+      pingIdx: 0,
+      side: "blue",
+      clockSec: 120,
+      showObj: true,
+      showBuffs: true,
+      showZones: true,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      strokes: [], // { type:'pen'|'arrow'|'circle', color, pts / x1,y1,x2,y2 }
+      pings: [],   // { id, x, y, icon }
+      tokens: [],  // { id, slug, side, x, y, lane }
+      nextId: 1,
+      heroQuery: "",
+    };
+
+    const viewport = document.getElementById("mapViewport");
+    const stage = document.getElementById("mapStage");
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+    const overlayLayer = document.getElementById("overlayLayer");
+    const tokenLayer = document.getElementById("tokenLayer");
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "");
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function applyTransform() {
+      const vw = viewport.clientWidth, vh = viewport.clientHeight;
+      const minX = vw - vw * state.zoom, minY = vh - vh * state.zoom;
+      state.panX = Math.min(0, Math.max(minX, state.panX));
+      state.panY = Math.min(0, Math.max(minY, state.panY));
+      stage.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+    }
+
+    function resizeCanvas() {
+      const w = viewport.clientWidth || 900;
+      const h = viewport.clientHeight || 540;
+      canvas.width = w * 2;
+      canvas.height = h * 2;
+      redrawCanvas();
+    }
+
+    function clientToNorm(clientX, clientY) {
+      const rect = stage.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
+      };
+    }
+
+    /* ---------- Drawing Engine ---------- */
+    function drawStroke(c, s, W, H) {
+      c.save();
+      c.strokeStyle = s.color;
+      c.fillStyle = s.color;
+      c.lineWidth = Math.max(3, W * 0.0032);
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      c.shadowColor = "rgba(0,0,0,0.65)";
+      c.shadowBlur = 4;
+
+      if (s.type === "pen" && s.pts.length > 1) {
+        c.beginPath();
+        c.moveTo(s.pts[0].x * W, s.pts[0].y * H);
+        for (let i = 1; i < s.pts.length; i++) c.lineTo(s.pts[i].x * W, s.pts[i].y * H);
+        c.stroke();
+      } else if (s.type === "arrow") {
+        const x1 = s.x1 * W, y1 = s.y1 * H, x2 = s.x2 * W, y2 = s.y2 * H;
+        const head = Math.max(14, W * 0.014);
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        c.beginPath();
+        c.moveTo(x1, y1);
+        c.lineTo(x2, y2);
+        c.stroke();
+        c.beginPath();
+        c.moveTo(x2, y2);
+        c.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        c.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        c.closePath();
+        c.fill();
+      } else if (s.type === "circle") {
+        const x1 = s.x1 * W, y1 = s.y1 * H, x2 = s.x2 * W, y2 = s.y2 * H;
+        const r = Math.hypot(x2 - x1, y2 - y1);
+        c.beginPath();
+        c.arc(x1, y1, r, 0, Math.PI * 2);
+        c.globalAlpha = 0.18;
+        c.fill();
+        c.globalAlpha = 0.95;
+        c.setLineDash([8, 6]);
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    let draftStroke = null;
+    function redrawCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of state.strokes) drawStroke(ctx, s, canvas.width, canvas.height);
+      if (draftStroke) drawStroke(ctx, draftStroke, canvas.width, canvas.height);
+    }
+
+    /* ---------- Overlays & Timeline ---------- */
+    function renderClock() {
+      const m = Math.floor(state.clockSec / 60);
+      const s = state.clockSec % 60;
+      document.getElementById("clockVal").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+
+      let phase = "";
+      if (state.clockSec < 30) phase = "🟢 <b>00:00 – 00:30:</b> Lính bắt đầu di chuyển, kiểm soát tầm nhìn sông &amp; chuẩn bị cướp/thủ bùa.";
+      else if (state.clockSec < 120) phase = "🔵 <b>00:30 – 02:00:</b> Toàn bộ quái rừng &amp; Bùa Xanh/Đỏ xuất hiện. Rừng đạt cấp 4 gank cánh đầu tiên.";
+      else if (state.clockSec < 240) phase = "🐉 <b>02:00 – 04:00:</b> <b>Caesar</b> &amp; <b>Rồng</b> đầu tiên xuất hiện! Trụ ngoài vẫn còn khiên giảm sát thương.";
+      else if (state.clockSec < 480) phase = "🗼 <b>04:00 – 08:00:</b> <b>Hết khiên bảo hộ trụ!</b> Giai đoạn đẩy trụ mạnh, kiểm soát bùa &amp; đổi cánh.";
+      else if (state.clockSec < 900) phase = "🟣 <b>08:00 – 15:00:</b> <b>Caesar Bạo Chúa</b> &amp; <b>Rồng Ánh Sáng cấp 2</b> xuất hiện — mở giao tranh tổng lấy lợi thế ép đường!";
+      else phase = "🔥 <b>15:00+:</b> <b>Caesar Bạo Chúa Tiến Hóa!</b> Mục tiêu quyết định thắng bại trận đấu, gọi siêu cấp đẩy mạnh toàn bản đồ.";
+
+      document.getElementById("phaseBox").innerHTML = phase;
+      renderOverlays();
+    }
+
+    function renderOverlays() {
+      const html = [];
+      for (const p of MAP_PINS) {
+        if (p.kind === "obj" && !state.showObj) continue;
+        if (p.kind === "buff" && !state.showBuffs) continue;
+        const active = state.clockSec >= p.spawnSec;
+        let lbl = p.label;
+        if (p.id === "caesar") {
+          if (state.clockSec >= 900) lbl = "Caesar Tiến Hóa";
+          else if (state.clockSec >= 480) lbl = "Caesar Bạo Chúa";
+        } else if (p.id === "dragon" && state.clockSec >= 480) {
+          lbl = "Rồng Cấp 2";
+        }
+        html.push(`
+          <div class="im-pin ${p.cls} ${active ? "is-ready" : "is-dim"}" data-pin="${p.id}" style="left:${p.x}%;top:${p.y}%">
+            <span class="im-pin__dot">${p.icon}</span>
+            <span class="im-pin__lbl">${esc(lbl)}</span>
+          </div>
+        `);
+      }
+      if (state.showZones) {
+        for (const z of MAP_ZONES) {
+          html.push(`<div class="im-zone-lbl" style="left:${z.x}%;top:${z.y}%">${esc(z.text)}</div>`);
+        }
+      }
+      for (const pg of state.pings) {
+        html.push(`<div class="im-ping" data-pingid="${pg.id}" style="left:${pg.x * 100}%;top:${pg.y * 100}%" title="Bấm để xóa ping">${pg.icon}</div>`);
+      }
+      overlayLayer.innerHTML = html.join("");
+
+      overlayLayer.querySelectorAll(".im-pin").forEach(el => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const p = MAP_PINS.find(x => x.id === el.dataset.pin);
+          if (p) document.getElementById("mapInfoBar").innerHTML = `<span>${p.info}</span>`;
+        });
+      });
+      overlayLayer.querySelectorAll(".im-ping").forEach(el => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = Number(el.dataset.pingid);
+          state.pings = state.pings.filter(x => x.id !== id);
+          renderOverlays();
+        });
+      });
+    }
+
+    /* ---------- Draggable Hero Tokens ---------- */
+    function renderTokens() {
+      document.getElementById("tokenCount").textContent = state.tokens.length;
+      tokenLayer.innerHTML = state.tokens.map(tk => {
+        const h = state.heroMap[tk.slug];
+        if (!h) return "";
+        return `
+          <div class="im-token im-token--${tk.side}" data-tkid="${tk.id}" style="left:${tk.x * 100}%;top:${tk.y * 100}%" title="${esc(h.name)} — Kéo để di chuyển">
+            <img src="./${h.avatar}" alt="${esc(h.name)}">
+            <span class="im-token__tag">${esc(tk.lane || h.name)}</span>
+            <button type="button" class="im-token__del" data-deltk="${tk.id}" title="Gỡ tướng">✕</button>
+          </div>
+        `;
+      }).join("");
+
+      tokenLayer.querySelectorAll(".im-token__del").forEach(btn => {
+        btn.addEventListener("pointerdown", e => e.stopPropagation());
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const id = Number(btn.dataset.deltk);
+          state.tokens = state.tokens.filter(t => t.id !== id);
+          renderTokens();
+        });
+      });
+
+      tokenLayer.querySelectorAll(".im-token").forEach(el => {
+        el.addEventListener("pointerdown", e => {
+          if (state.tool !== "move") return;
+          e.stopPropagation();
+          const id = Number(el.dataset.tkid);
+          const tk = state.tokens.find(t => t.id === id);
+          if (!tk) return;
+          el.setPointerCapture(e.pointerId);
+          const onMove = ev => {
+            const p = clientToNorm(ev.clientX, ev.clientY);
+            tk.x = p.x;
+            tk.y = p.y;
+            el.style.left = `${tk.x * 100}%`;
+            el.style.top = `${tk.y * 100}%`;
+          };
+          const onUp = () => {
+            el.removeEventListener("pointermove", onMove);
+            el.removeEventListener("pointerup", onUp);
+          };
+          el.addEventListener("pointermove", onMove);
+          el.addEventListener("pointerup", onUp);
+        });
+      });
+    }
+
+    function spawnToken(slug, side, x, y, lane = "") {
+      state.tokens.push({ id: state.nextId++, slug, side, x, y, lane });
+      renderTokens();
+    }
+
+    function loadPreset5v5() {
+      const picks = {
+        blue: [
+          { slug: "florentino", lane: "DSL", x: 25, y: 24 },
+          { slug: "nakroth", lane: "Rừng", x: 38, y: 46 },
+          { slug: "liliana", lane: "Mid", x: 46, y: 49 },
+          { slug: "hayate", lane: "AD", x: 66, y: 78 },
+          { slug: "thane", lane: "SP", x: 60, y: 72 },
+        ],
+        red: [
+          { slug: "ryoma", lane: "DSL", x: 33, y: 17 },
+          { slug: "aoi", lane: "Rừng", x: 58, y: 39 },
+          { slug: "krixi", lane: "Mid", x: 56, y: 41 },
+          { slug: "violet", lane: "AD", x: 82, y: 65 },
+          { slug: "dolia", lane: "SP", x: 76, y: 60 },
+        ],
+      };
+      state.tokens = [];
+      for (const side of ["blue", "red"]) {
+        for (const p of picks[side]) {
+          const slug = state.heroMap[p.slug] ? p.slug : state.heroes[0]?.slug;
+          if (slug) state.tokens.push({ id: state.nextId++, slug, side, x: p.x / 100, y: p.y / 100, lane: p.lane });
+        }
+      }
+      renderTokens();
+      showToast("Đã xếp đội hình 5v5 mẫu — kéo thả tự do trên bản đồ!");
+    }
+
+    /* ---------- Pointer Events on Viewport (Pan / Draw / Ping) ---------- */
+    let draggingPan = false, panStartX = 0, panStartY = 0, origPanX = 0, origPanY = 0;
+
+    viewport.addEventListener("pointerdown", e => {
+      if (e.target.closest(".im-token") || e.target.closest(".im-pin") || e.target.closest(".im-ping")) return;
+      if (state.tool === "move") {
+        if (state.zoom <= 1) return;
+        draggingPan = true;
+        panStartX = e.clientX; panStartY = e.clientY;
+        origPanX = state.panX; origPanY = state.panY;
+        viewport.setPointerCapture(e.pointerId);
+        return;
+      }
+      const p = clientToNorm(e.clientX, e.clientY);
+      if (state.tool === "ping") {
+        const icon = PING_ICONS[state.pingIdx % PING_ICONS.length];
+        state.pingIdx++;
+        state.pings.push({ id: state.nextId++, x: p.x, y: p.y, icon });
+        renderOverlays();
+        return;
+      }
+      viewport.setPointerCapture(e.pointerId);
+      if (state.tool === "pen") {
+        draftStroke = { type: "pen", color: state.color, pts: [p] };
+      } else {
+        draftStroke = { type: state.tool, color: state.color, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+      }
+      redrawCanvas();
+    });
+
+    viewport.addEventListener("pointermove", e => {
+      if (draggingPan) {
+        state.panX = origPanX + (e.clientX - panStartX);
+        state.panY = origPanY + (e.clientY - panStartY);
+        applyTransform();
+        return;
+      }
+      if (!draftStroke) return;
+      const p = clientToNorm(e.clientX, e.clientY);
+      if (draftStroke.type === "pen") draftStroke.pts.push(p);
+      else { draftStroke.x2 = p.x; draftStroke.y2 = p.y; }
+      redrawCanvas();
+    });
+
+    viewport.addEventListener("pointerup", () => {
+      draggingPan = false;
+      if (draftStroke) {
+        state.strokes.push(draftStroke);
+        draftStroke = null;
+        redrawCanvas();
+      }
+    });
+
+    viewport.addEventListener("wheel", e => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.2 : -0.2;
+      const nextZoom = Math.max(1, Math.min(3, +(state.zoom + delta).toFixed(2)));
+      if (nextZoom === state.zoom) return;
+      const rect = viewport.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const ratio = nextZoom / state.zoom;
+      state.panX = mx - (mx - state.panX) * ratio;
+      state.panY = my - (my - state.panY) * ratio;
+      state.zoom = nextZoom;
+      applyTransform();
+    }, { passive: false });
+
+    /* ---------- Export Composite PNG ---------- */
+    async function exportMapPng() {
+      const img = document.getElementById("mapImg");
+      const W = img.naturalWidth || 1280;
+      const H = img.naturalHeight || 760;
+      const out = document.createElement("canvas");
+      out.width = W;
+      out.height = H;
+      const c = out.getContext("2d");
+
+      c.drawImage(img, 0, 0, W, H);
+      for (const s of state.strokes) drawStroke(c, s, W, H);
+
+      // Draw hero tokens
+      for (const tk of state.tokens) {
+        const h = state.heroMap[tk.slug];
+        if (!h) continue;
+        const cx = tk.x * W, cy = tk.y * H, r = Math.max(20, W * 0.019);
+        const av = new Image();
+        av.crossOrigin = "anonymous";
+        await new Promise(res => { av.onload = res; av.onerror = res; av.src = `./${h.avatar}`; });
+        c.save();
+        c.beginPath();
+        c.arc(cx, cy, r, 0, Math.PI * 2);
+        c.clip();
+        if (av.complete && av.naturalWidth) c.drawImage(av, cx - r, cy - r, r * 2, r * 2);
+        c.restore();
+        c.beginPath();
+        c.arc(cx, cy, r, 0, Math.PI * 2);
+        c.lineWidth = 4;
+        c.strokeStyle = tk.side === "blue" ? "#38bdf8" : "#f87171";
+        c.stroke();
+      }
+
+      // ATG Watermark
+      c.save();
+      c.fillStyle = "rgba(0,0,0,0.65)";
+      c.fillRect(W - 310, H - 38, 296, 28);
+      c.fillStyle = "#FFE15A";
+      c.font = "900 15px sans-serif";
+      c.fillText("ATG TOOLS · Interactive Map", W - 296, H - 19);
+      c.restore();
+
+      const a = document.createElement("a");
+      a.download = `atg-tactical-map-${Date.now()}.png`;
+      a.href = out.toDataURL("image/png");
+      a.click();
+      showToast("Đã xuất ảnh bản đồ chiến thuật PNG!");
+    }
+
+    /* ---------- Hero Grid ---------- */
+    function renderHeroGrid() {
+      const nq = norm(state.heroQuery);
+      const list = nq
+        ? state.heroes.filter(h => norm(`${h.name} ${h.name_en || ""} ${h.slug}`).includes(nq))
+        : state.heroes;
+      const grid = document.getElementById("imHeroGrid");
+      grid.innerHTML = list.map(h => `
+        <button type="button" class="im-hcell" data-slug="${esc(h.slug)}" title="Thêm ${esc(h.name)} lên bản đồ">
+          <img src="./${h.avatar}" alt="" loading="lazy">
+          <span>${esc(h.name)}</span>
+        </button>
+      `).join("");
+      grid.querySelectorAll(".im-hcell").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const baseX = state.side === "blue" ? 0.30 + Math.random() * 0.14 : 0.56 + Math.random() * 0.14;
+          const baseY = state.side === "blue" ? 0.52 + Math.random() * 0.16 : 0.28 + Math.random() * 0.16;
+          spawnToken(btn.dataset.slug, state.side, baseX, baseY);
+          // Auto-switch to move tool so user can immediately drag the newly placed hero
+          setTool("move");
+        });
+      });
+    }
+
+    function setTool(t) {
+      state.tool = t;
+      document.querySelectorAll("#toolBtns button").forEach(b => b.classList.toggle("active", b.dataset.tool === t));
+      viewport.style.cursor = t === "move" ? "grab" : "crosshair";
+    }
+
+    /* ---------- Init & Bindings ---------- */
+    document.querySelectorAll("#toolBtns button").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
+    document.querySelectorAll("#colorSwatches button").forEach(b => b.addEventListener("click", () => {
+      state.color = b.dataset.col;
+      document.querySelectorAll("#colorSwatches button").forEach(x => x.classList.toggle("active", x === b));
+    }));
+    document.getElementById("btnUndo").addEventListener("click", () => {
+      if (state.strokes.length) { state.strokes.pop(); redrawCanvas(); }
+      else if (state.pings.length) { state.pings.pop(); renderOverlays(); }
+    });
+    document.getElementById("btnClearDraw").addEventListener("click", () => {
+      state.strokes = [];
+      state.pings = [];
+      redrawCanvas();
+      renderOverlays();
+      showToast("Đã xóa toàn bộ nét vẽ & ping");
+    });
+    document.getElementById("btnZoomIn").addEventListener("click", () => { state.zoom = Math.min(3, +(state.zoom + 0.25).toFixed(2)); applyTransform(); });
+    document.getElementById("btnZoomOut").addEventListener("click", () => { state.zoom = Math.max(1, +(state.zoom - 0.25).toFixed(2)); applyTransform(); });
+    document.getElementById("btnZoomReset").addEventListener("click", () => { state.zoom = 1; state.panX = 0; state.panY = 0; applyTransform(); });
+    document.getElementById("btnExportPng").addEventListener("click", exportMapPng);
+
+    document.getElementById("clockSlider").addEventListener("input", e => { state.clockSec = Number(e.target.value); renderClock(); });
+    document.getElementById("chkObj").addEventListener("change", e => { state.showObj = e.target.checked; renderOverlays(); });
+    document.getElementById("chkBuffs").addEventListener("change", e => { state.showBuffs = e.target.checked; renderOverlays(); });
+    document.getElementById("chkZones").addEventListener("change", e => { state.showZones = e.target.checked; renderOverlays(); });
+
+    document.querySelectorAll(".im-team-btn").forEach(b => b.addEventListener("click", () => {
+      state.side = b.dataset.side;
+      document.querySelectorAll(".im-team-btn").forEach(x => x.classList.toggle("active", x === b));
+    }));
+    document.getElementById("btnPreset5v5").addEventListener("click", loadPreset5v5);
+    document.getElementById("btnClearTokens").addEventListener("click", () => { state.tokens = []; renderTokens(); });
+    document.getElementById("imHeroSearch").addEventListener("input", e => { state.heroQuery = e.target.value; renderHeroGrid(); });
+    document.querySelectorAll("[data-soon]").forEach(b => b.addEventListener("click", () => showToast(b.dataset.soon)));
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    renderClock();
+
+    fetch("./data/heroes.json?v=20261129c", { cache: "no-cache" })
+      .then(r => r.json())
+      .then(heroes => {
+        state.heroes = heroes;
+        state.heroMap = Object.fromEntries(heroes.map(h => [h.slug, h]));
+        renderHeroGrid();
+      });
+  })();
+  </script>
+</body>
+</html>
