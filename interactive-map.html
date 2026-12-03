@@ -136,6 +136,7 @@
       filter:grayscale(100%) brightness(.45) drop-shadow(0 2px 5px rgba(0,0,0,.8));
     }
     .bk-pin.is-gone{opacity:.25}
+    .bk-pin.is-vanished{display:none}
     .bk-pin.is-respawned img{animation:bkRespawn .9s ease-out}
     @keyframes bkRespawn{
       0%{transform:scale(1.45);filter:drop-shadow(0 0 20px #FFE15A)}
@@ -500,8 +501,8 @@
     const MAP_MARKERS = [
       {
         id: "portal", name: "Cổng dịch chuyển", icon: ICO("portal"), x: 25.0, y: 12.0,
-        tags: ["Quái rừng", "Dịch chuyển"], firstSpawn: 0, respawn: 60, actionLbl: "Kích hoạt Cổng (Hồi 60s)",
-        sections: [{ h: "Giới thiệu", t: "Cổng dịch chuyển nằm ở góc đường Caesar giúp tướng dịch chuyển nhanh sang khu vực đường Rồng để hỗ trợ giao tranh.<br><b>Hồi chiêu Cổng dịch chuyển:</b> 90 giây → <b>60 giây</b>." }]
+        tags: ["Cơ chế", "Dịch chuyển"], firstSpawn: 0, respawn: 60, disappearAt: 480, isUsable: true, actionLbl: "Sử dụng Cổng dịch chuyển (Hồi 60s)",
+        sections: [{ h: "Giới thiệu", t: "Cổng dịch chuyển nằm ở góc đường Caesar giúp tướng dịch chuyển nhanh sang khu vực đường Rồng để hỗ trợ giao tranh.<br><b>Hồi chiêu Cổng dịch chuyển:</b> <b>60 giây</b>.<br><b>Sau phút thứ 8 (08:00):</b> Cổng dịch chuyển sẽ <b>biến mất</b>." }]
       },
       {
         id: "linh-quy", name: "Linh quy", icon: ICO("camp"), x: 31.2, y: 27.5,
@@ -536,8 +537,8 @@
       },
       {
         id: "goi-mau", name: "Gói máu", icon: ICO("heal"), x: 43.2, y: 49.5,
-        tags: ["Vật phẩm", "Hồi máu"], firstSpawn: 60, respawn: 60, actionLbl: "Ăn Gói máu (Hồi 60s)",
-        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 60.<br><b>Làm mới:</b> 60 giây.<br>Hạt hồi phục sau trụ ngoài, ăn sẽ giúp hồi lại lượng máu và năng lượng nhất định." }]
+        tags: ["Vật phẩm", "Hồi máu"], firstSpawn: 60, respawn: 60, isUsable: true, actionLbl: "Sử dụng Gói máu (Hồi 60s)",
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 60.<br><b>Làm mới:</b> 60 giây.<br>Hạt hồi phục sau trụ ngoài, sử dụng sẽ giúp hồi lại lượng máu và năng lượng nhất định." }]
       },
       {
         id: "bui-co", name: "Bụi cỏ", icon: ICO("bush"), x: 58.2, y: 46.8,
@@ -743,6 +744,9 @@
     /* ---------- Monster Respawn Engine (Real-Time + Speed Multiplier) ---------- */
     function getMarkerStatus(m) {
       if (m.respawn === undefined) return { state: "static", rem: 0 };
+      if (m.disappearAt && state.simTime >= m.disappearAt) {
+        return { state: "vanished", rem: 0 };
+      }
       if (m.stopAfter && state.simTime >= m.stopAfter && (state.respawnAt[m.id] || 0) >= m.stopAfter) {
         return { state: "gone", rem: 0 };
       }
@@ -763,11 +767,15 @@
         return;
       }
       const st = getMarkerStatus(m);
+      if (st.state === "vanished") {
+        showToast(`${m.name} đã biến mất sau ${fmtClock(m.disappearAt)}`);
+        return;
+      }
       if (st.state === "dead" || st.state === "waiting") {
         // Clicking again while dead lets user force-respawn immediately!
         delete state.respawnAt[m.id];
         if (state.simTime < (m.firstSpawn || 0)) state.simTime = m.firstSpawn;
-        showToast(`Đã hồi sinh ngay ${m.name}!`);
+        showToast(m.isUsable ? `${m.name} đã sẵn sàng sử dụng!` : `Đã hồi sinh ngay ${m.name}!`);
       } else if (m.respawn < 0) {
         state.respawnAt[m.id] = Infinity;
         showToast(`Đã hạ ${m.name} (chỉ xuất hiện 1 lần trong trận)`);
@@ -778,7 +786,9 @@
           state.simRunning = true;
           updateSimButtons();
         }
-        showToast(`⚔️ Đã hạ ${m.name} — tự hồi sinh sau ${m.respawn}s!`);
+        showToast(m.isUsable
+          ? `✨ Đã sử dụng ${m.name} — hồi lại sau ${m.respawn}s!`
+          : `⚔️ Đã hạ ${m.name} — tự hồi sinh sau ${m.respawn}s!`);
       }
       updateMapPinStates();
     }
@@ -807,6 +817,7 @@
         const wasDead = el.classList.contains("is-dead");
         el.classList.toggle("is-dead", st.state === "dead" || st.state === "waiting");
         el.classList.toggle("is-gone", st.state === "gone");
+        el.classList.toggle("is-vanished", st.state === "vanished");
         const cdEl = el.querySelector(".bk-pin__cd");
         if (st.state === "dead" || st.state === "waiting") {
           cdEl.textContent = fmtClock(st.rem);
@@ -837,8 +848,9 @@
 
     /* ---------- Drawer & Modes ---------- */
     function openDrawer({ icon, title, tags = [], sections = [], onPrev, onNext, counter = "", markerObj = null }) {
+      const actionIcon = markerObj?.isUsable ? "✨" : "⚔️";
       const killBtnHtml = markerObj && markerObj.respawn !== undefined
-        ? `<button type="button" class="btn primary" id="btnDrawerKill" style="width:100%;padding:8px 12px;font-size:12.5px">⚔️ ${esc(markerObj.actionLbl || `Hạ ${markerObj.name} (Hồi ${markerObj.respawn > 0 ? markerObj.respawn + "s" : "1 lần"})`)}</button>`
+        ? `<button type="button" class="btn primary" id="btnDrawerKill" style="width:100%;padding:8px 12px;font-size:12.5px">${actionIcon} ${esc(markerObj.actionLbl || `${markerObj.isUsable ? "Sử dụng" : "Hạ"} ${markerObj.name} (Hồi ${markerObj.respawn > 0 ? markerObj.respawn + "s" : "1 lần"})`)}</button>`
         : "";
       drawer.innerHTML = `
         <div class="bk-drawer__head">
@@ -909,7 +921,7 @@
         return `
           <button type="button" class="bk-pin${killable ? " is-killable" : ""}" data-mid="${m.id}" style="left:${m.x}%;top:${m.y}%">
             <img src="${m.icon}" alt="${esc(m.name)}">
-            ${killable ? `<span class="bk-pin__killx" data-killx="${m.id}" title="Hạ ${esc(m.name)} &amp; đếm ngược hồi sinh">✕</span>` : ""}
+            ${killable ? `<span class="bk-pin__killx" data-killx="${m.id}" title="${m.isUsable ? "Sử dụng" : "Hạ"} ${esc(m.name)} &amp; đếm ngược ${m.isUsable ? "hồi lại" : "hồi sinh"}">✕</span>` : ""}
             <span class="bk-pin__cd" style="display:none"></span>
             <span class="bk-pin__tip">${esc(m.name)}</span>
           </button>
