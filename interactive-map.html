@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ATG Interactive Map · Bản Đồ Chiến Thuật Liên Quân Mobile</title>
-  <meta name="description" content="Bản đồ chiến thuật tương tác Liên Quân Mobile (Interactive Map): kéo thả tướng 5v5, vẽ mũi tên di chuyển, vòng tầm nhìn, mốc thời gian Caesar / Rồng / Bùa và xuất ảnh PNG.">
-  <meta property="og:title" content="ATG Interactive Map · Bản Đồ Chiến Thuật Liên Quân">
+  <title>ATG Interactive Map · Bách Khoa Chiến Trường Liên Quân Mobile</title>
+  <meta name="description" content="Bách khoa chiến trường Liên Quân Mobile tương tác: Bản đồ mục tiêu (Caesar, Rồng, Bùa, Quái rừng, Trụ), Giới thiệu 5 Đường, Nhịp điệu trận đấu (0:00–15:00) và Bảng chiến thuật 5v5.">
+  <meta property="og:title" content="ATG Interactive Map · Bách Khoa Chiến Trường">
   <meta property="og:image" content="img/map/aov-map.jpg">
   <link rel="icon" href="img/brand/favicon.png">
   <link rel="stylesheet" href="./styles.css">
@@ -14,93 +14,237 @@
   <style>
     .mech-subnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 
-    /* Main Workspace Layout */
-    .im-layout{display:grid;grid-template-columns:1fr 330px;gap:14px;align-items:start}
-    .im-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    /* Main Encyclopedia Stage Shell */
+    .bk-shell{
+      display:grid;grid-template-columns:210px 1fr;gap:14px;align-items:stretch;
+    }
+    .bk-nav{
+      background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .bk-nav__title{
+      font-size:12px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.7px;
+      padding:4px 8px 8px;border-bottom:1px solid #2b2b2b;margin-bottom:4px;
+    }
+    .bk-tab{
+      display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+      border:1px solid transparent;background:transparent;color:var(--muted);
+      font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;text-align:left;
+      transition:all .16s;
+    }
+    .bk-tab:hover{color:var(--ink);background:#1b1b1b;border-color:#2e2e2e}
+    .bk-tab.active{
+      background:linear-gradient(90deg,rgba(255,225,90,.18),rgba(255,225,90,.04));
+      border-color:rgba(255,225,90,.55);color:var(--yellow);
+      box-shadow:0 0 18px rgba(255,225,90,.12);
+    }
+    .bk-tab__ico{font-size:16px;width:20px;text-align:center}
+    .bk-nav__hint{
+      margin-top:auto;padding:10px;border-radius:10px;background:#141414;border:1px dashed #2e2e2e;
+      font-size:11.5px;color:var(--muted);line-height:1.5;font-weight:600;
+    }
+    .bk-nav__hint b{color:var(--gold)}
 
-    /* Toolbar */
+    /* Map Viewport Container */
+    .bk-stage-wrap{
+      background:#0b0c10;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+      display:flex;flex-direction:column;position:relative;
+    }
+    .bk-viewport{
+      position:relative;width:100%;aspect-ratio:16/9.6;background:#07080b;overflow:hidden;
+      user-select:none;-webkit-user-select:none;touch-action:none;
+    }
+    .bk-camera{
+      position:absolute;inset:0;transform-origin:50% 50%;
+      transition:transform .48s cubic-bezier(.22,1,.36,1);
+      will-change:transform;
+    }
+    .bk-camera.is-dragging{transition:none}
+    .bk-map-img{
+      width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;
+      transition:transform .45s cubic-bezier(.22,1,.36,1);
+    }
+    .bk-camera.is-flipped .bk-map-img{transform:rotate(180deg)}
+    .bk-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .bk-canvas.is-draw{pointer-events:auto}
+    .bk-layer{position:absolute;inset:0;pointer-events:none}
+
+    /* Official Diamond Markers (Bản đồ) */
+    .bk-pin{
+      position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
+      background:transparent;border:0;padding:0;z-index:6;
+      display:flex;flex-direction:column;align-items:center;
+      transition:transform .16s,filter .16s;
+    }
+    .bk-pin img{
+      width:36px;height:36px;object-fit:contain;display:block;
+      filter:drop-shadow(0 3px 8px rgba(0,0,0,.85));
+      transition:transform .16s,filter .16s;
+    }
+    .bk-pin:hover{z-index:18;transform:translate(-50%,-50%) scale(1.18)}
+    .bk-pin:hover img,.bk-pin.is-active img{
+      filter:drop-shadow(0 0 12px rgba(255,225,90,.95)) drop-shadow(0 3px 8px rgba(0,0,0,.9));
+    }
+    .bk-pin.is-active{z-index:20;transform:translate(-50%,-50%) scale(1.24)}
+    .bk-pin__tip{
+      position:absolute;top:100%;margin-top:2px;padding:2px 7px;border-radius:5px;
+      background:rgba(10,12,18,.92);border:1px solid rgba(255,225,90,.45);
+      color:#fff;font-size:10.5px;font-weight:800;white-space:nowrap;
+      opacity:0;pointer-events:none;transition:opacity .14s;
+    }
+    .bk-pin:hover .bk-pin__tip,.bk-pin.is-active .bk-pin__tip{opacity:1}
+
+    /* Lane Circles (Đường) */
+    .bk-lane{
+      position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
+      width:44px;height:44px;border-radius:999px;padding:7px;z-index:8;
+      display:flex;align-items:center;justify-content:center;
+      transition:transform .16s,box-shadow .16s;
+    }
+    .bk-lane--blue{
+      background:rgba(12,24,42,.92);border:2.5px solid #38bdf8;
+      box-shadow:0 0 16px rgba(56,189,248,.5),0 4px 12px rgba(0,0,0,.8);
+    }
+    .bk-lane--red{
+      background:rgba(42,14,16,.92);border:2.5px solid #f87171;
+      box-shadow:0 0 16px rgba(248,113,113,.5),0 4px 12px rgba(0,0,0,.8);
+    }
+    .bk-lane img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+    .bk-lane:hover,.bk-lane.is-active{
+      transform:translate(-50%,-50%) scale(1.2);z-index:20;
+      border-color:var(--yellow);box-shadow:0 0 20px rgba(255,225,90,.85);
+    }
+    .bk-flip-btn{
+      position:absolute;right:14px;bottom:14px;z-index:22;pointer-events:auto;
+      display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
+      background:rgba(14,16,24,.9);border:1px solid rgba(248,113,113,.6);color:#fca5a5;
+      font:inherit;font-size:12px;font-weight:800;cursor:pointer;backdrop-filter:blur(6px);
+      transition:all .15s;
+    }
+    .bk-flip-btn:hover{border-color:var(--yellow);color:var(--yellow)}
+    .bk-flip-btn.is-red{border-color:#38bdf8;color:#7dd3fc}
+
+    /* Rhythm Callouts (Nhịp điệu) */
+    .bk-rhythm-pin{
+      position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
+      z-index:12;display:flex;align-items:center;gap:0;
+    }
+    .bk-rhythm-anchor{
+      position:absolute;width:16px;height:16px;border-radius:999px;transform:translate(-50%,-50%);
+      pointer-events:none;z-index:7;
+    }
+    .bk-rhythm-anchor::before{
+      content:"";position:absolute;inset:-10px;border-radius:999px;
+      border:2px solid currentColor;opacity:.7;animation:bkPulse 1.8s infinite;
+    }
+    .bk-rhythm-anchor::after{
+      content:"";position:absolute;inset:3px;border-radius:999px;background:currentColor;
+    }
+    @keyframes bkPulse{
+      0%{transform:scale(.6);opacity:.9}
+      100%{transform:scale(1.9);opacity:0}
+    }
+    .bk-rhythm-card{
+      display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;
+      border-radius:999px;background:rgba(11,16,28,.92);border:1.5px solid rgba(125,211,252,.55);
+      box-shadow:0 6px 20px rgba(0,0,0,.8);color:#fff;font-size:12px;font-weight:800;
+      white-space:nowrap;transition:transform .15s,border-color .15s;
+    }
+    .bk-rhythm-card img{width:38px;height:38px;object-fit:contain;margin:-4px 0}
+    .bk-rhythm-card:hover,.bk-rhythm-pin.is-active .bk-rhythm-card{
+      transform:scale(1.06);border-color:var(--yellow);color:var(--yellow);
+    }
+
+    /* Bottom Rhythm Timeline Bar */
+    .bk-timeline{
+      display:flex;align-items:center;justify-content:space-between;gap:6px;
+      padding:12px 24px 14px;background:linear-gradient(180deg,rgba(10,12,18,.88),#0c0d11);
+      border-top:1px solid #262936;position:relative;
+    }
+    .bk-timeline::before{
+      content:"";position:absolute;left:48px;right:48px;top:33px;height:2px;
+      background:linear-gradient(90deg,#38bdf8,#FFE15A,#c084fc);opacity:.4;pointer-events:none;
+    }
+    .bk-tm-step{
+      position:relative;z-index:2;background:transparent;border:0;cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 6px;
+      color:var(--muted);font:inherit;transition:color .15s;
+    }
+    .bk-tm-step:hover{color:#fff}
+    .bk-tm-time{font-size:13px;font-weight:900}
+    .bk-tm-dot{
+      width:12px;height:12px;transform:rotate(45deg);background:#1b2232;
+      border:2px solid #5b6b8a;transition:all .16s;
+    }
+    .bk-tm-lbl{font-size:11px;font-weight:700}
+    .bk-tm-step.active{color:var(--yellow)}
+    .bk-tm-step.active .bk-tm-dot{
+      background:var(--yellow);border-color:#fff;box-shadow:0 0 12px rgba(255,225,90,.9);
+      transform:rotate(45deg) scale(1.25);
+    }
+
+    /* In-Game Detail Overlay Card (Left Slide-in when a Pin is Clicked) */
+    .bk-drawer{
+      position:absolute;left:14px;top:14px;bottom:14px;width:330px;max-width:calc(100% - 28px);
+      z-index:30;background:linear-gradient(160deg,rgba(14,18,28,.95),rgba(10,12,18,.94));
+      border:1px solid rgba(255,225,90,.42);border-radius:14px;padding:14px 16px;
+      box-shadow:0 18px 48px rgba(0,0,0,.85);backdrop-filter:blur(10px);
+      display:flex;flex-direction:column;gap:10px;overflow-y:auto;
+    }
+    .bk-drawer.hidden{display:none}
+    .bk-drawer__head{display:flex;align-items:center;gap:10px}
+    .bk-drawer__ico{width:44px;height:44px;object-fit:contain;flex-shrink:0}
+    .bk-drawer__title{font-size:18px;font-weight:900;color:var(--yellow);line-height:1.2}
+    .bk-drawer__tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+    .bk-drawer__tag{
+      padding:2px 8px;border-radius:5px;font-size:10.5px;font-weight:800;
+      background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);
+    }
+    .bk-drawer__tag--gold{
+      background:rgba(255,225,90,.16);color:var(--yellow);border-color:rgba(255,225,90,.4);
+    }
+    .bk-drawer__body{font-size:13px;color:#e2e8f0;line-height:1.6;font-weight:600}
+    .bk-drawer__body b{color:var(--yellow)}
+    .bk-drawer__sec{
+      padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+      margin-bottom:8px;
+    }
+    .bk-drawer__sec h4{
+      margin:0 0 4px;font-size:11px;font-weight:900;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;
+    }
+    .bk-drawer__foot{
+      margin-top:auto;padding-top:8px;border-top:1px solid #262a36;
+      display:flex;align-items:center;justify-content:space-between;gap:6px;
+    }
+
+    /* Tactics 5v5 Toolbar & Drawer */
     .im-toolbar{
       display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-      padding:10px 12px;background:#171717;border-bottom:1px solid #2c2c2c;
+      padding:9px 12px;background:#14151a;border-bottom:1px solid #2a2d38;
     }
+    .im-toolbar.hidden{display:none}
     .im-tgrp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
     .im-tbtn{
-      padding:6px 10px;border-radius:8px;border:1px solid #333;background:#1d1d1d;
+      padding:5px 9px;border-radius:8px;border:1px solid #333;background:#1d1d1d;
       color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:all .14s;white-space:nowrap;
     }
     .im-tbtn:hover{color:var(--ink);border-color:var(--gold)}
     .im-tbtn.active{background:var(--yellow);color:var(--ink-dark);border-color:var(--yellow);font-weight:900}
-    .im-swatch{
-      width:22px;height:22px;border-radius:999px;border:2px solid #333;cursor:pointer;padding:0;
-      transition:transform .12s,border-color .12s;
-    }
-    .im-swatch:hover{transform:scale(1.12)}
-    .im-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--yellow);transform:scale(1.1)}
+    .im-swatch{width:20px;height:20px;border-radius:999px;border:2px solid #333;cursor:pointer;padding:0}
+    .im-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--yellow)}
 
-    /* Map Viewport & Stage */
-    .im-viewport{
-      position:relative;width:100%;aspect-ratio:16/9.6;background:#070707;overflow:hidden;
-      user-select:none;-webkit-user-select:none;touch-action:none;
-    }
-    .im-stage{
-      position:absolute;inset:0;transform-origin:0 0;will-change:transform;
-    }
-    .im-map-img{
-      width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;
-    }
-    .im-canvas{
-      position:absolute;inset:0;width:100%;height:100%;
-    }
-    .im-layer{
-      position:absolute;inset:0;pointer-events:none;
-    }
-
-    /* Map Objective / Buff / Zone Pins */
-    .im-pin{
-      position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
-      display:flex;align-items:center;justify-content:center;flex-direction:column;
-      transition:transform .14s;z-index:4;
-    }
-    .im-pin:hover{transform:translate(-50%,-50%) scale(1.15);z-index:10}
-    .im-pin__dot{
-      width:28px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;
-      font-size:14px;background:rgba(15,15,15,.88);border:2px solid var(--gold);
-      box-shadow:0 3px 10px rgba(0,0,0,.75);
-    }
-    .im-pin--obj .im-pin__dot{width:34px;height:34px;font-size:17px;border-color:#c084fc;background:rgba(28,16,42,.92)}
-    .im-pin--dragon .im-pin__dot{border-color:#38bdf8;background:rgba(12,30,44,.92)}
-    .im-pin--blue .im-pin__dot{border-color:#38bdf8;background:rgba(14,32,48,.9)}
-    .im-pin--red .im-pin__dot{border-color:#f87171;background:rgba(44,16,16,.9)}
-    .im-pin__lbl{
-      margin-top:2px;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.8);
-      color:#fff;font-size:9.5px;font-weight:900;white-space:nowrap;border:1px solid rgba(255,255,255,.15);
-    }
-    .im-pin.is-ready .im-pin__dot{box-shadow:0 0 14px rgba(255,225,90,.85);border-color:var(--yellow)}
-    .im-pin.is-dim{opacity:.42}
-
-    .im-zone-lbl{
-      position:absolute;transform:translate(-50%,-50%);pointer-events:none;
-      padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.62);border:1px solid rgba(216,199,160,.3);
-      color:var(--gold);font-size:10.5px;font-weight:900;letter-spacing:.4px;white-space:nowrap;
-    }
-
-    /* Draggable Hero Tokens */
     .im-token{
       position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:grab;
-      width:38px;height:38px;border-radius:999px;z-index:12;
-      box-shadow:0 4px 14px rgba(0,0,0,.85);transition:box-shadow .12s;
+      width:38px;height:38px;border-radius:999px;z-index:15;box-shadow:0 4px 14px rgba(0,0,0,.85);
     }
-    .im-token:active{cursor:grabbing;z-index:20;transform:translate(-50%,-50%) scale(1.12)}
-    .im-token--blue{border:3px solid #38bdf8;box-shadow:0 0 12px rgba(56,189,248,.65),0 4px 12px rgba(0,0,0,.8)}
-    .im-token--red{border:3px solid #f87171;box-shadow:0 0 12px rgba(248,113,113,.65),0 4px 12px rgba(0,0,0,.8)}
+    .im-token--blue{border:3px solid #38bdf8}
+    .im-token--red{border:3px solid #f87171}
     .im-token img{width:100%;height:100%;border-radius:999px;object-fit:cover;display:block;pointer-events:none}
     .im-token__tag{
       position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
       padding:0 5px;border-radius:4px;font-size:8.5px;font-weight:900;white-space:nowrap;
       background:#111;color:#fff;border:1px solid #444;pointer-events:none;
     }
-    .im-token--blue .im-token__tag{border-color:#38bdf8;color:#7dd3fc}
-    .im-token--red .im-token__tag{border-color:#f87171;color:#fca5a5}
     .im-token__del{
       position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:999px;
       border:0;background:#ef4444;color:#fff;font-size:10px;font-weight:900;cursor:pointer;
@@ -108,64 +252,35 @@
     }
     .im-token:hover .im-token__del{display:flex}
 
-    /* Ping Markers */
-    .im-ping{
-      position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
-      font-size:22px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.9));z-index:11;
+    .bk-tactics-tray{
+      padding:10px 12px;background:#131419;border-top:1px solid #262936;
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
     }
-    .im-ping:hover{transform:translate(-50%,-50%) scale(1.2)}
+    .bk-tactics-tray.hidden{display:none}
+    .bk-hstrip{
+      display:flex;gap:5px;overflow-x:auto;flex:1;padding:2px 0;min-width:200px;
+    }
+    .bk-hbtn{
+      width:40px;height:40px;border-radius:8px;border:1.5px solid #2e2e2e;background:#181818;
+      padding:0;overflow:hidden;cursor:pointer;flex-shrink:0;
+    }
+    .bk-hbtn:hover{border-color:var(--yellow)}
+    .bk-hbtn img{width:100%;height:100%;object-fit:cover;display:block}
 
-    /* Pin Info Popover */
-    .im-info-bar{
-      padding:9px 14px;background:#141414;border-top:1px solid #2b2b2b;
-      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-      font-size:12px;color:var(--muted);font-weight:700;min-height:38px;
+    @media (max-width:980px){
+      .bk-shell{grid-template-columns:1fr}
+      .bk-nav{flex-direction:row;flex-wrap:wrap;align-items:center}
+      .bk-nav__title,.bk-nav__hint{display:none}
+      .bk-tab{padding:8px 11px;font-size:12.5px}
+      .bk-drawer{position:static;width:auto;max-width:none;border-radius:0;border:0;border-top:1px solid #2e2e2e}
     }
-    .im-info-bar b{color:var(--yellow)}
-
-    /* Sidebar Controls */
-    .im-side{display:flex;flex-direction:column;gap:12px}
-    .im-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
-    .im-card h3{
-      margin:0 0 10px;font-size:12.5px;font-weight:900;color:var(--gold);
-      text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;justify-content:space-between;
-    }
-    .im-clock-val{font-size:20px;font-weight:900;color:var(--yellow)}
-    .im-slider{width:100%;accent-color:#FFE15A;cursor:pointer;margin:4px 0 8px}
-    .im-phase-box{
-      padding:8px 10px;border-radius:9px;background:#151515;border:1px solid #2c2c2c;
-      font-size:12px;color:var(--ink);line-height:1.45;font-weight:700;
-    }
-    .im-checks{display:flex;flex-direction:column;gap:7px}
-    .im-chk{
-      display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;
-    }
-    .im-chk input{accent-color:#FFE15A;width:15px;height:15px;cursor:pointer}
-
-    /* Hero Picker in Sidebar */
-    .im-team-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-    .im-team-btn{
-      padding:7px;border-radius:8px;border:1px solid #333;background:#151515;
-      color:var(--muted);font-size:12px;font-weight:900;cursor:pointer;
-    }
-    .im-team-btn--blue.active{background:rgba(56,189,248,.18);border-color:#38bdf8;color:#7dd3fc}
-    .im-team-btn--red.active{background:rgba(248,113,113,.18);border-color:#f87171;color:#fca5a5}
-    .im-hgrid{
-      display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-height:210px;overflow-y:auto;margin-top:8px;padding-right:2px;
-    }
-    .im-hcell{
-      border:1.5px solid #2b2b2b;border-radius:7px;background:#141414;padding:0;overflow:hidden;
-      cursor:pointer;display:flex;flex-direction:column;transition:border-color .12s,transform .12s;
-    }
-    .im-hcell:hover{border-color:var(--yellow);transform:translateY(-1px)}
-    .im-hcell img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
-    .im-hcell span{
-      font-size:9px;font-weight:700;color:var(--ink);text-align:center;padding:1px 2px;
-      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    }
-
-    @media (max-width:1080px){
-      .im-layout{grid-template-columns:1fr}
+    @media (max-width:640px){
+      .bk-pin img{width:26px;height:26px}
+      .bk-lane{width:32px;height:32px;padding:5px}
+      .bk-rhythm-card{font-size:10.5px;padding:3px 8px 3px 4px}
+      .bk-rhythm-card img{width:26px;height:26px}
+      .bk-timeline{padding:10px 8px}
+      .bk-tm-lbl{font-size:9.5px}
     }
   </style>
 </head>
@@ -201,8 +316,8 @@
     <header class="top">
       <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
       <div class="brand">
-        <h1>INTERACTIVE MAP</h1>
-        <p>Bản đồ chiến thuật 5v5 · Kéo thả tướng, vẽ hướng di chuyển, mốc Caesar / Rồng &amp; xuất ảnh PNG</p>
+        <h1>BÁCH KHOA CHIẾN TRƯỜNG</h1>
+        <p>Interactive Map · Bản đồ mục tiêu, 5 đường, nhịp điệu trận đấu (0:00 – 15:00) &amp; bảng vẽ chiến thuật 5v5</p>
       </div>
       <nav class="social">
         <a href="https://www.facebook.com/aovtacticsguides" target="_blank" rel="noopener">
@@ -221,85 +336,90 @@
       <a class="btn primary" style="text-decoration:none" href="./interactive-map.html">🗺️ Interactive Map</a>
     </div>
 
-    <div class="im-layout">
-      <!-- LEFT: TACTICAL MAP CANVAS -->
-      <section class="im-panel">
-        <div class="im-toolbar">
+    <div class="bk-shell">
+      <!-- LEFT: 4-MODE ENCYCLOPEDIA NAVIGATION -->
+      <aside class="bk-nav">
+        <div class="bk-nav__title">Bách khoa chiến trường</div>
+        <button type="button" class="bk-tab active" data-mode="map"><span class="bk-tab__ico">🗺️</span><span>Bản đồ</span></button>
+        <button type="button" class="bk-tab" data-mode="lanes"><span class="bk-tab__ico">🛣️</span><span>Đường</span></button>
+        <button type="button" class="bk-tab" data-mode="rhythm"><span class="bk-tab__ico">⏱️</span><span>Nhịp điệu</span></button>
+        <button type="button" class="bk-tab" data-mode="tactics"><span class="bk-tab__ico">✏️</span><span>Vẽ chiến thuật</span></button>
+        <div class="bk-nav__hint" id="bkHint">
+          Bấm vào bất kỳ <b>biểu tượng mục tiêu</b> nào trên bản đồ để phóng to và xem thông tin chi tiết.
+        </div>
+      </aside>
+
+      <!-- RIGHT: INTERACTIVE MAP STAGE -->
+      <section class="bk-stage-wrap">
+        <!-- Tactics Toolbar (only visible in Vẽ chiến thuật mode) -->
+        <div class="im-toolbar hidden" id="tacticsBar">
           <div class="im-tgrp" id="toolBtns">
             <button type="button" class="im-tbtn active" data-tool="move">👆 Di chuyển</button>
             <button type="button" class="im-tbtn" data-tool="pen">✏️ Vẽ</button>
             <button type="button" class="im-tbtn" data-tool="arrow">➡️ Mũi tên</button>
             <button type="button" class="im-tbtn" data-tool="circle">⭕ Vòng tầm</button>
-            <button type="button" class="im-tbtn" data-tool="ping">📍 Ping</button>
           </div>
           <div class="im-tgrp" id="colorSwatches">
-            <button type="button" class="im-swatch active" data-col="#FFE15A" style="background:#FFE15A" title="Vàng ATG"></button>
-            <button type="button" class="im-swatch" data-col="#38bdf8" style="background:#38bdf8" title="Xanh"></button>
-            <button type="button" class="im-swatch" data-col="#f87171" style="background:#f87171" title="Đỏ"></button>
-            <button type="button" class="im-swatch" data-col="#4ade80" style="background:#4ade80" title="Xanh lá"></button>
-            <button type="button" class="im-swatch" data-col="#ffffff" style="background:#ffffff" title="Trắng"></button>
+            <button type="button" class="im-swatch active" data-col="#FFE15A" style="background:#FFE15A"></button>
+            <button type="button" class="im-swatch" data-col="#38bdf8" style="background:#38bdf8"></button>
+            <button type="button" class="im-swatch" data-col="#f87171" style="background:#f87171"></button>
+            <button type="button" class="im-swatch" data-col="#4ade80" style="background:#4ade80"></button>
+            <button type="button" class="im-swatch" data-col="#ffffff" style="background:#ffffff"></button>
           </div>
           <div class="im-tgrp">
-            <button type="button" class="im-tbtn" id="btnUndo" title="Hoàn tác nét vẽ">↩️ Hoàn tác</button>
-            <button type="button" class="im-tbtn" id="btnClearDraw" title="Xóa toàn bộ nét vẽ">🧹 Xóa vẽ</button>
-            <button type="button" class="im-tbtn" id="btnZoomOut" title="Thu nhỏ">➖</button>
-            <button type="button" class="im-tbtn" id="btnZoomReset" title="Về 100%">1:1</button>
-            <button type="button" class="im-tbtn" id="btnZoomIn" title="Phóng to">➕</button>
+            <button type="button" class="im-tbtn" id="btnPreset5v5">⚡ Xếp 5v5</button>
+            <button type="button" class="im-tbtn" id="btnUndo">↩️ Hoàn tác</button>
+            <button type="button" class="im-tbtn" id="btnClearDraw">🧹 Xóa vẽ</button>
             <button type="button" class="im-tbtn active" id="btnExportPng">📸 Xuất PNG</button>
           </div>
         </div>
 
-        <div class="im-viewport" id="mapViewport">
-          <div class="im-stage" id="mapStage">
-            <img id="mapImg" class="im-map-img" src="./img/map/aov-map.jpg" alt="Bản đồ Liên Quân Mobile 5v5">
-            <canvas id="drawCanvas" class="im-canvas"></canvas>
-            <div id="overlayLayer" class="im-layer"></div>
-            <div id="tokenLayer" class="im-layer"></div>
+        <!-- Map Viewport -->
+        <div class="bk-viewport" id="mapViewport">
+          <div class="bk-camera" id="mapCamera">
+            <img id="mapImg" class="bk-map-img" src="./img/map/aov-map.jpg" alt="Bản đồ Liên Quân Mobile 5v5">
+            <canvas id="drawCanvas" class="bk-canvas"></canvas>
+            <div id="markerLayer" class="bk-layer"></div>
+            <div id="tokenLayer" class="bk-layer"></div>
           </div>
+
+          <!-- Flip Perspective Button (only visible in Đường mode) -->
+          <button type="button" class="bk-flip-btn hidden" id="btnFlipSide">🔄 Đổi góc nhìn phe đỏ</button>
+
+          <!-- In-Game Slide-In Detail Card -->
+          <div class="bk-drawer hidden" id="bkDrawer"></div>
         </div>
 
-        <div class="im-info-bar" id="mapInfoBar">
-          <span>💡 <b>Mẹo:</b> Chọn <b>Di chuyển</b> để kéo thả tướng (hoặc lăn chuột để Zoom); chọn <b>Mũi tên / Vẽ / Vòng tầm</b> để vẽ chiến thuật. Bấm vào các biểu tượng trên bản đồ để xem mốc hồi sinh.</span>
+        <!-- Bottom Timeline (only visible in Nhịp điệu mode) -->
+        <div class="bk-timeline hidden" id="bkTimeline">
+          <button type="button" class="bk-tm-step active" data-time="0">
+            <span class="bk-tm-time">0:00</span><span class="bk-tm-dot"></span><span class="bk-tm-lbl">Đầu trận</span>
+          </button>
+          <button type="button" class="bk-tm-step" data-time="2">
+            <span class="bk-tm-time">2:00</span><span class="bk-tm-dot"></span><span class="bk-tm-lbl">Mục tiêu I</span>
+          </button>
+          <button type="button" class="bk-tm-step" data-time="4">
+            <span class="bk-tm-time">4:00</span><span class="bk-tm-dot"></span><span class="bk-tm-lbl">Giữa trận</span>
+          </button>
+          <button type="button" class="bk-tm-step" data-time="8">
+            <span class="bk-tm-time">8:00</span><span class="bk-tm-dot"></span><span class="bk-tm-lbl">Cuối trận</span>
+          </button>
+          <button type="button" class="bk-tm-step" data-time="15">
+            <span class="bk-tm-time">15:00</span><span class="bk-tm-dot"></span><span class="bk-tm-lbl">Quyết chiến</span>
+          </button>
+        </div>
+
+        <!-- Tactics Hero Strip (only visible in Vẽ chiến thuật mode) -->
+        <div class="bk-tactics-tray hidden" id="tacticsTray">
+          <div style="display:flex;gap:5px">
+            <button type="button" class="im-tbtn active" id="btnSideBlue">🔵 Xanh</button>
+            <button type="button" class="im-tbtn" id="btnSideRed">🔴 Đỏ</button>
+          </div>
+          <input type="search" id="tacHeroSearch" class="search" style="width:170px;margin:0;padding:5px 9px;font-size:12px" placeholder="Tìm tướng đặt lên map…">
+          <div class="bk-hstrip" id="tacHeroStrip"></div>
+          <button type="button" class="im-tbtn" id="btnClearTokens">🗑️ Xóa tướng</button>
         </div>
       </section>
-
-      <!-- RIGHT: CONTROLS SIDEBAR -->
-      <aside class="im-side">
-        <!-- 1. Game Clock & Macro Phase -->
-        <div class="im-card">
-          <h3><span>⏱️ Thời Gian Trận Đấu</span><span class="im-clock-val" id="clockVal">02:00</span></h3>
-          <input id="clockSlider" class="im-slider" type="range" min="0" max="1200" step="10" value="120">
-          <div class="im-phase-box" id="phaseBox"></div>
-        </div>
-
-        <!-- 2. Map Overlays -->
-        <div class="im-card">
-          <h3>👁️ Lớp hiển thị bản đồ</h3>
-          <div class="im-checks">
-            <label class="im-chk"><input type="checkbox" id="chkObj" checked> 🐉 Mục tiêu lớn (Caesar &amp; Rồng)</label>
-            <label class="im-chk"><input type="checkbox" id="chkBuffs" checked> 🔵🔴 Bùa Xanh / Bùa Đỏ</label>
-            <label class="im-chk"><input type="checkbox" id="chkZones" checked> 📍 Tên đường &amp; Khu vực</label>
-          </div>
-        </div>
-
-        <!-- 3. 5v5 Hero Token Spawner -->
-        <div class="im-card">
-          <h3>
-            <span>⚔️ Đặt Tướng lên Bản Đồ</span>
-            <span id="tokenCount" style="color:var(--yellow)">0</span>
-          </h3>
-          <div class="im-team-tabs">
-            <button type="button" class="im-team-btn im-team-btn--blue active" data-side="blue">🔵 Đội Xanh</button>
-            <button type="button" class="im-team-btn im-team-btn--red" data-side="red">🔴 Đội Đỏ</button>
-          </div>
-          <div style="display:flex;gap:6px;margin-bottom:8px">
-            <button type="button" class="btn" id="btnPreset5v5" style="flex:1;padding:6px 8px;font-size:11.5px">⚡ Xếp 5v5 mẫu</button>
-            <button type="button" class="btn" id="btnClearTokens" style="padding:6px 8px;font-size:11.5px">🗑️ Xóa tướng</button>
-          </div>
-          <input type="search" id="imHeroSearch" class="search" style="margin:0;padding:7px 10px;font-size:12px" placeholder="Tìm tên tướng để đặt lên map…">
-          <div class="im-hgrid" id="imHeroGrid"></div>
-        </div>
-      </aside>
     </div>
 
     <footer class="foot" data-include="./footer.html"></footer>
@@ -309,78 +429,266 @@
 
   <script>
   (() => {
-    const MAP_PINS = [
-      // Major Objectives
+    const ICO = (name) => `./img/map/icons/${name}.png`;
+
+    /* ==================== 1. BẢN ĐỒ (21 OFFICIAL MARKERS FROM VIDEO) ==================== */
+    const MAP_MARKERS = [
       {
-        id: "caesar", kind: "obj", cls: "im-pin--obj", x: 42.5, y: 27.5, icon: "🟣", label: "Caesar",
-        spawnSec: 120,
-        info: "<b>Caesar (Tà Thần):</b> Xuất hiện phút <b>02:00</b> (hồi sinh 3 phút). Phút <b>08:00</b> tiến hóa thành <b>Caesar Bạo Chúa</b> (triệu hồi Tiên Phong Rồng). Phút <b>15:00</b> thành <b>Caesar Bạo Chúa Tiến Hóa</b> (triệu hồi siêu cấp đẩy 3 đường)."
+        id: "portal", name: "Cổng dịch chuyển", icon: ICO("portal"), x: 25.0, y: 12.0,
+        tags: ["Quái rừng", "Dịch chuyển"],
+        sections: [{ h: "Giới thiệu", t: "Cổng dịch chuyển nằm ở góc đường Caesar giúp tướng dịch chuyển nhanh sang khu vực đường Rồng để hỗ trợ giao tranh.<br><b>Hồi chiêu Cổng dịch chuyển:</b> 90 giây → <b>60 giây</b>." }]
       },
       {
-        id: "dragon", kind: "obj", cls: "im-pin--obj im-pin--dragon", x: 65.5, y: 59.5, icon: "🐉", label: "Rồng",
-        spawnSec: 120,
-        info: "<b>Rồng Ánh Sáng / Kraydus:</b> Xuất hiện phút <b>02:00</b> (hồi sinh 3 phút) — tăng vàng + kinh nghiệm + bùa sát thương. Phút <b>08:00</b> tiến hóa thành <b>Rồng Ánh Sáng Cấp 2</b> giúp đẩy trụ &amp; giao tranh mạnh."
-      },
-      // Jungle Buffs
-      {
-        id: "b-blue", kind: "buff", cls: "im-pin--blue", x: 37.5, y: 39.5, icon: "🔵", label: "Bùa Xanh",
-        spawnSec: 30,
-        info: "<b>Bùa Xanh (Đội Xanh):</b> Xuất hiện <b>00:30</b>, hồi sinh mỗi <b>90 giây</b>. Giảm 20% hồi chiêu &amp; hồi năng lượng liên tục."
+        id: "linh-quy", name: "Linh quy", icon: ICO("camp"), x: 31.2, y: 27.5,
+        tags: ["Quái rừng"],
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 30.<br><b>Làm mới:</b> 70 giây.<br>Quái rừng cận chiến." }]
       },
       {
-        id: "b-red", kind: "buff", cls: "im-pin--red", x: 55.5, y: 64.5, icon: "🔴", label: "Bùa Đỏ",
-        spawnSec: 30,
-        info: "<b>Bùa Đỏ (Đội Xanh):</b> Xuất hiện <b>00:30</b>, hồi sinh mỗi <b>90 giây</b>. Đòn đánh thường làm chậm &amp; gây thêm sát thương chuẩn thiêu đốt."
+        id: "caesar", name: "Caesar", icon: ICO("caesar"), x: 42.6, y: 27.2,
+        tags: ["Quái to", "Đẩy đường"],
+        sections: [
+          { h: "Khế ước Quang ám I", t: "Tướng mang theo liên kết sẽ hấp dẫn Caesar và Rồng tung ra ma lực cuồng nộ, gây sát thương khổng lồ." },
+          { h: "Mốc tiến hóa", t: "<b>Phút 2:</b> Caesar xuất hiện (gọi 1 đợt Caesar tiên phong).<br><b>Phút 8:</b> Caesar Hắc Ám (gọi 2 đợt tiên phong + kỹ năng chủ động gọi Caesar đẩy đường).<br><b>Phút 15:</b> Caesar Bạo Chúa (2 đợt tiên phong + bùa Lôi Lực Caesar cho cả đội)." }
+        ]
       },
       {
-        id: "r-red", kind: "buff", cls: "im-pin--red", x: 59.5, y: 35.5, icon: "🔴", label: "Bùa Đỏ",
-        spawnSec: 30,
-        info: "<b>Bùa Đỏ (Đội Đỏ):</b> Xuất hiện <b>00:30</b>, hồi sinh mỗi <b>90 giây</b>. Mục tiêu cướp rừng quan trọng đầu trận."
+        id: "cua-ky-cuc", name: "Cua kỳ cục", icon: ICO("camp"), x: 28.4, y: 39.2,
+        tags: ["Quái rừng"],
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 30.<br><b>Làm mới:</b> 70 giây.<br>Quái rừng đánh xa." }]
       },
       {
-        id: "r-blue", kind: "buff", cls: "im-pin--blue", x: 67.8, y: 44.0, icon: "🔵", label: "Bùa Xanh",
-        spawnSec: 30,
-        info: "<b>Bùa Xanh (Đội Đỏ):</b> Xuất hiện <b>00:30</b>, hồi sinh mỗi <b>90 giây</b>."
+        id: "bua-xanh", name: "Khổng lồ Thuật sĩ (Bùa xanh)", icon: ICO("buff"), x: 37.6, y: 39.6,
+        tags: ["Quái to", "Hồi máu"],
+        sections: [
+          { h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 30. <b>Làm mới:</b> 90 giây.<br>Sức mạnh phù hợp cho tướng đi rừng nâng cao hiệu suất farm đầu trận. <b>Sau 10 phút</b>, tiến hóa thành Khổng lồ thuật sĩ cường hóa — hạ gục sẽ giúp bản thân và tướng đồng đội gần nhất cùng nhận được Bùa xanh." },
+          { h: "Lợi ích hạ", t: "Nhận <b>Bùa xanh trong 70 giây</b>: Giảm hồi chiêu và hồi năng lượng mỗi giây." }
+        ]
+      },
+      {
+        id: "ech-xanh", name: "Ếch xanh", icon: ICO("camp"), x: 31.8, y: 50.2,
+        tags: ["Quái rừng"],
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 30.<br><b>Làm mới:</b> 70 giây.<br>Quái rừng cận chiến." }]
+      },
+      {
+        id: "goi-mau", name: "Gói máu", icon: ICO("heal"), x: 43.2, y: 49.5,
+        tags: ["Vật phẩm", "Hồi máu"],
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 60.<br><b>Làm mới:</b> 60 giây.<br>Hạt hồi phục sau trụ ngoài, ăn sẽ giúp hồi lại lượng máu và năng lượng nhất định." }]
+      },
+      {
+        id: "bui-co", name: "Bụi cỏ", icon: ICO("bush"), x: 58.2, y: 46.8,
+        tags: ["Cây cối", "Tầm nhìn"],
+        sections: [{ h: "Giới thiệu", t: "Bụi cỏ là nơi tướng có thể ẩn mình mai phục khiến tướng địch bên ngoài <b>không nhìn thấy</b>." }]
+      },
+      {
+        id: "than-lan", name: "Thằn lằn dạ quang", icon: ICO("camp"), x: 50.6, y: 56.2,
+        tags: ["Quái rừng"],
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 30.<br><b>Làm mới:</b> 70 giây.<br>Quái rừng đánh xa." }]
+      },
+      {
+        id: "tho-nhay-nhot", name: "Thỏ nhảy nhót", icon: ICO("camp"), x: 41.8, y: 66.8,
+        tags: ["Quái rừng"],
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 30.<br><b>Làm mới:</b> 70 giây.<br>Quái rừng cận chiến." }]
+      },
+      {
+        id: "bua-do", name: "Khổng lồ Lực sĩ (Bùa đỏ)", icon: ICO("buff"), x: 55.6, y: 65.4,
+        tags: ["Quái to", "Sát thương"],
+        sections: [
+          { h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 30. <b>Làm mới:</b> 90 giây.<br>Phù hợp cho mọi tướng đi rừng, làm chậm tốc chạy địch và gây sát thương chuẩn. <b>Sau 10 phút</b>, tiến hóa thành Khổng lồ lực sĩ cường hóa — hạ gục sẽ giúp bản thân và đồng đội gần nhất cùng nhận được Bùa đỏ." },
+          { h: "Lợi ích hạ", t: "Nhận <b>Bùa đỏ trong 70 giây</b>: Đòn đánh thường gây hiệu ứng làm chậm địch và thêm sát thương chuẩn." }
+        ]
+      },
+      {
+        id: "rong", name: "Rồng", icon: ICO("dragon"), x: 65.6, y: 59.5,
+        tags: ["Quái to", "Sát thương"],
+        sections: [
+          { h: "Khế ước Quang ám I", t: "Tướng mang theo liên kết sẽ hấp dẫn Caesar và Rồng tung ra ma lực cuồng nộ, gây sát thương khổng lồ." },
+          { h: "Mốc tiến hóa", t: "<b>Phút 2:</b> Rồng xuất hiện (làm mới 3 phút) — giúp cả đội nhận bùa <b>Rồng Quang Lôi</b>.<br><b>Phút 8:</b> Rồng Ánh Sáng tiến hóa — giúp cả đội nhận bùa <b>Rồng Thánh Lôi</b>." }
+        ]
+      },
+      {
+        id: "bo-anh-sang", name: "Bọ ánh sáng", icon: ICO("camp"), x: 75.8, y: 65.2,
+        tags: ["Quái rừng", "Tầm nhìn"],
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 30. <b>Làm mới:</b> Giây thứ 60.<br>Sau khi bị hạ, Bọ ánh sáng sẽ biến thành mắt tinh linh bay thẳng đến khu rừng của kẻ địch, rọi sáng khu vực đi qua, đồng thời xua tan Hoa Linh Hồn cùng Tinh Linh địch.<br>Xuất hiện ở gần sông đường Rồng và đường Caesar, <b>sau phút thứ 4 sẽ không làm mới nữa</b>." }]
+      },
+      {
+        id: "rong-tieu-lam", name: "Rồng tiểu lam", icon: ICO("camp"), x: 67.2, y: 74.0,
+        tags: ["Quái rừng"],
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 30. Toàn trận chỉ làm mới <b>1 lần</b>.<br>Sau khi hạ Rồng tiểu lam, phe hạ sẽ nhận được lượng vàng thưởng." }]
+      },
+      {
+        id: "mat-tinh-linh", name: "Mắt tinh linh", icon: ICO("eye"), x: 39.2, y: 75.2,
+        tags: ["Cơ chế", "Tầm nhìn"],
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Khi trụ ngoài đường giữa phe ta bị phá hủy, mắt tinh linh sẽ bay về phía khu vực giáp tường ngoài gần trụ trong của cả 2 đường bên và tụ thành 2 đốm sáng. Kích hoạt đốm sáng mỗi bên sẽ giúp mắt tinh linh bay vào rừng soi sáng lấy tầm nhìn.<br><b>Làm mới:</b> Mỗi 120 giây. <b>Kéo dài soi sáng:</b> 40 giây." }]
+      },
+      {
+        id: "te-dan", name: "Tế đàn", icon: ICO("fountain"), x: 10.5, y: 85.8,
+        tags: ["Công trình"],
+        sections: [{ h: "Giới thiệu", t: "Là nơi tướng <b>xuất hiện đầu trận và hồi sinh</b>, hồi phục máu và năng lượng cực nhanh." }]
+      },
+      {
+        id: "nha-chinh", name: "Nhà chính", icon: ICO("nexus"), x: 18.0, y: 79.5,
+        tags: ["Công trình"],
+        sections: [{ h: "Giới thiệu", t: "Bảo hộ nhà chính không bị địch tấn công, phá hủy nhà chính địch sẽ <b>giành chiến thắng</b>.<br><b>Điều kiện tấn công nhà chính:</b> Phá hủy trụ trong trên đường bất kỳ phe địch là có thể tấn công nhà chính.<br><b>Nhà chính hồi phục:</b> Nhà chính rời giao tranh sẽ hồi máu dần dần." }]
+      },
+      {
+        id: "tru-trong", name: "Trụ trong", icon: ICO("tower"), x: 31.2, y: 84.5,
+        tags: ["Công trình"],
+        sections: [{ h: "Giới thiệu", t: "Trụ trong bị hủy sẽ gây hiệu ứng làm chậm tốc chạy của tất cả lính địch trong phạm vi.<br><b>Làm mới lính siêu cấp:</b> Phá hủy trụ trong của địch giúp đường tương ứng phe ta có lính siêu cấp xuất chiến.<br><b>Lính siêu cấp cường hóa:</b> Phá hủy toàn bộ 3 trụ trong của địch giúp lính siêu cấp cường hóa xuất chiến ở đường giữa trực chỉ nhà chính địch." }]
+      },
+      {
+        id: "tru-giua", name: "Trụ giữa", icon: ICO("tower"), x: 51.2, y: 84.5,
+        tags: ["Công trình"],
+        sections: [{ h: "Giới thiệu", t: "Đầu trận tướng địch trong phạm vi trụ phe ta sẽ bị giảm sát thương gây ra.<br>Trụ giữa bị hủy sẽ <b>làm chậm tốc chạy</b> tất cả lính địch trong phạm vi." }]
+      },
+      {
+        id: "tru-ngoai", name: "Trụ ngoài", icon: ICO("tower"), x: 74.5, y: 84.5,
+        tags: ["Công trình"],
+        sections: [{ h: "Giới thiệu", t: "Trụ ngoài bị hủy sẽ làm chậm tốc chạy của tất cả lính địch trong phạm vi.<br><b>Đầu trận (trước phút 4):</b> Trụ ngoài có phòng tuyến bảo hộ (tăng <b>60% miễn thương</b>) giúp tướng yên tâm farm, đồng thời giảm sát thương tướng địch gây ra trong phạm vi trụ." }]
+      },
+      {
+        id: "linh-can-chien", name: "Lính cận chiến", icon: ICO("minion"), x: 80.5, y: 82.0,
+        tags: ["Lính"],
+        sections: [{ h: "Giới thiệu", t: "<b>Xuất hiện lần đầu:</b> Giây thứ 10. <b>Làm mới:</b> Mỗi 33 giây.<br>Mỗi đợt lính có 1 lính cận chiến (đường giữa có 2 lính), máu khá cao nhưng công bình thường. Đây là nguồn chủ yếu cung cấp vàng và kinh nghiệm cho tướng." }]
       },
     ];
 
-    const MAP_ZONES = [
-      { x: 24, y: 15, text: "ĐƯỜNG TÀ THẦN (DSL)" },
-      { x: 52.5, y: 44, text: "ĐƯỜNG GIỮA (MID)" },
-      { x: 84, y: 74, text: "ĐƯỜNG RỒNG (AD)" },
-      { x: 17.5, y: 80, text: "🔵 NHÀ CHÍNH XANH" },
-      { x: 76.5, y: 16.5, text: "🔴 NHÀ CHÍNH ĐỎ" },
+    /* ==================== 2. ĐƯỜNG (5 LANES BLUE & RED) ==================== */
+    const LANE_INFO = {
+      dsl: {
+        name: "Đường Caesar (DSL)", icon: "./img/lanes/lane-dsl.png", tags: ["Đấu sĩ", "Đỡ đòn"],
+        desc: "Đại đa số các <b>đấu sĩ hoặc đỡ đòn</b> sẽ đi đường này. Địa hình của tuyến đường sẽ nguy hiểm hơn và cần được farm một cách thận trọng.<br><br>Trong giai đoạn đầu, hạ <b>Lính vô thù đường Caesar</b> sẽ nhận thêm nhiều kinh nghiệm hơn, đồng thời tạo cơ hội phối hợp với tướng đi rừng hoặc tướng Mid để mai phục kẻ địch."
+      },
+      jg: {
+        name: "Đi rừng", icon: "./img/lanes/lane-rung.png", tags: ["Sát thủ", "Đấu sĩ"],
+        desc: "Đại đa số <b>sát thủ hoặc đấu sĩ</b> sẽ đi vị trí này. Họ có khả năng hỗ trợ và tạo đột biến mạnh mẽ.<br><br>Trong giai đoạn đầu, tiền và kinh nghiệm chủ yếu nhận được thông qua việc tiêu diệt quái rừng và là vị trí <b>lên cấp nhanh nhất</b> đầu trận. Sau khi đạt <b>cấp 4</b> và mở khóa chiêu cuối, hãy phối hợp cùng đồng đội phục kích kẻ thù."
+      },
+      mid: {
+        name: "Đường giữa (Mid)", icon: "./img/lanes/lane-mid.png", tags: ["Pháp sư"],
+        desc: "Đại đa số <b>pháp sư</b> sẽ đi đường này. Lính đường giữa có cự ly ngắn nhất và giáp vật lý cao nhưng pháp sư lại gây <b>sát thương phép</b>.<br><br>Pháp sư đường giữa có thể dọn lính rất nhanh và lập tức di chuyển hỗ trợ cho 2 đường cánh cùng rừng."
+      },
+      sp: {
+        name: "Trợ thủ (SP)", icon: "./img/lanes/lane-sp.png", tags: ["Trợ thủ", "Đỡ đòn"],
+        desc: "Đại đa số <b>trợ thủ hoặc đỡ đòn</b> sẽ đi vị trí này, có ít nhu cầu về vàng hơn đồng thời có khả năng bảo vệ đồng đội mạnh mẽ.<br><br>Sau khi mua <b>trang bị trợ thủ</b>, đồng đội khác sẽ không bị ảnh hưởng lượng vàng nhận được khi farm lính và quái. Đầu trận đi cùng rừng hoặc xạ thủ sẽ tăng mạnh hiệu suất tấn công hoặc bảo kê."
+      },
+      ad: {
+        name: "Đường Rồng (AD)", icon: "./img/lanes/lane-ad.png", tags: ["Xạ thủ"],
+        desc: "Đại đa số <b>xạ thủ</b> sẽ đi đường này, địa hình đường Rồng an toàn hơn và phù hợp để farm.<br><br>Trong giai đoạn đầu khi hạ lính đánh xa đường Rồng, tướng sẽ được <b>nhận thêm vàng</b>. Khi đã có 2 đến 3 trang bị cấp 3, xạ thủ có thể di chuyển hỗ trợ các đường khác hoặc tham gia giao tranh tổng."
+      },
+    };
+
+    const LANE_PINS = [
+      // Blue side
+      { id: "b-dsl", lane: "dsl", side: "blue", x: 24.5, y: 24.0 },
+      { id: "b-jg",  lane: "jg",  side: "blue", x: 33.8, y: 44.0 },
+      { id: "b-mid", lane: "mid", side: "blue", x: 47.0, y: 49.0 },
+      { id: "b-sp",  lane: "sp",  side: "blue", x: 62.5, y: 69.0 },
+      { id: "b-ad",  lane: "ad",  side: "blue", x: 78.5, y: 81.5 },
+      // Red side
+      { id: "r-dsl", lane: "dsl", side: "red",  x: 35.5, y: 14.5 },
+      { id: "r-jg",  lane: "jg",  side: "red",  x: 49.5, y: 23.0 },
+      { id: "r-mid", lane: "mid", side: "red",  x: 56.5, y: 38.0 },
+      { id: "r-sp",  lane: "sp",  side: "red",  x: 73.0, y: 55.5 },
+      { id: "r-ad",  lane: "ad",  side: "red",  x: 85.0, y: 66.5 },
     ];
 
-    const PING_ICONS = ["⚔️", "⚠️", "👁️", "🎯"];
+    /* ==================== 3. NHỊP ĐIỆU (5 EXACT TIMELINE MILESTONES) ==================== */
+    const RHYTHM_DATA = {
+      0: [
+        {
+          id: "r0-1", title: "Bạn sẽ xuất hiện ở đây", icon: ICO("fountain"), color: "#38bdf8",
+          ax: 10.5, ay: 85.8, cx: 22.0, cy: 73.5, badge: "Phút 0 · 1/3",
+          desc: "<b>Tế đàn:</b> Nơi tướng xuất hiện đầu trận và hồi sinh."
+        },
+        {
+          id: "r0-2", title: "Kích hoạt phòng thủ trụ", icon: ICO("tower"), color: "#38bdf8",
+          ax: 60.0, ay: 35.0, cx: 64.5, cy: 50.5, badge: "Phút 0 · 2/3",
+          desc: "<b>Trước 4 phút</b>, trụ ngoài sẽ được tăng <b>60% miễn thương</b> để bảo vệ tướng farm giai đoạn đầu."
+        },
+        {
+          id: "r0-3", title: "Phá hủy nhà chính địch", icon: ICO("nexus"), color: "#38bdf8",
+          ax: 76.5, ay: 16.5, cx: 79.0, cy: 31.0, badge: "Phút 0 · 3/3",
+          desc: "<b>Điều kiện chiến thắng:</b> Phá hủy nhà chính địch. Phá hủy trụ trong trên đường bất kỳ phe địch là có thể tấn công nhà chính."
+        },
+      ],
+      2: [
+        {
+          id: "r2-1", title: "Caesar xuất hiện", icon: ICO("caesar"), color: "#c084fc",
+          ax: 42.6, ay: 27.2, cx: 48.0, cy: 40.5, badge: "Phút 2 · 1/2",
+          desc: "<b>Xuất hiện lần đầu:</b> Phút thứ 2. <b>Làm mới:</b> 3 phút.<br>Tướng kết liễu Caesar sẽ giúp phe mình gọi ra <b>1 đợt Caesar tiên phong</b> thay cho lính tấn công trên cả 3 đường."
+        },
+        {
+          id: "r2-2", title: "Rồng xuất hiện", icon: ICO("dragon"), color: "#FFE15A",
+          ax: 65.6, ay: 59.5, cx: 70.5, cy: 74.0, badge: "Phút 2 · 2/2",
+          desc: "<b>Xuất hiện lần đầu:</b> Phút thứ 2. <b>Làm mới:</b> 3 phút.<br>Tướng kết liễu Rồng sẽ giúp phe mình nhận được bùa <b>Rồng Quang Lôi</b>."
+        },
+      ],
+      4: [
+        {
+          id: "r4-1", title: "Kết thúc bảo hộ rừng", icon: ICO("jungle_shield"), color: "#34d399",
+          ax: 33.0, ay: 33.0, cx: 43.0, cy: 18.0, badge: "Phút 4 · 1/3",
+          desc: "Trước 4 phút mà tiến vào rừng của phe địch thì sẽ bị <b>giảm 10% sát thương</b>. Hiệu ứng này sẽ bị <b>xóa sau 4 phút</b>."
+        },
+        {
+          id: "r4-2", title: "Nỏ công thành xuất kích", icon: ICO("ballista"), color: "#38bdf8",
+          ax: 24.0, ay: 72.0, cx: 36.0, cy: 59.0, badge: "Phút 4 · 2/3",
+          desc: "<b>Phút thứ 4:</b> Nỏ công thành xuất chiến. Nỏ công thành có lực sát thương nhất định dành lên trụ."
+        },
+        {
+          id: "r4-3", title: "Xóa phòng thủ trụ", icon: ICO("tower"), color: "#38bdf8",
+          ax: 60.0, ay: 35.0, cx: 65.0, cy: 50.5, badge: "Phút 4 · 3/3",
+          desc: "<b>Phút thứ 4:</b> Xóa hiệu ứng phòng tuyến bảo hộ (60% miễn thương trụ ngoài), hãy cùng đồng đội phá hủy trụ địch."
+        },
+      ],
+      8: [
+        {
+          id: "r8-1", title: "Caesar tiến hóa", icon: ICO("caesar"), color: "#c084fc",
+          ax: 42.6, ay: 27.2, cx: 48.0, cy: 40.5, badge: "Phút 8 · 1/3",
+          desc: "<b>Xuất hiện lần đầu:</b> Phút thứ 8. <b>Làm mới:</b> 3 phút.<br>Tướng kết liễu <b>Caesar Hắc Ám</b> sẽ giúp phe mình gọi ra <b>2 đợt Caesar tiên phong</b> tấn công cả 3 đường, đồng thời sở hữu kỹ năng chủ động gọi ra Caesar Hắc Ám đẩy đường."
+        },
+        {
+          id: "r8-2", title: "Rồng tiến hóa", icon: ICO("dragon"), color: "#FFE15A",
+          ax: 65.6, ay: 59.5, cx: 70.5, cy: 74.0, badge: "Phút 8 · 2/3",
+          desc: "<b>Xuất hiện lần đầu:</b> Phút thứ 8. <b>Làm mới:</b> 3 phút.<br>Tướng kết liễu <b>Rồng Ánh Sáng</b> sẽ giúp phe mình nhận được bùa <b>Rồng Thánh Lôi</b>."
+        },
+        {
+          id: "r8-3", title: "Pháo công thành xuất kích", icon: ICO("cannon"), color: "#38bdf8",
+          ax: 24.0, ay: 72.0, cx: 36.0, cy: 59.0, badge: "Phút 8 · 3/3",
+          desc: "<b>Phút thứ 8:</b> Pháo công thành xuất chiến — sát thương của Pháo công thành lên trụ lớn hơn Nỏ công thành."
+        },
+      ],
+      15: [
+        {
+          id: "r15-1", title: "Caesar bạo chúa xuất hiện", icon: ICO("caesar_slayer"), color: "#c084fc",
+          ax: 42.6, ay: 27.2, cx: 51.0, cy: 41.0, badge: "Phút 15 · 1/1",
+          desc: "<b>Xuất hiện lần đầu:</b> Phút thứ 15. <b>Làm mới:</b> 3 phút.<br>Tướng kết liễu <b>Caesar Bạo Chúa</b> sẽ giúp phe mình gọi ra <b>2 đợt Caesar tiên phong</b> tấn công cả 3 đường.<br>Ngoài ra hạ Caesar Bạo Chúa còn giúp toàn bộ tướng đồng minh nhận được bùa <b>Lôi Lực Caesar</b>."
+        },
+      ],
+    };
 
     const state = {
+      mode: "map", // map | lanes | rhythm | tactics
+      rhythmTime: 0,
+      flipped: false,
+      activeId: null,
+      // Tactics state
       heroes: [],
       heroMap: {},
-      tool: "move", // move | pen | arrow | circle | ping
+      tool: "move",
       color: "#FFE15A",
-      pingIdx: 0,
       side: "blue",
-      clockSec: 120,
-      showObj: true,
-      showBuffs: true,
-      showZones: true,
-      zoom: 1,
-      panX: 0,
-      panY: 0,
-      strokes: [], // { type:'pen'|'arrow'|'circle', color, pts / x1,y1,x2,y2 }
-      pings: [],   // { id, x, y, icon }
-      tokens: [],  // { id, slug, side, x, y, lane }
-      nextId: 1,
       heroQuery: "",
+      strokes: [],
+      tokens: [],
+      nextId: 1,
     };
 
     const viewport = document.getElementById("mapViewport");
-    const stage = document.getElementById("mapStage");
+    const camera = document.getElementById("mapCamera");
     const canvas = document.getElementById("drawCanvas");
     const ctx = canvas.getContext("2d");
-    const overlayLayer = document.getElementById("overlayLayer");
+    const markerLayer = document.getElementById("markerLayer");
     const tokenLayer = document.getElementById("tokenLayer");
+    const drawer = document.getElementById("bkDrawer");
 
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "");
@@ -393,423 +701,368 @@
       showToast._t = setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
-    function applyTransform() {
-      const vw = viewport.clientWidth, vh = viewport.clientHeight;
-      const minX = vw - vw * state.zoom, minY = vh - vh * state.zoom;
-      state.panX = Math.min(0, Math.max(minX, state.panX));
-      state.panY = Math.min(0, Math.max(minY, state.panY));
-      stage.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+    /* ---------- Camera Smooth Zoom (mirrors in-game zoom-to-pin!) ---------- */
+    function focusCamera(xPct, yPct, zoom = 1.85) {
+      // Shift target slightly right so the left drawer never covers the zoomed object!
+      const dx = (60 - xPct) * zoom;
+      const dy = (50 - yPct) * zoom;
+      const maxShift = (zoom - 1) * 50;
+      const clampedX = Math.max(-maxShift, Math.min(maxShift, dx));
+      const clampedY = Math.max(-maxShift, Math.min(maxShift, dy));
+      camera.style.transform = `translate(${clampedX}%, ${clampedY}%) scale(${zoom})`;
+    }
+    function resetCamera() {
+      camera.style.transform = "translate(0%, 0%) scale(1)";
+      state.activeId = null;
+      drawer.classList.add("hidden");
+      markerLayer.querySelectorAll(".is-active").forEach(el => el.classList.remove("is-active"));
     }
 
+    function openDrawer({ icon, title, tags = [], sections = [], onPrev, onNext, counter = "" }) {
+      drawer.innerHTML = `
+        <div class="bk-drawer__head">
+          <img class="bk-drawer__ico" src="${icon}" alt="">
+          <div style="flex:1;min-width:0">
+            <div class="bk-drawer__title">${esc(title)}</div>
+            <div class="bk-drawer__tags">
+              ${tags.map((t, i) => `<span class="bk-drawer__tag${i === 0 ? " bk-drawer__tag--gold" : ""}">${esc(t)}</span>`).join("")}
+            </div>
+          </div>
+          <button type="button" class="btn icon-btn" id="btnCloseDrawer" title="Thu nhỏ bản đồ">✕</button>
+        </div>
+        <div class="bk-drawer__body">
+          ${sections.map(s => `<div class="bk-drawer__sec">${s.h ? `<h4>${esc(s.h)}</h4>` : ""}<div>${s.t}</div></div>`).join("")}
+        </div>
+        <div class="bk-drawer__foot">
+          <button type="button" class="btn" id="btnDrPrev" style="padding:5px 10px;font-size:12px" ${onPrev ? "" : "disabled"}>‹ Trước</button>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:800">${esc(counter)}</span>
+          <button type="button" class="btn" id="btnDrNext" style="padding:5px 10px;font-size:12px" ${onNext ? "" : "disabled"}>Sau ›</button>
+        </div>
+      `;
+      drawer.classList.remove("hidden");
+      document.getElementById("btnCloseDrawer").addEventListener("click", resetCamera);
+      if (onPrev) document.getElementById("btnDrPrev").addEventListener("click", onPrev);
+      if (onNext) document.getElementById("btnDrNext").addEventListener("click", onNext);
+    }
+
+    /* ---------- Render Active Mode ---------- */
+    function renderMode() {
+      resetCamera();
+      document.querySelectorAll(".bk-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === state.mode));
+      document.getElementById("bkTimeline").classList.toggle("hidden", state.mode !== "rhythm");
+      document.getElementById("btnFlipSide").classList.toggle("hidden", state.mode !== "lanes");
+      document.getElementById("tacticsBar").classList.toggle("hidden", state.mode !== "tactics");
+      document.getElementById("tacticsTray").classList.toggle("hidden", state.mode !== "tactics");
+      canvas.classList.toggle("is-draw", state.mode === "tactics" && state.tool !== "move");
+      tokenLayer.style.display = state.mode === "tactics" ? "" : "none";
+      if (state.mode !== "lanes") {
+        state.flipped = false;
+        camera.classList.remove("is-flipped");
+      }
+
+      const hints = {
+        map: "Bấm vào bất kỳ <b>biểu tượng mục tiêu</b> nào trên bản đồ để phóng to và xem thông tin chi tiết.",
+        lanes: "Bấm vào biểu tượng <b>5 Đường (DSL / Rừng / Mid / AD / SP)</b> để xem vai trò, hoặc bấm <b>Đổi góc nhìn phe đỏ</b>.",
+        rhythm: "Chọn các mốc <b>0:00 · 2:00 · 4:00 · 8:00 · 15:00</b> bên dưới để theo dõi nhịp điệu xuất hiện và tiến hóa mục tiêu.",
+        tactics: "Chọn tướng bên dưới để đặt lên map, kéo thả tự do, vẽ mũi tên di chuyển và <b>Xuất ảnh PNG</b>."
+      };
+      document.getElementById("bkHint").innerHTML = hints[state.mode];
+
+      if (state.mode === "map") renderMapPins();
+      else if (state.mode === "lanes") renderLanePins();
+      else if (state.mode === "rhythm") renderRhythmPins();
+      else {
+        markerLayer.innerHTML = "";
+        resizeCanvas();
+        renderTokens();
+      }
+    }
+
+    function renderMapPins() {
+      markerLayer.innerHTML = MAP_MARKERS.map(m => `
+        <button type="button" class="bk-pin" data-mid="${m.id}" style="left:${m.x}%;top:${m.y}%">
+          <img src="${m.icon}" alt="${esc(m.name)}">
+          <span class="bk-pin__tip">${esc(m.name)}</span>
+        </button>
+      `).join("");
+
+      const selectIdx = (idx) => {
+        const i = (idx + MAP_MARKERS.length) % MAP_MARKERS.length;
+        const m = MAP_MARKERS[i];
+        state.activeId = m.id;
+        markerLayer.querySelectorAll(".bk-pin").forEach(el => el.classList.toggle("is-active", el.dataset.mid === m.id));
+        focusCamera(m.x, m.y, 1.9);
+        openDrawer({
+          icon: m.icon,
+          title: m.name,
+          tags: m.tags,
+          sections: m.sections,
+          counter: `${i + 1} / ${MAP_MARKERS.length}`,
+          onPrev: () => selectIdx(i - 1),
+          onNext: () => selectIdx(i + 1),
+        });
+      };
+
+      markerLayer.querySelectorAll(".bk-pin").forEach((el, idx) =>
+        el.addEventListener("click", e => { e.stopPropagation(); selectIdx(idx); })
+      );
+    }
+
+    function renderLanePins() {
+      const btnFlip = document.getElementById("btnFlipSide");
+      btnFlip.textContent = state.flipped ? "🔄 Đổi góc nhìn phe xanh" : "🔄 Đổi góc nhìn phe đỏ";
+      btnFlip.classList.toggle("is-red", state.flipped);
+      camera.classList.toggle("is-flipped", state.flipped);
+
+      markerLayer.innerHTML = LANE_PINS.map(p => {
+        const info = LANE_INFO[p.lane];
+        const px = state.flipped ? 100 - p.x : p.x;
+        const py = state.flipped ? 100 - p.y : p.y;
+        return `
+          <button type="button" class="bk-lane bk-lane--${p.side}" data-lpid="${p.id}" style="left:${px}%;top:${py}%" title="${esc(info.name)}">
+            <img src="${info.icon}" alt="${esc(info.name)}">
+          </button>
+        `;
+      }).join("");
+
+      const laneOrder = ["dsl", "jg", "mid", "sp", "ad"];
+      const selectLane = (laneKey, px, py) => {
+        const info = LANE_INFO[laneKey];
+        const lIdx = laneOrder.indexOf(laneKey);
+        focusCamera(px, py, 1.75);
+        openDrawer({
+          icon: info.icon,
+          title: info.name,
+          tags: info.tags,
+          sections: [{ h: "Giới thiệu đường", t: info.desc }],
+          counter: `${lIdx + 1} / 5 Đường`,
+          onPrev: () => {
+            const nk = laneOrder[(lIdx + 4) % 5];
+            const np = LANE_PINS.find(x => x.lane === nk && x.side === (state.flipped ? "red" : "blue"));
+            selectLane(nk, state.flipped ? 100 - np.x : np.x, state.flipped ? 100 - np.y : np.y);
+          },
+          onNext: () => {
+            const nk = laneOrder[(lIdx + 1) % 5];
+            const np = LANE_PINS.find(x => x.lane === nk && x.side === (state.flipped ? "red" : "blue"));
+            selectLane(nk, state.flipped ? 100 - np.x : np.x, state.flipped ? 100 - np.y : np.y);
+          },
+        });
+      };
+
+      markerLayer.querySelectorAll(".bk-lane").forEach(el => {
+        el.addEventListener("click", e => {
+          e.stopPropagation();
+          const p = LANE_PINS.find(x => x.id === el.dataset.lpid);
+          if (!p) return;
+          markerLayer.querySelectorAll(".bk-lane").forEach(b => b.classList.toggle("is-active", b === el));
+          const px = state.flipped ? 100 - p.x : p.x;
+          const py = state.flipped ? 100 - p.y : p.y;
+          selectLane(p.lane, px, py);
+        });
+      });
+    }
+
+    function renderRhythmPins() {
+      document.querySelectorAll(".bk-tm-step").forEach(b => b.classList.toggle("active", Number(b.dataset.time) === state.rhythmTime));
+      const items = RHYTHM_DATA[state.rhythmTime] || [];
+      markerLayer.innerHTML = items.map(it => `
+        <div class="bk-rhythm-anchor" style="left:${it.ax}%;top:${it.ay}%;color:${it.color}"></div>
+        <div class="bk-rhythm-pin" data-rid="${it.id}" style="left:${it.cx}%;top:${it.cy}%">
+          <div class="bk-rhythm-card">
+            <img src="${it.icon}" alt="">
+            <span>${esc(it.title)}</span>
+          </div>
+        </div>
+      `).join("");
+
+      const selectRhythm = (idx) => {
+        const i = (idx + items.length) % items.length;
+        const it = items[i];
+        markerLayer.querySelectorAll(".bk-rhythm-pin").forEach(el => el.classList.toggle("is-active", el.dataset.rid === it.id));
+        focusCamera(it.ax, it.ay, 1.85);
+        openDrawer({
+          icon: it.icon,
+          title: it.title,
+          tags: [it.badge, `Mốc ${state.rhythmTime}:00`],
+          sections: [{ h: "Diễn biến chiến trường", t: it.desc }],
+          counter: `${i + 1} / ${items.length}`,
+          onPrev: items.length > 1 ? () => selectRhythm(i - 1) : null,
+          onNext: items.length > 1 ? () => selectRhythm(i + 1) : null,
+        });
+      };
+
+      markerLayer.querySelectorAll(".bk-rhythm-pin").forEach((el, idx) =>
+        el.addEventListener("click", e => { e.stopPropagation(); selectRhythm(idx); })
+      );
+    }
+
+    /* ==================== 4. TACTICS DRAWING & 5v5 TOKENS ==================== */
     function resizeCanvas() {
-      const w = viewport.clientWidth || 900;
-      const h = viewport.clientHeight || 540;
-      canvas.width = w * 2;
-      canvas.height = h * 2;
+      canvas.width = (viewport.clientWidth || 900) * 2;
+      canvas.height = (viewport.clientHeight || 540) * 2;
       redrawCanvas();
     }
-
-    function clientToNorm(clientX, clientY) {
-      const rect = stage.getBoundingClientRect();
-      return {
-        x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
-        y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height)),
-      };
+    function clientToNorm(cx, cy) {
+      const r = camera.getBoundingClientRect();
+      return { x: Math.max(0, Math.min(1, (cx - r.left) / r.width)), y: Math.max(0, Math.min(1, (cy - r.top) / r.height)) };
     }
-
-    /* ---------- Drawing Engine ---------- */
     function drawStroke(c, s, W, H) {
       c.save();
-      c.strokeStyle = s.color;
-      c.fillStyle = s.color;
+      c.strokeStyle = s.color; c.fillStyle = s.color;
       c.lineWidth = Math.max(3, W * 0.0032);
-      c.lineCap = "round";
-      c.lineJoin = "round";
-      c.shadowColor = "rgba(0,0,0,0.65)";
-      c.shadowBlur = 4;
-
+      c.lineCap = "round"; c.lineJoin = "round";
       if (s.type === "pen" && s.pts.length > 1) {
-        c.beginPath();
-        c.moveTo(s.pts[0].x * W, s.pts[0].y * H);
+        c.beginPath(); c.moveTo(s.pts[0].x * W, s.pts[0].y * H);
         for (let i = 1; i < s.pts.length; i++) c.lineTo(s.pts[i].x * W, s.pts[i].y * H);
         c.stroke();
       } else if (s.type === "arrow") {
-        const x1 = s.x1 * W, y1 = s.y1 * H, x2 = s.x2 * W, y2 = s.y2 * H;
-        const head = Math.max(14, W * 0.014);
-        const ang = Math.atan2(y2 - y1, x2 - x1);
-        c.beginPath();
-        c.moveTo(x1, y1);
-        c.lineTo(x2, y2);
-        c.stroke();
-        c.beginPath();
-        c.moveTo(x2, y2);
+        const x1 = s.x1 * W, y1 = s.y1 * H, x2 = s.x2 * W, y2 = s.y2 * H, head = Math.max(14, W * 0.014), ang = Math.atan2(y2 - y1, x2 - x1);
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.beginPath(); c.moveTo(x2, y2);
         c.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
         c.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
-        c.closePath();
-        c.fill();
+        c.closePath(); c.fill();
       } else if (s.type === "circle") {
-        const x1 = s.x1 * W, y1 = s.y1 * H, x2 = s.x2 * W, y2 = s.y2 * H;
-        const r = Math.hypot(x2 - x1, y2 - y1);
-        c.beginPath();
-        c.arc(x1, y1, r, 0, Math.PI * 2);
-        c.globalAlpha = 0.18;
-        c.fill();
-        c.globalAlpha = 0.95;
-        c.setLineDash([8, 6]);
-        c.stroke();
+        const x1 = s.x1 * W, y1 = s.y1 * H, r = Math.hypot((s.x2 - s.x1) * W, (s.y2 - s.y1) * H);
+        c.beginPath(); c.arc(x1, y1, r, 0, Math.PI * 2);
+        c.globalAlpha = 0.18; c.fill(); c.globalAlpha = 0.95; c.setLineDash([8, 6]); c.stroke();
       }
       c.restore();
     }
-
     let draftStroke = null;
     function redrawCanvas() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const s of state.strokes) drawStroke(ctx, s, canvas.width, canvas.height);
       if (draftStroke) drawStroke(ctx, draftStroke, canvas.width, canvas.height);
     }
+    canvas.addEventListener("pointerdown", e => {
+      if (state.mode !== "tactics" || state.tool === "move") return;
+      canvas.setPointerCapture(e.pointerId);
+      const p = clientToNorm(e.clientX, e.clientY);
+      draftStroke = state.tool === "pen" ? { type: "pen", color: state.color, pts: [p] } : { type: state.tool, color: state.color, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
+      redrawCanvas();
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!draftStroke) return;
+      const p = clientToNorm(e.clientX, e.clientY);
+      if (draftStroke.type === "pen") draftStroke.pts.push(p); else { draftStroke.x2 = p.x; draftStroke.y2 = p.y; }
+      redrawCanvas();
+    });
+    canvas.addEventListener("pointerup", () => {
+      if (draftStroke) { state.strokes.push(draftStroke); draftStroke = null; redrawCanvas(); }
+    });
 
-    /* ---------- Overlays & Timeline ---------- */
-    function renderClock() {
-      const m = Math.floor(state.clockSec / 60);
-      const s = state.clockSec % 60;
-      document.getElementById("clockVal").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-
-      let phase = "";
-      if (state.clockSec < 30) phase = "🟢 <b>00:00 – 00:30:</b> Lính bắt đầu di chuyển, kiểm soát tầm nhìn sông &amp; chuẩn bị cướp/thủ bùa.";
-      else if (state.clockSec < 120) phase = "🔵 <b>00:30 – 02:00:</b> Toàn bộ quái rừng &amp; Bùa Xanh/Đỏ xuất hiện. Rừng đạt cấp 4 gank cánh đầu tiên.";
-      else if (state.clockSec < 240) phase = "🐉 <b>02:00 – 04:00:</b> <b>Caesar</b> &amp; <b>Rồng</b> đầu tiên xuất hiện! Trụ ngoài vẫn còn khiên giảm sát thương.";
-      else if (state.clockSec < 480) phase = "🗼 <b>04:00 – 08:00:</b> <b>Hết khiên bảo hộ trụ!</b> Giai đoạn đẩy trụ mạnh, kiểm soát bùa &amp; đổi cánh.";
-      else if (state.clockSec < 900) phase = "🟣 <b>08:00 – 15:00:</b> <b>Caesar Bạo Chúa</b> &amp; <b>Rồng Ánh Sáng cấp 2</b> xuất hiện — mở giao tranh tổng lấy lợi thế ép đường!";
-      else phase = "🔥 <b>15:00+:</b> <b>Caesar Bạo Chúa Tiến Hóa!</b> Mục tiêu quyết định thắng bại trận đấu, gọi siêu cấp đẩy mạnh toàn bản đồ.";
-
-      document.getElementById("phaseBox").innerHTML = phase;
-      renderOverlays();
-    }
-
-    function renderOverlays() {
-      const html = [];
-      for (const p of MAP_PINS) {
-        if (p.kind === "obj" && !state.showObj) continue;
-        if (p.kind === "buff" && !state.showBuffs) continue;
-        const active = state.clockSec >= p.spawnSec;
-        let lbl = p.label;
-        if (p.id === "caesar") {
-          if (state.clockSec >= 900) lbl = "Caesar Tiến Hóa";
-          else if (state.clockSec >= 480) lbl = "Caesar Bạo Chúa";
-        } else if (p.id === "dragon" && state.clockSec >= 480) {
-          lbl = "Rồng Cấp 2";
-        }
-        html.push(`
-          <div class="im-pin ${p.cls} ${active ? "is-ready" : "is-dim"}" data-pin="${p.id}" style="left:${p.x}%;top:${p.y}%">
-            <span class="im-pin__dot">${p.icon}</span>
-            <span class="im-pin__lbl">${esc(lbl)}</span>
-          </div>
-        `);
-      }
-      if (state.showZones) {
-        for (const z of MAP_ZONES) {
-          html.push(`<div class="im-zone-lbl" style="left:${z.x}%;top:${z.y}%">${esc(z.text)}</div>`);
-        }
-      }
-      for (const pg of state.pings) {
-        html.push(`<div class="im-ping" data-pingid="${pg.id}" style="left:${pg.x * 100}%;top:${pg.y * 100}%" title="Bấm để xóa ping">${pg.icon}</div>`);
-      }
-      overlayLayer.innerHTML = html.join("");
-
-      overlayLayer.querySelectorAll(".im-pin").forEach(el => {
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const p = MAP_PINS.find(x => x.id === el.dataset.pin);
-          if (p) document.getElementById("mapInfoBar").innerHTML = `<span>${p.info}</span>`;
-        });
-      });
-      overlayLayer.querySelectorAll(".im-ping").forEach(el => {
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const id = Number(el.dataset.pingid);
-          state.pings = state.pings.filter(x => x.id !== id);
-          renderOverlays();
-        });
-      });
-    }
-
-    /* ---------- Draggable Hero Tokens ---------- */
     function renderTokens() {
-      document.getElementById("tokenCount").textContent = state.tokens.length;
       tokenLayer.innerHTML = state.tokens.map(tk => {
         const h = state.heroMap[tk.slug];
         if (!h) return "";
         return `
-          <div class="im-token im-token--${tk.side}" data-tkid="${tk.id}" style="left:${tk.x * 100}%;top:${tk.y * 100}%" title="${esc(h.name)} — Kéo để di chuyển">
+          <div class="im-token im-token--${tk.side}" data-tkid="${tk.id}" style="left:${tk.x * 100}%;top:${tk.y * 100}%">
             <img src="./${h.avatar}" alt="${esc(h.name)}">
             <span class="im-token__tag">${esc(tk.lane || h.name)}</span>
-            <button type="button" class="im-token__del" data-deltk="${tk.id}" title="Gỡ tướng">✕</button>
+            <button type="button" class="im-token__del" data-deltk="${tk.id}">✕</button>
           </div>
         `;
       }).join("");
-
       tokenLayer.querySelectorAll(".im-token__del").forEach(btn => {
         btn.addEventListener("pointerdown", e => e.stopPropagation());
-        btn.addEventListener("click", e => {
-          e.stopPropagation();
-          const id = Number(btn.dataset.deltk);
-          state.tokens = state.tokens.filter(t => t.id !== id);
-          renderTokens();
-        });
+        btn.addEventListener("click", e => { e.stopPropagation(); state.tokens = state.tokens.filter(t => t.id !== Number(btn.dataset.deltk)); renderTokens(); });
       });
-
       tokenLayer.querySelectorAll(".im-token").forEach(el => {
         el.addEventListener("pointerdown", e => {
           if (state.tool !== "move") return;
           e.stopPropagation();
-          const id = Number(el.dataset.tkid);
-          const tk = state.tokens.find(t => t.id === id);
+          const tk = state.tokens.find(t => t.id === Number(el.dataset.tkid));
           if (!tk) return;
           el.setPointerCapture(e.pointerId);
-          const onMove = ev => {
-            const p = clientToNorm(ev.clientX, ev.clientY);
-            tk.x = p.x;
-            tk.y = p.y;
-            el.style.left = `${tk.x * 100}%`;
-            el.style.top = `${tk.y * 100}%`;
-          };
-          const onUp = () => {
-            el.removeEventListener("pointermove", onMove);
-            el.removeEventListener("pointerup", onUp);
-          };
+          const onMove = ev => { const p = clientToNorm(ev.clientX, ev.clientY); tk.x = p.x; tk.y = p.y; el.style.left = `${p.x * 100}%`; el.style.top = `${p.y * 100}%`; };
+          const onUp = () => { el.removeEventListener("pointermove", onMove); el.removeEventListener("pointerup", onUp); };
           el.addEventListener("pointermove", onMove);
           el.addEventListener("pointerup", onUp);
         });
       });
     }
 
-    function spawnToken(slug, side, x, y, lane = "") {
-      state.tokens.push({ id: state.nextId++, slug, side, x, y, lane });
-      renderTokens();
+    function renderTacHeroStrip() {
+      const nq = norm(state.heroQuery);
+      const list = nq ? state.heroes.filter(h => norm(`${h.name} ${h.name_en || ""} ${h.slug}`).includes(nq)) : state.heroes;
+      const strip = document.getElementById("tacHeroStrip");
+      strip.innerHTML = list.slice(0, 45).map(h => `<button type="button" class="bk-hbtn" data-slug="${esc(h.slug)}" title="${esc(h.name)}"><img src="./${h.avatar}" alt="" loading="lazy"></button>`).join("");
+      strip.querySelectorAll(".bk-hbtn").forEach(b => b.addEventListener("click", () => {
+        const x = state.side === "blue" ? 0.30 + Math.random() * 0.14 : 0.56 + Math.random() * 0.14;
+        const y = state.side === "blue" ? 0.52 + Math.random() * 0.14 : 0.28 + Math.random() * 0.14;
+        state.tokens.push({ id: state.nextId++, slug: b.dataset.slug, side: state.side, x, y, lane: "" });
+        state.tool = "move";
+        document.querySelectorAll("#toolBtns button").forEach(x => x.classList.toggle("active", x.dataset.tool === "move"));
+        canvas.classList.remove("is-draw");
+        renderTokens();
+      }));
     }
 
-    function loadPreset5v5() {
-      const picks = {
-        blue: [
-          { slug: "florentino", lane: "DSL", x: 25, y: 24 },
-          { slug: "nakroth", lane: "Rừng", x: 38, y: 46 },
-          { slug: "liliana", lane: "Mid", x: 46, y: 49 },
-          { slug: "hayate", lane: "AD", x: 66, y: 78 },
-          { slug: "thane", lane: "SP", x: 60, y: 72 },
-        ],
-        red: [
-          { slug: "ryoma", lane: "DSL", x: 33, y: 17 },
-          { slug: "aoi", lane: "Rừng", x: 58, y: 39 },
-          { slug: "krixi", lane: "Mid", x: 56, y: 41 },
-          { slug: "violet", lane: "AD", x: 82, y: 65 },
-          { slug: "dolia", lane: "SP", x: 76, y: 60 },
-        ],
-      };
-      state.tokens = [];
-      for (const side of ["blue", "red"]) {
-        for (const p of picks[side]) {
-          const slug = state.heroMap[p.slug] ? p.slug : state.heroes[0]?.slug;
-          if (slug) state.tokens.push({ id: state.nextId++, slug, side, x: p.x / 100, y: p.y / 100, lane: p.lane });
-        }
-      }
-      renderTokens();
-      showToast("Đã xếp đội hình 5v5 mẫu — kéo thả tự do trên bản đồ!");
-    }
-
-    /* ---------- Pointer Events on Viewport (Pan / Draw / Ping) ---------- */
-    let draggingPan = false, panStartX = 0, panStartY = 0, origPanX = 0, origPanY = 0;
-
-    viewport.addEventListener("pointerdown", e => {
-      if (e.target.closest(".im-token") || e.target.closest(".im-pin") || e.target.closest(".im-ping")) return;
-      if (state.tool === "move") {
-        if (state.zoom <= 1) return;
-        draggingPan = true;
-        panStartX = e.clientX; panStartY = e.clientY;
-        origPanX = state.panX; origPanY = state.panY;
-        viewport.setPointerCapture(e.pointerId);
-        return;
-      }
-      const p = clientToNorm(e.clientX, e.clientY);
-      if (state.tool === "ping") {
-        const icon = PING_ICONS[state.pingIdx % PING_ICONS.length];
-        state.pingIdx++;
-        state.pings.push({ id: state.nextId++, x: p.x, y: p.y, icon });
-        renderOverlays();
-        return;
-      }
-      viewport.setPointerCapture(e.pointerId);
-      if (state.tool === "pen") {
-        draftStroke = { type: "pen", color: state.color, pts: [p] };
-      } else {
-        draftStroke = { type: state.tool, color: state.color, x1: p.x, y1: p.y, x2: p.x, y2: p.y };
-      }
-      redrawCanvas();
-    });
-
-    viewport.addEventListener("pointermove", e => {
-      if (draggingPan) {
-        state.panX = origPanX + (e.clientX - panStartX);
-        state.panY = origPanY + (e.clientY - panStartY);
-        applyTransform();
-        return;
-      }
-      if (!draftStroke) return;
-      const p = clientToNorm(e.clientX, e.clientY);
-      if (draftStroke.type === "pen") draftStroke.pts.push(p);
-      else { draftStroke.x2 = p.x; draftStroke.y2 = p.y; }
-      redrawCanvas();
-    });
-
-    viewport.addEventListener("pointerup", () => {
-      draggingPan = false;
-      if (draftStroke) {
-        state.strokes.push(draftStroke);
-        draftStroke = null;
-        redrawCanvas();
-      }
-    });
-
-    viewport.addEventListener("wheel", e => {
-      e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.2 : -0.2;
-      const nextZoom = Math.max(1, Math.min(3, +(state.zoom + delta).toFixed(2)));
-      if (nextZoom === state.zoom) return;
-      const rect = viewport.getBoundingClientRect();
-      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-      const ratio = nextZoom / state.zoom;
-      state.panX = mx - (mx - state.panX) * ratio;
-      state.panY = my - (my - state.panY) * ratio;
-      state.zoom = nextZoom;
-      applyTransform();
-    }, { passive: false });
-
-    /* ---------- Export Composite PNG ---------- */
-    async function exportMapPng() {
+    async function exportPng() {
       const img = document.getElementById("mapImg");
-      const W = img.naturalWidth || 1280;
-      const H = img.naturalHeight || 760;
+      const W = img.naturalWidth || 1280, H = img.naturalHeight || 760;
       const out = document.createElement("canvas");
-      out.width = W;
-      out.height = H;
+      out.width = W; out.height = H;
       const c = out.getContext("2d");
-
       c.drawImage(img, 0, 0, W, H);
       for (const s of state.strokes) drawStroke(c, s, W, H);
-
-      // Draw hero tokens
       for (const tk of state.tokens) {
-        const h = state.heroMap[tk.slug];
-        if (!h) continue;
+        const h = state.heroMap[tk.slug]; if (!h) continue;
         const cx = tk.x * W, cy = tk.y * H, r = Math.max(20, W * 0.019);
-        const av = new Image();
-        av.crossOrigin = "anonymous";
+        const av = new Image(); av.crossOrigin = "anonymous";
         await new Promise(res => { av.onload = res; av.onerror = res; av.src = `./${h.avatar}`; });
-        c.save();
-        c.beginPath();
-        c.arc(cx, cy, r, 0, Math.PI * 2);
-        c.clip();
+        c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
         if (av.complete && av.naturalWidth) c.drawImage(av, cx - r, cy - r, r * 2, r * 2);
-        c.restore();
-        c.beginPath();
-        c.arc(cx, cy, r, 0, Math.PI * 2);
-        c.lineWidth = 4;
-        c.strokeStyle = tk.side === "blue" ? "#38bdf8" : "#f87171";
-        c.stroke();
+        c.restore(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.lineWidth = 4;
+        c.strokeStyle = tk.side === "blue" ? "#38bdf8" : "#f87171"; c.stroke();
       }
-
-      // ATG Watermark
-      c.save();
-      c.fillStyle = "rgba(0,0,0,0.65)";
-      c.fillRect(W - 310, H - 38, 296, 28);
-      c.fillStyle = "#FFE15A";
-      c.font = "900 15px sans-serif";
-      c.fillText("ATG TOOLS · Interactive Map", W - 296, H - 19);
-      c.restore();
-
-      const a = document.createElement("a");
-      a.download = `atg-tactical-map-${Date.now()}.png`;
-      a.href = out.toDataURL("image/png");
-      a.click();
-      showToast("Đã xuất ảnh bản đồ chiến thuật PNG!");
+      c.fillStyle = "rgba(0,0,0,0.65)"; c.fillRect(W - 310, H - 38, 296, 28);
+      c.fillStyle = "#FFE15A"; c.font = "900 15px sans-serif"; c.fillText("ATG TOOLS · Interactive Map", W - 296, H - 19);
+      const a = document.createElement("a"); a.download = `atg-map-${Date.now()}.png`; a.href = out.toDataURL("image/png"); a.click();
+      showToast("Đã xuất ảnh bản đồ PNG!");
     }
 
-    /* ---------- Hero Grid ---------- */
-    function renderHeroGrid() {
-      const nq = norm(state.heroQuery);
-      const list = nq
-        ? state.heroes.filter(h => norm(`${h.name} ${h.name_en || ""} ${h.slug}`).includes(nq))
-        : state.heroes;
-      const grid = document.getElementById("imHeroGrid");
-      grid.innerHTML = list.map(h => `
-        <button type="button" class="im-hcell" data-slug="${esc(h.slug)}" title="Thêm ${esc(h.name)} lên bản đồ">
-          <img src="./${h.avatar}" alt="" loading="lazy">
-          <span>${esc(h.name)}</span>
-        </button>
-      `).join("");
-      grid.querySelectorAll(".im-hcell").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const baseX = state.side === "blue" ? 0.30 + Math.random() * 0.14 : 0.56 + Math.random() * 0.14;
-          const baseY = state.side === "blue" ? 0.52 + Math.random() * 0.16 : 0.28 + Math.random() * 0.16;
-          spawnToken(btn.dataset.slug, state.side, baseX, baseY);
-          // Auto-switch to move tool so user can immediately drag the newly placed hero
-          setTool("move");
-        });
-      });
-    }
+    /* ---------- Event Bindings ---------- */
+    document.querySelectorAll(".bk-tab").forEach(b => b.addEventListener("click", () => { state.mode = b.dataset.mode; renderMode(); }));
+    document.querySelectorAll(".bk-tm-step").forEach(b => b.addEventListener("click", () => { state.rhythmTime = Number(b.dataset.time); resetCamera(); renderRhythmPins(); }));
+    document.getElementById("btnFlipSide").addEventListener("click", () => { state.flipped = !state.flipped; resetCamera(); renderLanePins(); });
+    viewport.addEventListener("click", e => { if (!e.target.closest(".bk-drawer") && state.activeId) resetCamera(); });
 
-    function setTool(t) {
-      state.tool = t;
-      document.querySelectorAll("#toolBtns button").forEach(b => b.classList.toggle("active", b.dataset.tool === t));
-      viewport.style.cursor = t === "move" ? "grab" : "crosshair";
-    }
-
-    /* ---------- Init & Bindings ---------- */
-    document.querySelectorAll("#toolBtns button").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
+    document.querySelectorAll("#toolBtns button").forEach(b => b.addEventListener("click", () => {
+      state.tool = b.dataset.tool;
+      document.querySelectorAll("#toolBtns button").forEach(x => x.classList.toggle("active", x === b));
+      canvas.classList.toggle("is-draw", state.mode === "tactics" && state.tool !== "move");
+    }));
     document.querySelectorAll("#colorSwatches button").forEach(b => b.addEventListener("click", () => {
       state.color = b.dataset.col;
       document.querySelectorAll("#colorSwatches button").forEach(x => x.classList.toggle("active", x === b));
     }));
-    document.getElementById("btnUndo").addEventListener("click", () => {
-      if (state.strokes.length) { state.strokes.pop(); redrawCanvas(); }
-      else if (state.pings.length) { state.pings.pop(); renderOverlays(); }
-    });
-    document.getElementById("btnClearDraw").addEventListener("click", () => {
-      state.strokes = [];
-      state.pings = [];
-      redrawCanvas();
-      renderOverlays();
-      showToast("Đã xóa toàn bộ nét vẽ & ping");
-    });
-    document.getElementById("btnZoomIn").addEventListener("click", () => { state.zoom = Math.min(3, +(state.zoom + 0.25).toFixed(2)); applyTransform(); });
-    document.getElementById("btnZoomOut").addEventListener("click", () => { state.zoom = Math.max(1, +(state.zoom - 0.25).toFixed(2)); applyTransform(); });
-    document.getElementById("btnZoomReset").addEventListener("click", () => { state.zoom = 1; state.panX = 0; state.panY = 0; applyTransform(); });
-    document.getElementById("btnExportPng").addEventListener("click", exportMapPng);
-
-    document.getElementById("clockSlider").addEventListener("input", e => { state.clockSec = Number(e.target.value); renderClock(); });
-    document.getElementById("chkObj").addEventListener("change", e => { state.showObj = e.target.checked; renderOverlays(); });
-    document.getElementById("chkBuffs").addEventListener("change", e => { state.showBuffs = e.target.checked; renderOverlays(); });
-    document.getElementById("chkZones").addEventListener("change", e => { state.showZones = e.target.checked; renderOverlays(); });
-
-    document.querySelectorAll(".im-team-btn").forEach(b => b.addEventListener("click", () => {
-      state.side = b.dataset.side;
-      document.querySelectorAll(".im-team-btn").forEach(x => x.classList.toggle("active", x === b));
-    }));
-    document.getElementById("btnPreset5v5").addEventListener("click", loadPreset5v5);
+    document.getElementById("btnUndo").addEventListener("click", () => { state.strokes.pop(); redrawCanvas(); });
+    document.getElementById("btnClearDraw").addEventListener("click", () => { state.strokes = []; redrawCanvas(); });
+    document.getElementById("btnExportPng").addEventListener("click", exportPng);
+    document.getElementById("btnSideBlue").addEventListener("click", () => { state.side = "blue"; document.getElementById("btnSideBlue").classList.add("active"); document.getElementById("btnSideRed").classList.remove("active"); });
+    document.getElementById("btnSideRed").addEventListener("click", () => { state.side = "red"; document.getElementById("btnSideRed").classList.add("active"); document.getElementById("btnSideBlue").classList.remove("active"); });
     document.getElementById("btnClearTokens").addEventListener("click", () => { state.tokens = []; renderTokens(); });
-    document.getElementById("imHeroSearch").addEventListener("input", e => { state.heroQuery = e.target.value; renderHeroGrid(); });
+    document.getElementById("tacHeroSearch").addEventListener("input", e => { state.heroQuery = e.target.value; renderTacHeroStrip(); });
+    document.getElementById("btnPreset5v5").addEventListener("click", () => {
+      const p = [
+        ["florentino","blue",0.25,0.24,"DSL"],["nakroth","blue",0.37,0.45,"Rừng"],["liliana","blue",0.46,0.49,"Mid"],["hayate","blue",0.68,0.78,"AD"],["thane","blue",0.61,0.71,"SP"],
+        ["ryoma","red",0.34,0.16,"DSL"],["aoi","red",0.58,0.38,"Rừng"],["krixi","red",0.56,0.41,"Mid"],["violet","red",0.82,0.65,"AD"],["dolia","red",0.75,0.59,"SP"],
+      ];
+      state.tokens = p.map(([slug, side, x, y, lane]) => ({ id: state.nextId++, slug: state.heroMap[slug] ? slug : (state.heroes[0]?.slug || ""), side, x, y, lane })).filter(t => t.slug);
+      renderTokens();
+    });
     document.querySelectorAll("[data-soon]").forEach(b => b.addEventListener("click", () => showToast(b.dataset.soon)));
+    window.addEventListener("resize", () => { if (state.mode === "tactics") resizeCanvas(); });
 
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-    renderClock();
+    fetch("./data/heroes.json?v=20261129c", { cache: "no-cache" }).then(r => r.json()).then(heroes => {
+      state.heroes = heroes;
+      state.heroMap = Object.fromEntries(heroes.map(h => [h.slug, h]));
+      renderTacHeroStrip();
+    });
 
-    fetch("./data/heroes.json?v=20261129c", { cache: "no-cache" })
-      .then(r => r.json())
-      .then(heroes => {
-        state.heroes = heroes;
-        state.heroMap = Object.fromEntries(heroes.map(h => [h.slug, h]));
-        renderHeroGrid();
-      });
+    renderMode();
   })();
   </script>
 </body>
