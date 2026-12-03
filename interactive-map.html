@@ -272,6 +272,14 @@
     }
     .im-token--blue{border:2.5px solid #38bdf8}
     .im-token--red{border:2.5px solid #f87171}
+    .im-token--minion{
+      width:10px;height:10px;border-width:1.5px;z-index:14;
+      box-shadow:0 0 6px rgba(0,0,0,.95);
+    }
+    .im-token--minion::before{content:"";position:absolute;inset:-6px;border-radius:999px}
+    .im-token--minion.im-token--blue{background:#38bdf8;border-color:#e0f2fe}
+    .im-token--minion.im-token--red{background:#f87171;border-color:#fee2e2}
+    .im-token--minion .im-token__del{top:-10px;right:-10px;width:14px;height:14px;font-size:9px}
     .im-token img{width:100%;height:100%;border-radius:999px;object-fit:cover;display:block;pointer-events:none}
     .im-token__tag{
       position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
@@ -313,7 +321,23 @@
     }
     .bk-drag-ghost--blue{border:3px solid #38bdf8}
     .bk-drag-ghost--red{border:3px solid #f87171}
+    .bk-drag-ghost--minion{width:14px;height:14px;border-width:2px}
+    .bk-drag-ghost--minion.bk-drag-ghost--blue{background:#38bdf8;border-color:#e0f2fe}
+    .bk-drag-ghost--minion.bk-drag-ghost--red{background:#f87171;border-color:#fee2e2}
     .bk-drag-ghost img{width:100%;height:100%;object-fit:cover;display:block}
+    .bk-minion-btn{
+      display:flex;align-items:center;gap:8px;width:100%;padding:6px 9px;border-radius:8px;
+      border:1.5px solid #2e2e2e;background:#181818;color:var(--ink);font:inherit;
+      font-size:12px;font-weight:800;cursor:grab;touch-action:none;transition:border-color .14s,background .14s;
+    }
+    .bk-minion-btn:hover{border-color:var(--yellow);background:#202020}
+    .bk-minion-btn:active{cursor:grabbing}
+    .bk-minion-btn img{width:22px;height:22px;object-fit:contain;pointer-events:none}
+    .bk-minion-dot{
+      width:10px;height:10px;border-radius:999px;margin-left:auto;flex-shrink:0;
+      border:1.5px solid #e0f2fe;background:#38bdf8;box-shadow:0 0 6px rgba(56,189,248,.6);
+    }
+    .bk-minion-dot.is-red{border-color:#fee2e2;background:#f87171;box-shadow:0 0 6px rgba(248,113,113,.6)}
 
     @media (max-width:980px){
       .bk-shell{grid-template-columns:1fr}
@@ -400,6 +424,11 @@
             <button type="button" class="im-tbtn active" id="btnSideBlue">🔵 Xanh</button>
             <button type="button" class="im-tbtn" id="btnSideRed">🔴 Đỏ</button>
           </div>
+          <button type="button" class="bk-minion-btn" id="btnDragMinion" title="Kéo thả hoặc bấm để đặt lính lên map (kích thước 1/3 tướng)">
+            <img src="./img/map/icons/minion.png?v=hd2" alt="" draggable="false">
+            <span>Lính <small style="color:var(--muted);font-weight:700">(1/3 tướng)</small></span>
+            <span class="bk-minion-dot" id="minionSideDot"></span>
+          </button>
           <input type="search" id="tacHeroSearch" class="search" style="width:100%;height:34px;flex:none;margin:0;padding:6px 9px;font-size:12px" placeholder="Tìm tướng kéo lên map…">
           <div class="bk-hstrip" id="tacHeroStrip"></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
@@ -1150,9 +1179,16 @@
       setZoom(state.zoom + (e.deltaY < 0 ? 0.15 : -0.15), true);
     }, { passive: false });
 
-    /* ==================== DRAGGABLE HERO TOKENS ==================== */
+    /* ==================== DRAGGABLE HERO & MINION TOKENS ==================== */
     function renderTokens() {
       tokenLayer.innerHTML = state.tokens.map(tk => {
+        if (tk.type === "minion") {
+          return `
+            <div class="im-token im-token--minion im-token--${tk.side}" data-tkid="${tk.id}" style="left:${tk.x * 100}%;top:${tk.y * 100}%" title="Lính (${tk.side === "blue" ? "Xanh" : "Đỏ"})">
+              <button type="button" class="im-token__del" data-deltk="${tk.id}">✕</button>
+            </div>
+          `;
+        }
         const h = state.heroMap[tk.slug]; if (!h) return "";
         return `
           <div class="im-token im-token--${tk.side}" data-tkid="${tk.id}" style="left:${tk.x * 100}%;top:${tk.y * 100}%">
@@ -1172,7 +1208,8 @@
           if (state.tool !== "move") return;
           e.stopPropagation();
           const tk = state.tokens.find(t => t.id === Number(el.dataset.tkid)); if (!tk) return;
-          const h = state.heroMap[tk.slug];
+          const isMinion = tk.type === "minion";
+          const h = isMinion ? null : state.heroMap[tk.slug];
           let ghost = null;
           let overTray = false;
 
@@ -1187,10 +1224,10 @@
             trayEl?.classList.toggle("is-drop-del", overTray);
             if (overTray) {
               el.style.opacity = "0.25";
-              if (!ghost && h) {
+              if (!ghost) {
                 ghost = document.createElement("div");
-                ghost.className = `bk-drag-ghost bk-drag-ghost--red`;
-                ghost.innerHTML = `<img src="./${h.avatar}" alt="">`;
+                ghost.className = `bk-drag-ghost bk-drag-ghost--red${isMinion ? " bk-drag-ghost--minion" : ""}`;
+                if (h) ghost.innerHTML = `<img src="./${h.avatar}" alt="">`;
                 document.body.appendChild(ghost);
               }
               if (ghost) { ghost.style.left = `${ev.clientX}px`; ghost.style.top = `${ev.clientY}px`; }
@@ -1212,7 +1249,7 @@
             if (overTray) {
               state.tokens = state.tokens.filter(t => t.id !== tk.id);
               renderTokens();
-              showToast(`Đã gỡ ${h?.name || "tướng"} khỏi bản đồ`);
+              showToast(`Đã gỡ ${isMinion ? "lính" : (h?.name || "tướng")} khỏi bản đồ`);
             } else {
               el.style.opacity = "";
             }
@@ -1225,7 +1262,14 @@
     }
 
     function placeHeroOnMap(slug, x, y) {
-      state.tokens.push({ id: state.nextId++, slug, side: state.side, x, y, lane: "" });
+      state.tokens.push({ id: state.nextId++, type: "hero", slug, side: state.side, x, y, lane: "" });
+      state.tool = "move";
+      document.querySelectorAll("#toolBtns button").forEach(btn => btn.classList.toggle("active", btn.dataset.tool === "move"));
+      renderTokens();
+    }
+
+    function placeMinionOnMap(x, y) {
+      state.tokens.push({ id: state.nextId++, type: "minion", side: state.side, x, y });
       state.tool = "move";
       document.querySelectorAll("#toolBtns button").forEach(btn => btn.classList.toggle("active", btn.dataset.tool === "move"));
       renderTokens();
@@ -1326,7 +1370,12 @@
 
         c.font = `700 ${Math.round(14 * u)}px ${F}`;
         c.fillStyle = "#D8C7A0";
-        const subTxt = `Bách khoa chiến trường · Mốc thời gian ${fmtClock(state.simTime)}${state.tokens.length ? ` · ${state.tokens.length} tướng trên bản đồ` : ""}`;
+        const heroCnt = state.tokens.filter(t => t.type !== "minion").length;
+        const minionCnt = state.tokens.filter(t => t.type === "minion").length;
+        const cntParts = [];
+        if (heroCnt) cntParts.push(`${heroCnt} tướng`);
+        if (minionCnt) cntParts.push(`${minionCnt} lính`);
+        const subTxt = `Bách khoa chiến trường · Mốc thời gian ${fmtClock(state.simTime)}${cntParts.length ? ` · ${cntParts.join(" · ")}` : ""}`;
         c.fillText(subTxt, 28 * u, 72 * u);
 
         // ATG Brand Stamp (Right)
@@ -1405,10 +1454,24 @@
         // Tactical Drawings (pen, arrows, circles)
         for (const s of state.strokes) drawStroke(c, s, W, H);
 
-        // Hero Tokens
+        // Hero & Minion Tokens
         for (const tk of state.tokens) {
+          const cx = tk.x * W, cy = tk.y * H, heroR = Math.max(16, W * 0.015);
+          if (tk.type === "minion") {
+            const mr = heroR / 3;
+            c.save();
+            c.shadowColor = "rgba(0,0,0,0.9)"; c.shadowBlur = 6 * u;
+            c.beginPath(); c.arc(cx, cy, mr, 0, Math.PI * 2);
+            c.fillStyle = tk.side === "blue" ? "#38bdf8" : "#f87171";
+            c.fill();
+            c.lineWidth = 1.6 * u;
+            c.strokeStyle = tk.side === "blue" ? "#e0f2fe" : "#fee2e2";
+            c.stroke();
+            c.restore();
+            continue;
+          }
           const h = state.heroMap[tk.slug]; if (!h) continue;
-          const cx = tk.x * W, cy = tk.y * H, r = Math.max(16, W * 0.015);
+          const r = heroR;
           const av = await loadImg(`./${h.avatar}`);
           c.save();
           c.shadowColor = "rgba(0,0,0,0.85)"; c.shadowBlur = 10 * u; c.shadowOffsetY = 3 * u;
@@ -1531,9 +1594,49 @@
     document.getElementById("btnSimReset").addEventListener("click", () => { state.simTime = 0; state.simRunning = false; state.respawnAt = {}; updateSimButtons(); updateMapPinStates(); showToast("Đã đặt lại đồng hồ về 00:00"); });
     document.querySelectorAll(".sim-spd").forEach(b => b.addEventListener("click", () => { state.simSpeed = Number(b.dataset.spd); updateSimButtons(); }));
 
-    // Hero Picker Controls
-    document.getElementById("btnSideBlue").addEventListener("click", () => { state.side = "blue"; document.getElementById("btnSideBlue").classList.add("active"); document.getElementById("btnSideRed").classList.remove("active"); });
-    document.getElementById("btnSideRed").addEventListener("click", () => { state.side = "red"; document.getElementById("btnSideRed").classList.add("active"); document.getElementById("btnSideBlue").classList.remove("active"); });
+    // Hero & Minion Picker Controls
+    document.getElementById("btnSideBlue").addEventListener("click", () => {
+      state.side = "blue";
+      document.getElementById("btnSideBlue").classList.add("active");
+      document.getElementById("btnSideRed").classList.remove("active");
+      document.getElementById("minionSideDot")?.classList.remove("is-red");
+    });
+    document.getElementById("btnSideRed").addEventListener("click", () => {
+      state.side = "red";
+      document.getElementById("btnSideRed").classList.add("active");
+      document.getElementById("btnSideBlue").classList.remove("active");
+      document.getElementById("minionSideDot")?.classList.add("is-red");
+    });
+    document.getElementById("btnDragMinion").addEventListener("pointerdown", e => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      const sx = e.clientX, sy = e.clientY;
+      let dragging = false, ghost = null;
+      const onMove = ev => {
+        if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) {
+          dragging = true;
+          ghost = document.createElement("div");
+          ghost.className = `bk-drag-ghost bk-drag-ghost--minion bk-drag-ghost--${state.side}`;
+          document.body.appendChild(ghost);
+        }
+        if (dragging && ghost) { ghost.style.left = `${ev.clientX}px`; ghost.style.top = `${ev.clientY}px`; }
+      };
+      const onUp = ev => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        if (ghost) ghost.remove();
+        if (dragging) {
+          const r = camera.getBoundingClientRect();
+          if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+            const p = clientToNorm(ev.clientX, ev.clientY);
+            placeMinionOnMap(p.x, p.y);
+          }
+        } else {
+          placeMinionOnMap(state.side === "blue" ? 0.44 + Math.random() * 0.06 : 0.50 + Math.random() * 0.06, state.side === "blue" ? 0.52 + Math.random() * 0.06 : 0.42 + Math.random() * 0.06);
+        }
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
     document.getElementById("btnClearTokens").addEventListener("click", () => { state.tokens = []; renderTokens(); });
     document.getElementById("tacHeroSearch").addEventListener("input", e => { state.heroQuery = e.target.value; renderTacHeroStrip(); });
     document.getElementById("btnPreset5v5").addEventListener("click", () => {
