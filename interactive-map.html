@@ -265,10 +265,19 @@
     }
     .bk-hbtn{
       width:40px;height:40px;border-radius:8px;border:1.5px solid #2e2e2e;background:#181818;
-      padding:0;overflow:hidden;cursor:pointer;flex-shrink:0;
+      padding:0;overflow:hidden;cursor:grab;flex-shrink:0;touch-action:none;
     }
+    .bk-hbtn:active{cursor:grabbing}
     .bk-hbtn:hover{border-color:var(--yellow)}
-    .bk-hbtn img{width:100%;height:100%;object-fit:cover;display:block}
+    .bk-hbtn img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+    .bk-drag-ghost{
+      position:fixed;left:0;top:0;width:44px;height:44px;border-radius:999px;pointer-events:none;
+      z-index:9999;transform:translate(-50%,-50%) scale(1.08);overflow:hidden;
+      box-shadow:0 8px 24px rgba(0,0,0,.85);
+    }
+    .bk-drag-ghost--blue{border:3px solid #38bdf8}
+    .bk-drag-ghost--red{border:3px solid #f87171}
+    .bk-drag-ghost img{width:100%;height:100%;object-fit:cover;display:block}
 
     @media (max-width:980px){
       .bk-shell{grid-template-columns:1fr}
@@ -999,20 +1008,66 @@
       });
     }
 
+    function placeHeroOnMap(slug, x, y) {
+      state.tokens.push({ id: state.nextId++, slug, side: state.side, x, y, lane: "" });
+      state.tool = "move";
+      document.querySelectorAll("#toolBtns button").forEach(btn => btn.classList.toggle("active", btn.dataset.tool === "move"));
+      canvas.classList.remove("is-draw");
+      renderTokens();
+    }
+
     function renderTacHeroStrip() {
       const nq = norm(state.heroQuery);
       const list = nq ? state.heroes.filter(h => norm(`${h.name} ${h.name_en || ""} ${h.slug}`).includes(nq)) : state.heroes;
       const strip = document.getElementById("tacHeroStrip");
-      strip.innerHTML = list.slice(0, 45).map(h => `<button type="button" class="bk-hbtn" data-slug="${esc(h.slug)}" title="${esc(h.name)}"><img src="./${h.avatar}" alt="" loading="lazy"></button>`).join("");
-      strip.querySelectorAll(".bk-hbtn").forEach(b => b.addEventListener("click", () => {
-        const x = state.side === "blue" ? 0.30 + Math.random() * 0.14 : 0.56 + Math.random() * 0.14;
-        const y = state.side === "blue" ? 0.52 + Math.random() * 0.14 : 0.28 + Math.random() * 0.14;
-        state.tokens.push({ id: state.nextId++, slug: b.dataset.slug, side: state.side, x, y, lane: "" });
-        state.tool = "move";
-        document.querySelectorAll("#toolBtns button").forEach(x => x.classList.toggle("active", x.dataset.tool === "move"));
-        canvas.classList.remove("is-draw");
-        renderTokens();
-      }));
+      strip.innerHTML = list.slice(0, 60).map(h => `<button type="button" class="bk-hbtn" data-slug="${esc(h.slug)}" title="Kéo thả hoặc bấm để đặt ${esc(h.name)} lên map"><img src="./${h.avatar}" alt="" draggable="false" loading="lazy"></button>`).join("");
+
+      strip.querySelectorAll(".bk-hbtn").forEach(b => {
+        b.addEventListener("pointerdown", e => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          const slug = b.dataset.slug;
+          const h = state.heroMap[slug];
+          if (!h) return;
+          const startX = e.clientX, startY = e.clientY;
+          let dragging = false;
+          let ghost = null;
+
+          const onMove = ev => {
+            if (!dragging && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {
+              dragging = true;
+              ghost = document.createElement("div");
+              ghost.className = `bk-drag-ghost bk-drag-ghost--${state.side}`;
+              ghost.innerHTML = `<img src="./${h.avatar}" alt="">`;
+              document.body.appendChild(ghost);
+            }
+            if (dragging && ghost) {
+              ghost.style.left = `${ev.clientX}px`;
+              ghost.style.top = `${ev.clientY}px`;
+            }
+          };
+
+          const onUp = ev => {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+            if (ghost) ghost.remove();
+            if (dragging) {
+              const r = camera.getBoundingClientRect();
+              if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+                const p = clientToNorm(ev.clientX, ev.clientY);
+                placeHeroOnMap(slug, p.x, p.y);
+              }
+            } else {
+              // Quick click fallback
+              const x = state.side === "blue" ? 0.30 + Math.random() * 0.14 : 0.56 + Math.random() * 0.14;
+              const y = state.side === "blue" ? 0.52 + Math.random() * 0.14 : 0.28 + Math.random() * 0.14;
+              placeHeroOnMap(slug, x, y);
+            }
+          };
+
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp);
+        });
+      });
     }
 
     async function exportPng() {
