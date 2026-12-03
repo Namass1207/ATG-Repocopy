@@ -16,7 +16,7 @@
 
     /* Main Encyclopedia Stage Shell */
     .bk-shell{
-      display:grid;grid-template-columns:210px 1fr;gap:14px;align-items:stretch;
+      display:grid;grid-template-columns:236px 1fr;gap:14px;align-items:stretch;
     }
     .bk-nav{
       background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;
@@ -256,16 +256,17 @@
     .im-token:hover .im-token__del{display:flex}
 
     .bk-tactics-tray{
-      padding:10px 12px;background:#131419;border-top:1px solid #262936;
-      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+      margin-top:6px;padding-top:10px;border-top:1px solid #2b2b2b;
+      display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;
     }
     .bk-tactics-tray.hidden{display:none}
     .bk-hstrip{
-      display:flex;gap:5px;overflow-x:auto;flex:1;padding:2px 0;min-width:200px;
+      display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
+      max-height:340px;overflow-y:auto;padding-right:2px;align-content:start;
     }
     .bk-hbtn{
-      width:40px;height:40px;border-radius:8px;border:1.5px solid #2e2e2e;background:#181818;
-      padding:0;overflow:hidden;cursor:grab;flex-shrink:0;touch-action:none;
+      width:100%;aspect-ratio:1/1;border-radius:8px;border:1.5px solid #2e2e2e;background:#181818;
+      padding:0;overflow:hidden;cursor:grab;touch-action:none;
     }
     .bk-hbtn:active{cursor:grabbing}
     .bk-hbtn:hover{border-color:var(--yellow)}
@@ -356,6 +357,18 @@
         <button type="button" class="bk-tab" data-mode="lanes"><span class="bk-tab__ico">🛣️</span><span>Đường</span></button>
         <button type="button" class="bk-tab" data-mode="rhythm"><span class="bk-tab__ico">⏱️</span><span>Nhịp điệu</span></button>
         <button type="button" class="bk-tab" data-mode="tactics"><span class="bk-tab__ico">✏️</span><span>Vẽ chiến thuật</span></button>
+
+        <!-- Tactics Hero Picker (directly below Vẽ chiến thuật) -->
+        <div class="bk-tactics-tray hidden" id="tacticsTray">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+            <button type="button" class="im-tbtn active" id="btnSideBlue">🔵 Xanh</button>
+            <button type="button" class="im-tbtn" id="btnSideRed">🔴 Đỏ</button>
+          </div>
+          <input type="search" id="tacHeroSearch" class="search" style="width:100%;margin:0;padding:6px 9px;font-size:12px" placeholder="Tìm tướng kéo lên map…">
+          <div class="bk-hstrip" id="tacHeroStrip"></div>
+          <button type="button" class="im-tbtn" id="btnClearTokens" style="width:100%">🗑️ Xóa hết tướng</button>
+        </div>
+
         <div class="bk-nav__hint" id="bkHint">
           Bấm vào bất kỳ <b>biểu tượng mục tiêu</b> nào trên bản đồ để phóng to và xem thông tin chi tiết.
         </div>
@@ -419,17 +432,6 @@
           <button type="button" class="bk-tm-step" data-time="15">
             <span class="bk-tm-time">15:00</span><span class="bk-tm-dot"></span><span class="bk-tm-lbl">Quyết chiến</span>
           </button>
-        </div>
-
-        <!-- Tactics Hero Strip (only visible in Vẽ chiến thuật mode) -->
-        <div class="bk-tactics-tray hidden" id="tacticsTray">
-          <div style="display:flex;gap:5px">
-            <button type="button" class="im-tbtn active" id="btnSideBlue">🔵 Xanh</button>
-            <button type="button" class="im-tbtn" id="btnSideRed">🔴 Đỏ</button>
-          </div>
-          <input type="search" id="tacHeroSearch" class="search" style="width:170px;margin:0;padding:5px 9px;font-size:12px" placeholder="Tìm tướng đặt lên map…">
-          <div class="bk-hstrip" id="tacHeroStrip"></div>
-          <button type="button" class="im-tbtn" id="btnClearTokens">🗑️ Xóa tướng</button>
         </div>
       </section>
     </div>
@@ -1020,7 +1022,7 @@
       const nq = norm(state.heroQuery);
       const list = nq ? state.heroes.filter(h => norm(`${h.name} ${h.name_en || ""} ${h.slug}`).includes(nq)) : state.heroes;
       const strip = document.getElementById("tacHeroStrip");
-      strip.innerHTML = list.slice(0, 60).map(h => `<button type="button" class="bk-hbtn" data-slug="${esc(h.slug)}" title="Kéo thả hoặc bấm để đặt ${esc(h.name)} lên map"><img src="./${h.avatar}" alt="" draggable="false" loading="lazy"></button>`).join("");
+      strip.innerHTML = list.map(h => `<button type="button" class="bk-hbtn" data-slug="${esc(h.slug)}" title="Kéo thả hoặc bấm để đặt ${esc(h.name)} lên map"><img src="./${h.avatar}" alt="" draggable="false" loading="lazy"></button>`).join("");
 
       strip.querySelectorAll(".bk-hbtn").forEach(b => {
         b.addEventListener("pointerdown", e => {
