@@ -1272,28 +1272,210 @@
       });
     }
 
+    async function loadImg(src) {
+      return new Promise(res => {
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => res(im.naturalWidth ? im : null);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+    }
+
     async function exportPng() {
-      const img = document.getElementById("mapImg");
-      const W = img.naturalWidth || 1280, H = img.naturalHeight || 760;
-      const out = document.createElement("canvas");
-      out.width = W; out.height = H;
-      const c = out.getContext("2d");
-      c.drawImage(img, 0, 0, W, H);
-      for (const s of state.strokes) drawStroke(c, s, W, H);
-      for (const tk of state.tokens) {
-        const h = state.heroMap[tk.slug]; if (!h) continue;
-        const cx = tk.x * W, cy = tk.y * H, r = Math.max(16, W * 0.015);
-        const av = new Image(); av.crossOrigin = "anonymous";
-        await new Promise(res => { av.onload = res; av.onerror = res; av.src = `./${h.avatar}`; });
-        c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
-        if (av.complete && av.naturalWidth) c.drawImage(av, cx - r, cy - r, r * 2, r * 2);
-        c.restore(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.lineWidth = 4;
-        c.strokeStyle = tk.side === "blue" ? "#38bdf8" : "#f87171"; c.stroke();
+      const btn = document.getElementById("btnExportPng");
+      if (btn) btn.disabled = true;
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const img = document.getElementById("mapImg");
+        const natW = img.naturalWidth || 1280, natH = img.naturalHeight || 760;
+        const scale = Math.max(1, 1280 / natW);
+        const W = Math.round(natW * scale), H = Math.round(natH * scale);
+        const headH = 96, footH = 48, totalH = headH + H + footH;
+
+        const out = document.createElement("canvas");
+        out.width = W; out.height = totalH;
+        const c = out.getContext("2d");
+        const F = "'BVP','Be Vietnam Pro',system-ui,sans-serif";
+
+        // 1. Outer Frame Background
+        c.fillStyle = "#181818";
+        c.fillRect(0, 0, W, totalH);
+
+        // 2. ATG Header Bar (matching Tier List / Build Maker)
+        const hGrad = c.createLinearGradient(0, 0, 0, headH);
+        hGrad.addColorStop(0, "#252525");
+        hGrad.addColorStop(1, "#191919");
+        c.fillStyle = hGrad;
+        c.fillRect(0, 0, W, headH);
+
+        // Gold accent divider under header
+        c.fillStyle = "#FFE15A";
+        c.fillRect(0, headH - 4, W, 4);
+
+        // Title & Subtitle (Left)
+        c.textBaseline = "alphabetic";
+        c.font = `900 32px ${F}`;
+        c.fillStyle = "rgba(255,225,90,0.35)";
+        c.fillText("BẢN ĐỒ CHIẾN THUẬT", 31, 49);
+        c.fillStyle = "#111111";
+        c.fillText("BẢN ĐỒ CHIẾN THUẬT", 30, 48);
+        c.fillStyle = "#FFE15A";
+        c.fillText("BẢN ĐỒ CHIẾN THUẬT", 28, 46);
+
+        c.font = `700 14px ${F}`;
+        c.fillStyle = "#D8C7A0";
+        const subTxt = `Bách khoa chiến trường · Mốc thời gian ${fmtClock(state.simTime)}${state.tokens.length ? ` · ${state.tokens.length} tướng trên bản đồ` : ""}`;
+        c.fillText(subTxt, 28, 72);
+
+        // ATG Brand Stamp (Right)
+        const logo = await loadImg("./img/brand/atg-logo.webp");
+        const stampTextX = W - 28;
+        c.textAlign = "right";
+        c.font = `700 11px ${F}`;
+        c.fillStyle = "#9a9a9a";
+        c.fillText("TACTICS MAP BY", stampTextX, 40);
+        c.font = `900 16px ${F}`;
+        c.fillStyle = "#f2f2f2";
+        c.fillText("AoV Tactics & Guides", stampTextX, 61);
+        const brandW = c.measureText("AoV Tactics & Guides").width;
+        if (logo) {
+          const lr = 26, lx = stampTextX - brandW - 14 - lr, ly = (headH - 4) / 2;
+          c.save();
+          c.beginPath(); c.arc(lx, ly, lr, 0, Math.PI * 2); c.clip();
+          c.drawImage(logo, lx - lr, ly - lr, lr * 2, lr * 2);
+          c.restore();
+          c.beginPath(); c.arc(lx, ly, lr, 0, Math.PI * 2);
+          c.lineWidth = 2.5; c.strokeStyle = "#D8C7A0"; c.stroke();
+        }
+        c.textAlign = "left";
+
+        // 3. Map Area (offset by headH)
+        c.save();
+        c.translate(0, headH);
+        c.beginPath(); c.rect(0, 0, W, H); c.clip();
+        c.drawImage(img, 0, 0, W, H);
+
+        // Subtle ATG watermark in center of map
+        if (logo) {
+          const wmSize = Math.min(W, H) * 0.34;
+          c.save();
+          c.globalAlpha = 0.08;
+          c.beginPath(); c.arc(W / 2, H / 2, wmSize / 2, 0, Math.PI * 2); c.clip();
+          c.drawImage(logo, (W - wmSize) / 2, (H - wmSize) / 2, wmSize, wmSize);
+          c.restore();
+        }
+
+        // Visible Map Markers (Objectives & Monsters)
+        const visibleMarkers = MAP_MARKERS.filter(m => isMonsterMarker(m) ? state.showMonsters : state.showPins);
+        const pinSize = Math.max(30, Math.round(W * 0.028));
+        for (const m of visibleMarkers) {
+          const st = getMarkerStatus(m);
+          if (st.state === "vanished") continue;
+          const mx = (m.x / 100) * W, my = (m.y / 100) * H;
+          const icoSrc = (m.id === "caesar" && state.simTime >= 900) ? ICO("caesar_slayer") : m.icon;
+          const ico = await loadImg(icoSrc);
+          if (ico) {
+            c.save();
+            if (st.state === "gone") c.globalAlpha = 0.25;
+            else if (st.state === "dead" || st.state === "waiting") c.filter = "grayscale(100%) brightness(45%)";
+            c.drawImage(ico, mx - pinSize / 2, my - pinSize / 2, pinSize, pinSize);
+            c.restore();
+          }
+          if (st.state === "dead" || st.state === "waiting") {
+            const cdTxt = fmtClock(st.rem);
+            c.save();
+            c.font = `900 11px ${F}`;
+            const tw = c.measureText(cdTxt).width + 10;
+            c.fillStyle = "rgba(10,10,14,0.92)";
+            c.strokeStyle = "rgba(255,225,90,0.8)";
+            c.lineWidth = 1.5;
+            c.beginPath();
+            c.roundRect(mx - tw / 2, my - 9, tw, 18, 5);
+            c.fill(); c.stroke();
+            c.fillStyle = "#FFE15A";
+            c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillText(cdTxt, mx, my + 0.5);
+            c.restore();
+          }
+        }
+
+        // Tactical Drawings (pen, arrows, circles)
+        for (const s of state.strokes) drawStroke(c, s, W, H);
+
+        // Hero Tokens
+        for (const tk of state.tokens) {
+          const h = state.heroMap[tk.slug]; if (!h) continue;
+          const cx = tk.x * W, cy = tk.y * H, r = Math.max(16, W * 0.015);
+          const av = await loadImg(`./${h.avatar}`);
+          c.save();
+          c.shadowColor = "rgba(0,0,0,0.85)"; c.shadowBlur = 10; c.shadowOffsetY = 3;
+          c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
+          c.fillStyle = "#111"; c.fill();
+          c.restore();
+
+          c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
+          if (av) c.drawImage(av, cx - r, cy - r, r * 2, r * 2);
+          c.restore();
+
+          c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
+          c.lineWidth = 3; c.strokeStyle = tk.side === "blue" ? "#38bdf8" : "#f87171"; c.stroke();
+
+          if (tk.lane) {
+            c.save();
+            c.font = `900 9.5px ${F}`;
+            const lw = c.measureText(tk.lane).width + 10;
+            const ly = cy + r - 1;
+            c.fillStyle = "#111"; c.strokeStyle = "#444"; c.lineWidth = 1;
+            c.beginPath(); c.roundRect(cx - lw / 2, ly - 6, lw, 13, 4); c.fill(); c.stroke();
+            c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle";
+            c.fillText(tk.lane, cx, ly + 1);
+            c.restore();
+          }
+        }
+        c.restore();
+
+        // 4. ATG Footer Bar (matching Tier List)
+        const fy = headH + H;
+        c.fillStyle = "#111111";
+        c.fillRect(0, fy, W, footH);
+        c.fillStyle = "#2c2c2c";
+        c.fillRect(0, fy, W, 1.5);
+
+        let fx = 24;
+        if (logo) {
+          const fr = 12, flx = fx + fr, fly = fy + footH / 2;
+          c.save();
+          c.beginPath(); c.arc(flx, fly, fr, 0, Math.PI * 2); c.clip();
+          c.drawImage(logo, flx - fr, fly - fr, fr * 2, fr * 2);
+          c.restore();
+          fx += fr * 2 + 10;
+        }
+        c.textAlign = "left"; c.textBaseline = "middle";
+        c.font = `700 13px ${F}`;
+        c.fillStyle = "#D8C7A0";
+        c.fillText("fb.com/aovtacticsguides · TikTok @aov.tactics.guides", fx, fy + footH / 2 + 1);
+
+        const now = new Date();
+        const dateStr = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+        c.textAlign = "right";
+        c.font = `700 12.5px ${F}`;
+        c.fillStyle = "#9a9a9a";
+        c.fillText(`ATG TOOLS · ${dateStr}`, W - 24, fy + footH / 2 + 1);
+
+        // Outer frame hairline border
+        c.strokeStyle = "#333333";
+        c.lineWidth = 2;
+        c.strokeRect(1, 1, W - 2, totalH - 2);
+
+        const a = document.createElement("a");
+        a.download = `atg-map-${Date.now()}.png`;
+        a.href = out.toDataURL("image/png");
+        a.click();
+        showToast("Đã xuất ảnh bản đồ khung ATG PNG!");
+      } finally {
+        if (btn) btn.disabled = false;
       }
-      c.fillStyle = "rgba(0,0,0,0.65)"; c.fillRect(W - 310, H - 38, 296, 28);
-      c.fillStyle = "#FFE15A"; c.font = "900 15px sans-serif"; c.fillText("ATG TOOLS · Interactive Map", W - 296, H - 19);
-      const a = document.createElement("a"); a.download = `atg-map-${Date.now()}.png`; a.href = out.toDataURL("image/png"); a.click();
-      showToast("Đã xuất ảnh bản đồ PNG!");
     }
 
     /* ==================== EVENT BINDINGS ==================== */
