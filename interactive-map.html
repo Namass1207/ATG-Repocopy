@@ -67,6 +67,17 @@
     .im-tbtn--kill.active{background:#ef4444;color:#fff;border-color:#ef4444}
     .im-swatch{width:19px;height:19px;border-radius:999px;border:2px solid #333;cursor:pointer;padding:0}
     .im-swatch.active{border-color:#fff;box-shadow:0 0 0 2px var(--yellow)}
+    .im-zoom-box{
+      display:inline-flex;align-items:center;background:#1d1d1d;border:1px solid #333;
+      border-radius:8px;padding:0 6px;height:28px;color:var(--ink);font-size:11.5px;font-weight:800;
+    }
+    .im-zoom-box:focus-within{border-color:var(--yellow);background:#231f14}
+    .im-zoom-inp{
+      width:36px;background:transparent;border:0;color:var(--yellow);font:inherit;
+      font-weight:900;text-align:right;outline:none;padding:0 2px 0 0;
+      -moz-appearance:textfield;
+    }
+    .im-zoom-inp::-webkit-outer-spin-button,.im-zoom-inp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 
     /* Real-time Simulation Clock Bar */
     .sim-bar{
@@ -430,7 +441,9 @@
             <button type="button" class="im-tbtn" id="btnUndo" title="Hoàn tác nét vẽ">↩️</button>
             <button type="button" class="im-tbtn" id="btnClearDraw" title="Xóa toàn bộ nét vẽ">🧹</button>
             <button type="button" class="im-tbtn" id="btnZoomOut" title="Thu nhỏ bản đồ (tối thiểu 85%)">➖</button>
-            <button type="button" class="im-tbtn" id="btnZoomReset" title="Về 100%">100%</button>
+            <label class="im-zoom-box" title="Nhập tỉ lệ % (85–280) rồi nhấn Enter · Nhấp đúp để về 100%">
+              <input type="number" id="inpZoomPct" class="im-zoom-inp" value="100" min="85" max="280" step="5"><span>%</span>
+            </label>
             <button type="button" class="im-tbtn" id="btnZoomIn" title="Phóng to bản đồ (tới 280%)">➕</button>
             <button type="button" class="im-tbtn active" id="btnExportPng">📸 PNG</button>
           </div>
@@ -709,7 +722,8 @@
       state.panX = Math.max(-maxX, Math.min(maxX, state.panX));
       state.panY = Math.max(-maxY, Math.min(maxY, state.panY));
       camera.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
-      document.getElementById("btnZoomReset").textContent = `${Math.round(state.zoom * 100)}%`;
+      const zInp = document.getElementById("inpZoomPct");
+      if (zInp && document.activeElement !== zInp) zInp.value = Math.round(state.zoom * 100);
     }
 
     function setZoom(nextZoom, instant = false) {
@@ -1269,9 +1283,18 @@
     });
     document.getElementById("btnUndo").addEventListener("click", () => { state.strokes.pop(); activeShapeIdx = -1; redrawCanvas(); });
     document.getElementById("btnClearDraw").addEventListener("click", () => { state.strokes = []; activeShapeIdx = -1; redrawCanvas(); });
-    document.getElementById("btnZoomIn").addEventListener("click", () => setZoom(state.zoom + 0.25));
-    document.getElementById("btnZoomOut").addEventListener("click", () => setZoom(state.zoom - 0.25));
-    document.getElementById("btnZoomReset").addEventListener("click", () => setZoom(1));
+    document.getElementById("btnZoomIn").addEventListener("click", () => setZoom(state.zoom + 0.15));
+    document.getElementById("btnZoomOut").addEventListener("click", () => setZoom(state.zoom - 0.15));
+    const zoomInp = document.getElementById("inpZoomPct");
+    const applyTypedZoom = () => {
+      const val = parseFloat(zoomInp.value);
+      if (isFinite(val)) setZoom(val / 100);
+      zoomInp.value = Math.round(state.zoom * 100);
+    };
+    zoomInp.addEventListener("change", applyTypedZoom);
+    zoomInp.addEventListener("keydown", e => { if (e.key === "Enter") { applyTypedZoom(); zoomInp.blur(); } });
+    zoomInp.addEventListener("focus", () => zoomInp.select());
+    zoomInp.addEventListener("dblclick", () => { setZoom(1); zoomInp.value = 100; });
     document.getElementById("btnExportPng").addEventListener("click", exportPng);
 
     // Simulation Clock Controls
