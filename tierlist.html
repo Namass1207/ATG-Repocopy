@@ -229,6 +229,26 @@ body.exporting .rctl{display:none}
   #rows.lanes .cells .drop{padding:3px;gap:3px}
   .seg button{padding:5px 8px;font-size:12px}
 }
+/* ===== Mobile toolbar + kho tuong gon (Claude, 04/12/2026) =====
+   Hang 1: Tuong/Trang bi + Hien ten · Hang 2: Theo hang/Chia theo duong · Hang 3: 4 nut cong cu.
+   Kho tuong thap hon (36vh), luoi anh chia deu chieu ngang. */
+@media (max-width:640px){
+  .bar{display:grid;grid-template-columns:1fr auto;gap:8px;margin:6px 0 10px;align-items:center}
+  .bar .tabs{justify-self:start}
+  .bar .tabs button{padding:7px 14px;font-size:13.5px}
+  .bar .toggle{grid-column:2;grid-row:1;justify-self:end;font-size:12.5px;padding:0}
+  .bar .seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+  .bar .seg button{padding:7px 6px;font-size:12.5px}
+  .bar .tools{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+  .bar .tools .btn{padding:8px 4px;font-size:12px;line-height:1.15;white-space:normal;min-height:38px}
+  .pool{max-height:36vh;padding:8px 10px}
+  .pool-top{gap:6px 10px;margin-bottom:6px}
+  .pool-top h2{font-size:13.5px}
+  .pool-top .count{font-size:11.5px}
+  .pool-top .toggle{margin-left:auto;font-size:12px;padding:0}
+  .search{padding:7px 10px;font-size:13px}
+  #poolGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile),1fr));justify-items:center;gap:6px 4px;padding:4px 0}
+}
 /* export: fixed wide desktop layout regardless of screen (must come last) */
 #board.export-wide{width:1000px!important;max-width:none!important}
 #board.export-wide.export-lanes{width:1280px!important}

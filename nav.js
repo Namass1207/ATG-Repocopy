@@ -133,6 +133,14 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") setOpen(false);
     });
+    // Link Facebook/TikTok cua header.top -> cuoi menu ☰ (header bi an tren dien thoai)
+    const social = document.querySelector("header.top .social");
+    if (social && !navLinks.querySelector(".atg-nav__social")) {
+      const box = document.createElement("div");
+      box.className = "atg-nav__social";
+      social.querySelectorAll("a").forEach((a) => box.appendChild(a.cloneNode(true)));
+      navLinks.appendChild(box);
+    }
     window.matchMedia("(min-width: 821px)").addEventListener("change", (m) => {
       if (m.matches) setOpen(false);
     });

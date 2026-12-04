@@ -388,3 +388,57 @@
     overflow: hidden;
   }
 }
+
+/* ===== Mobile page header (<=640px): thu gon header.top tren moi trang (Claude, 04/12/2026) =====
+   Logo, slogan va link Facebook/TikTok an di; link mang xa hoi chuyen vao menu ☰ (nav.js). */
+.atg-nav__social {
+  display: none;
+}
+@media (max-width: 640px) {
+  html body header.top {
+    padding: 4px 0 10px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  html body header.top > img,
+  html body header.top .brand p,
+  html body header.top .social {
+    display: none;
+  }
+  html body header.top .brand h1 {
+    font-size: 22px;
+  }
+  .atg-nav__social {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid #2a2a2a;
+  }
+  .atg-nav__social a {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid #343434;
+    border-radius: 10px;
+    background: #1c1c1c;
+    color: #f4f0e6;
+    text-decoration: none;
+    font-family: BVP, system-ui, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .atg-nav__social svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+}
