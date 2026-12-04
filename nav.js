@@ -93,6 +93,50 @@
     });
     navInner.appendChild(langBtn);
   }
+
+  // Mobile (<=820px): ten trang hien tai + nut hamburger mo/dong menu (Claude, 04/12/2026)
+  const navEl = document.querySelector(".atg-nav");
+  const navLinks = document.querySelector(".atg-nav__links");
+  if (navEl && navInner && navLinks && !navInner.querySelector(".atg-nav__burger")) {
+    const activeEl =
+      navLinks.querySelector(".atg-nav__menu a.active") ||
+      navLinks.querySelector(".atg-nav__link.active .atg-nav__dev-main") ||
+      navLinks.querySelector(".atg-nav__link.active");
+    const current = document.createElement("span");
+    current.className = "atg-nav__current";
+    current.textContent = activeEl ? activeEl.textContent.replace(/[▾]/g, "").trim() : "";
+    navInner.querySelector(".atg-nav__brand")?.after(current);
+
+    const burger = document.createElement("button");
+    burger.type = "button";
+    burger.className = "atg-nav__burger";
+    burger.setAttribute("aria-label", "Menu");
+    burger.setAttribute("aria-expanded", "false");
+    burger.innerHTML = "<i></i><i></i><i></i>";
+    navInner.appendChild(burger);
+
+    const setOpen = (open) => {
+      navEl.classList.toggle("is-open", open);
+      document.body.classList.toggle("atg-nav-lock", open);
+      burger.setAttribute("aria-expanded", String(open));
+    };
+    burger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setOpen(!navEl.classList.contains("is-open"));
+    });
+    navLinks.addEventListener("click", (e) => {
+      if (e.target.closest("a[href]")) setOpen(false);
+    });
+    document.addEventListener("click", (e) => {
+      if (navEl.classList.contains("is-open") && !e.target.closest(".atg-nav")) setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setOpen(false);
+    });
+    window.matchMedia("(min-width: 821px)").addEventListener("change", (m) => {
+      if (m.matches) setOpen(false);
+    });
+  }
   applyNavLang();
   loadSharedFooter();
 
