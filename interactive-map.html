@@ -38,7 +38,8 @@
       border-color:rgba(255,225,90,.55);color:var(--yellow);
       box-shadow:0 0 18px rgba(255,225,90,.12);
     }
-    .bk-tab__ico{font-size:16px;width:20px;text-align:center}
+    .bk-tab__ico{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px}
+    .bk-tab__ico svg{width:20px;height:20px}
     .bk-nav__hint{
       margin-top:auto;padding:9px 10px;border-radius:10px;background:#141414;border:1px dashed #2e2e2e;
       font-size:11.5px;color:var(--muted);line-height:1.48;font-weight:600;
@@ -413,9 +414,9 @@
       <!-- LEFT: 3-TAB ENCYCLOPEDIA NAV + INTEGRATED HERO PICKER -->
       <aside class="bk-nav">
         <div class="bk-nav__title">Bách khoa chiến trường</div>
-        <button type="button" class="bk-tab active" data-mode="map"><span class="bk-tab__ico">🗺️</span><span>Bản đồ &amp; Chiến thuật</span></button>
-        <button type="button" class="bk-tab" data-mode="lanes"><span class="bk-tab__ico">🛣️</span><span>Đường</span></button>
-        <button type="button" class="bk-tab" data-mode="rhythm"><span class="bk-tab__ico">⏱️</span><span>Nhịp điệu</span></button>
+        <button type="button" class="bk-tab active" data-mode="map"><span class="bk-tab__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span>Bản đồ &amp; Chiến thuật</span></button>
+        <button type="button" class="bk-tab" data-mode="lanes"><span class="bk-tab__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M6.5 17.5l11-11"/><path d="M6.5 14V6.5H14"/><path d="M10 17.5h7.5V10"/></svg></span><span>Đường</span></button>
+        <button type="button" class="bk-tab" data-mode="rhythm"><span class="bk-tab__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg></span><span>Nhịp điệu</span></button>
 
         <!-- Integrated Hero Picker (active in Bản đồ & Chiến thuật) -->
         <div class="bk-tactics-tray" id="tacticsTray">
