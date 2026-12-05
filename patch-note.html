@@ -136,6 +136,9 @@
     .ge-rates__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
     .ge-rate{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid #2a2a2a;font-size:13px;font-weight:700;color:var(--ink)}
     .ge-rate b{color:var(--yellow);font-weight:900}
+    .ge-rate small{display:block;font-size:10.5px;font-weight:600;color:#7d786d;margin-top:1px}
+    .ge-rate .v{white-space:nowrap;text-align:right}
+    .ge-rate .v s{color:#7d786d;font-weight:700;margin-right:6px;font-size:12px}
     .ge-tbl{display:flex;flex-direction:column;gap:6px}
     .ge-row{display:grid;grid-template-columns:minmax(0,1.6fr) 130px 70px 70px minmax(0,1.3fr);align-items:center;gap:10px;background:#1b1b1b;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
     .ge-row.head{background:transparent;border:0;padding:0 12px;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
@@ -271,6 +274,7 @@
       heroIcons: {},
       equips: [],
       goldRows: null,
+      geNew: null,
     };
 
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -386,16 +390,17 @@
 
 
     // ===== Hieu qua vang truoc/sau patch (Claude, 05/12/2026) =====
-    // Cung bang gia chi so voi trang gold-efficiency.html. Chi so cu lay tu data/equipments.json,
-    // so "cu" ghi trong patch duoc uu tien neu khac. Noi tai khong tinh.
-    const GE_RATE = { attackDamage: 12.5, abilityPower: 7.5, attackSpeed: 29, criticalRate: 37.5, physicalLifesteal: 35.625, magicLifesteal: 25, cooldownReduction: 60, maxHp: 1, physicalArmor: 2.44444, magicArmor: 2.44444, manaRegen: 12, hpRegen: 4.66666, maxMana: 0.733333 };
+    // Gia tri 1 don vi chi so = gia do cap 1 / chi so cua no. Cu: bang cua trang gold-efficiency.html.
+    // Moi: tinh lai tu do cap 1 sau patch (chi so khong doi lay tu data/equipments.json, doi thi lay tu patch).
+    // Chi so khong co do cap 1 nao ban rieng thi giu so cu. Noi tai khong tinh.
+    const GE_STATS = [["attackDamage", "Công vật lý"], ["abilityPower", "Công phép"], ["attackSpeed", "Tốc đánh (%)"], ["criticalRate", "Tỉ lệ chí mạng (%)"], ["physicalLifesteal", "Hút máu (%)"], ["magicLifesteal", "Hút máu phép (%)"], ["cooldownReduction", "Hồi chiêu (%)"], ["maxHp", "Máu"], ["msPct", "% Tốc chạy"], ["physicalArmor", "Giáp"], ["magicArmor", "Kháng phép"], ["msFlat", "Tốc chạy (flat)"], ["manaRegen", "Hồi năng lượng / 5s"], ["hpRegen", "Hồi máu / 5s"], ["maxMana", "Năng lượng"]];
+    const GE_RATE_OLD = { attackDamage: 12.5, abilityPower: 7.5, attackSpeed: 29, criticalRate: 37.5, physicalLifesteal: 35.625, magicLifesteal: 25, cooldownReduction: 60, maxHp: 1, msPct: 60, physicalArmor: 2.44444, magicArmor: 2.44444, msFlat: 8.3333, manaRegen: 12, hpRegen: 4.66666, maxMana: 0.733333 };
     const GE_LABELS = [["hút máu phép", "magicLifesteal"], ["giảm hồi chiêu", "cooldownReduction"], ["hồi năng lượng", "manaRegen"], ["hồi máu", "hpRegen"], ["năng lượng", "maxMana"], ["máu tối đa", "maxHp"], ["máu", "maxHp"], ["công vật lý", "attackDamage"], ["công phép", "abilityPower"], ["tốc đánh", "attackSpeed"], ["chí mạng", "criticalRate"], ["hút máu", "physicalLifesteal"], ["giáp phép", "magicArmor"], ["giáp", "physicalArmor"], ["tốc chạy", "movementSpeed"]];
-    const GE_TABLE = [["Công vật lý", "12,5"], ["Công phép", "7,5"], ["Tốc đánh (%)", "29"], ["Tỉ lệ chí mạng (%)", "37,5"], ["Hút máu (%)", "35,625"], ["Hút máu phép (%)", "25"], ["Hồi chiêu (%)", "60"], ["Máu", "1"], ["% Tốc chạy", "60"], ["Giáp", "2,44444"], ["Kháng phép", "2,44444"], ["Tốc chạy (flat)", "8,3333"], ["Hồi năng lượng / 5s", "12"], ["Hồi máu / 5s", "4,66666"], ["Năng lượng", "0,733333"]];
     const geKey = t => (GE_LABELS.find(([l]) => l === t.trim().toLowerCase()) || [])[1];
     const geNum = t => parseFloat(String(t).replace(",", "."));
-    const geGold = st => Object.entries(st).reduce((sum, [k, v]) => {
-      if (!v) return sum;
-      const r = k === "movementSpeed" ? (v <= 20 ? 60 : 8.3333) : GE_RATE[k];
+    const geRateKey = (k, v) => k === "movementSpeed" ? (v <= 20 ? "msPct" : "msFlat") : k;
+    const geGold = (st, rates) => Object.entries(st).reduce((sum, [k, v]) => {
+      const r = v ? rates[geRateKey(k, v)] : 0;
       return sum + (r ? v * r : 0);
     }, 0);
 
@@ -420,29 +425,61 @@
       return out;
     }
 
+    // Chi so + gia cu/moi cua 1 trang bi sau khi ap dong patch (entry co the null = khong doi)
+    function applyPatch(base, entry) {
+      const p = entry ? parsePatchStats(entry.detail) : { oldSet: {}, newSet: {}, add: {}, del: {}, oldPrice: null, newPrice: null, passive: false };
+      const isNew = entry?.type === "Mới";
+      const oldStats = { ...(isNew ? {} : base?.stats || {}) };
+      Object.assign(oldStats, p.oldSet);
+      for (const [k, v] of Object.entries(p.del)) oldStats[k] = v;
+      const newStats = { ...oldStats, ...p.newSet };
+      for (const k of Object.keys(p.del)) delete newStats[k];
+      for (const [k, v] of Object.entries(p.add)) newStats[k] = (isNew ? 0 : newStats[k] || 0) + v;
+      const oldPrice = isNew ? null : p.oldPrice ?? base?.price ?? null;
+      const newPrice = p.newPrice ?? oldPrice;
+      return { isNew, oldStats, newStats, oldPrice, newPrice, passive: p.passive };
+    }
+
+    // Gia 1 don vi chi so sau patch, tinh tu do cap 1 chi co dung 1 chi so
+    function computeNewRates() {
+      const entryByName = {};
+      for (const e of ENTRIES) if (e.group.startsWith("Cấp ")) entryByName[norm(e.name)] = e;
+      const cands = [];
+      for (const it of state.equips) {
+        if (it.level !== "Cấp 1") continue;
+        const e = entryByName[norm(it.name_vi || it.name)];
+        if (e && (e.type === "Xóa" || !e.group.startsWith("Cấp 1"))) continue; // bi xoa hoac len cap 2
+        cands.push([it.name_vi || it.name, applyPatch(it, e)]);
+      }
+      for (const e of ENTRIES) if (e.group.startsWith("Cấp 1") && e.type === "Mới") cands.push([e.name, applyPatch(null, e)]);
+      const rates = { ...GE_RATE_OLD }, src = {};
+      for (const [name, r] of cands) {
+        const st = Object.entries(r.newStats).filter(([, v]) => v);
+        if (st.length !== 1 || !r.newPrice) continue;
+        const [k, v] = st[0];
+        const rk = geRateKey(k, v);
+        if (src[rk]) continue;
+        rates[rk] = r.newPrice / v;
+        src[rk] = { name, price: r.newPrice, val: v, pct: !["attackDamage", "abilityPower", "maxHp", "physicalArmor", "magicArmor", "maxMana", "manaRegen", "hpRegen", "msFlat"].includes(rk) };
+      }
+      return { rates, src };
+    }
+
     function buildGoldRows() {
       const byName = {};
       for (const it of state.equips) for (const k of [it.name, it.name_vi, it.name_en, it.slug]) if (k) byName[norm(k)] = it;
+      state.geNew = computeNewRates();
       const rows = [];
       for (const e of ENTRIES) {
         if (!e.group.startsWith("Cấp ") || e.type === "Xóa") continue;
-        const p = parsePatchStats(e.detail);
-        const isNew = e.type === "Mới";
-        const base = isNew ? null : byName[norm(e.name)];
-        if (!isNew && !base) continue;
-        const oldStats = { ...(base?.stats || {}) };
-        Object.assign(oldStats, p.oldSet);
-        for (const [k, v] of Object.entries(p.del)) oldStats[k] = v;
-        const newStats = { ...oldStats, ...p.newSet };
-        for (const k of Object.keys(p.del)) delete newStats[k];
-        for (const [k, v] of Object.entries(p.add)) newStats[k] = (isNew ? 0 : newStats[k] || 0) + v;
-        const oldPrice = isNew ? null : p.oldPrice ?? base.price;
-        const newPrice = p.newPrice ?? oldPrice;
-        if (!newPrice) continue;
-        const effNew = geGold(newStats) / newPrice * 100;
-        const effOld = isNew ? null : geGold(oldStats) / oldPrice * 100;
-        if (!isNew && Math.abs(effNew - effOld) < 0.05) continue;
-        rows.push({ e, isNew, oldPrice, newPrice, effOld, effNew, delta: isNew ? null : effNew - effOld, passive: p.passive, tier: e.group.split("–")[0].trim() });
+        const base = byName[norm(e.name)];
+        if (e.type !== "Mới" && !base) continue;
+        const r = applyPatch(base, e);
+        if (!r.newPrice) continue;
+        const effNew = geGold(r.newStats, state.geNew.rates) / r.newPrice * 100;
+        const effOld = r.isNew ? null : geGold(r.oldStats, GE_RATE_OLD) / r.oldPrice * 100;
+        if (!r.isNew && Math.abs(effNew - effOld) < 0.05) continue;
+        rows.push({ e, isNew: r.isNew, oldPrice: r.oldPrice, newPrice: r.newPrice, effOld, effNew, delta: r.isNew ? null : effNew - effOld, passive: r.passive, tier: e.group.split("–")[0].trim() });
       }
       return rows;
     }
@@ -474,8 +511,15 @@
       const adj = rows.filter(r => !r.isNew).sort((a, b) => b.delta - a.delta);
       const neu = rows.filter(r => r.isNew).sort((a, b) => b.effNew - a.effNew);
       const sec = (title, list) => list.length ? `<section class="pn-sec"><div class="pn-sec__head"><h2>${title}</h2><span class="pn-sec__cnt">${list.length}</span></div><div class="ge-tbl">${head}${list.map(row).join("")}</div></section>` : "";
-      wrap.innerHTML = `<div class="ge-note"><b>Hiệu quả vàng</b> = tổng giá trị chỉ số ÷ giá mua × 100%. Giá trị mỗi chỉ số lấy theo bảng ở trang <a href="./gold-efficiency.html">Hiệu Quả Vàng</a>. Chỉ số cũ lấy từ dữ liệu trang bị hiện tại, chỉ số mới áp theo Patch Note. Nội tại, kích hoạt và kháng hiệu ứng không được tính, nên đồ có dòng cam là đồ còn thay đổi ngoài chỉ số.</div>`
-        + `<div class="ge-rates"><div class="ge-rates__head"><b>Giá trị quy đổi trên mỗi 1 đơn vị chỉ số</b><span>Giá tiền / 1 đơn vị</span></div><div class="ge-rates__grid">${GE_TABLE.map(([k, v]) => `<div class="ge-rate"><span>${k}</span><b>${v}</b></div>`).join("")}</div></div>`
+      const gnum = v => String(Math.round(v * 1000) / 1000).replace(".", ",");
+      const rateCell = ([k, label]) => {
+        const nv = state.geNew.rates[k], ov = GE_RATE_OLD[k], sr = state.geNew.src[k];
+        const changed = Math.abs(nv - ov) > 0.0005;
+        const how = sr ? `${esc(sr.name)}: ${sr.price} vàng / ${gnum(sr.val)}${sr.pct ? "%" : ""}` : "Không còn đồ cấp 1 · giữ số cũ";
+        return `<div class="ge-rate"><span>${label}<small>${how}</small></span><span class="v">${changed ? `<s>${gnum(ov)}</s>` : ""}<b>${gnum(nv)}</b></span></div>`;
+      };
+      wrap.innerHTML = `<div class="ge-note"><b>Hiệu quả vàng</b> = tổng giá trị chỉ số ÷ giá mua × 100%. Giá trị 1 đơn vị chỉ số = giá đồ cấp 1 ÷ chỉ số của nó (ví dụ Dao găm 300 vàng / 10% tốc đánh = 30 vàng mỗi 1%). Bản cũ dùng giá đồ cấp 1 trước patch, bản mới dùng giá và chỉ số sau patch: chỉ số không đổi lấy từ dữ liệu trang bị, chỉ số đổi lấy từ Patch Note. Nội tại, kích hoạt và kháng hiệu ứng không được tính, nên đồ có dòng cam là đồ còn thay đổi ngoài chỉ số.</div>`
+        + `<div class="ge-rates"><div class="ge-rates__head"><b>Giá trị quy đổi trên mỗi 1 đơn vị chỉ số · sau patch</b><span>Giá tiền / 1 đơn vị</span></div><div class="ge-rates__grid">${GE_STATS.map(rateCell).join("")}</div></div>`
         + (sec("Đồ điều chỉnh · xếp theo mức thay đổi", adj) + sec("Đồ mới", neu) || `<div class="pn-item" style="padding:28px;text-align:center;color:var(--muted);font-weight:700">Không tìm thấy trang bị khớp.</div>`);
     }
 
