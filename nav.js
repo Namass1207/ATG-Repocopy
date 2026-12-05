@@ -83,7 +83,7 @@
 
   // Icon Game Mechanic lay tu anh trang bi / ban do Lien Quan thay cho emoji (Claude, 05/12/2026)
   const MECH_ICONS = {
-    "mechanic.html": "./img/mechanic/attack-speed.webp",
+    "mechanic.html": "./img/mechanic/attack-speed.svg",
     "gold-efficiency.html": "./img/mechanic/gold.webp",
     "magic-lifesteal.html": "./img/mechanic/magic-lifesteal.webp",
     "interactive-map.html": "./img/mechanic/map.webp",

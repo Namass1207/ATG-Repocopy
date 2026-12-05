@@ -685,3 +685,6 @@ a.btn.atg-mech-btn { display: inline-flex; align-items: center; gap: 8px; }
 a.btn.primary .atg-mech-ico { border-color: rgba(0,0,0,.35); }
 .atg-mech-ico[src*="gold.webp"] { border: 0; box-shadow: none; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 .atg-nav__mi-ico img[src*="gold.webp"] { object-fit: contain; padding: 2px; }
+.atg-mech-ico[src$=".svg"] { border: 0; box-shadow: none; border-radius: 0; object-fit: contain; }
+a.btn.primary .atg-mech-ico[src$=".svg"] { filter: brightness(0); }
+.atg-nav__mi-ico img[src$=".svg"] { object-fit: contain; padding: 5px; }

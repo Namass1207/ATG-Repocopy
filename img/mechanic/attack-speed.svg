@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <g fill="#FFE9A8">
+    <path d="M14 30h92l-20 24H14a12 12 0 0 1 0-24z"/>
+    <path d="M14 80h66l-20 24H14a12 12 0 0 1 0-24z"/>
+    <path d="M14 130h42l-20 24H14a12 12 0 0 1 0-24z"/>
+    <g transform="translate(126 132) rotate(45) scale(.85)">
+      <path fill-rule="evenodd" d="M0-150 30-112V24H-30V-112Z M-5-102V12H5V-102Z"/>
+      <rect x="-52" y="26" width="104" height="22" rx="8"/>
+      <rect x="-11" y="46" width="22" height="46" rx="4"/>
+      <rect x="-26" y="88" width="52" height="20" rx="7"/>
+    </g>
+  </g>
+</svg>
