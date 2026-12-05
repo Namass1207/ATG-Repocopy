@@ -120,10 +120,22 @@
       .pn-banner{padding:12px 14px}
       .pn-stats{gap:4px 14px}
     }
+    .pn-pill svg{width:15px;height:15px;flex:0 0 15px}
+    .pn-grid--notes{align-items:start}
+    .pn-notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+    .pn-notes li{position:relative;padding-left:14px;font-size:13px;font-weight:500;line-height:1.5;color:#d9d4c8}
+    .pn-notes li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.8}
     /* Hieu qua vang sau patch (Claude, 05/12/2026) */
     .ge-note{background:#1b1b1b;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.55}
     .ge-note b{color:var(--yellow)}
     .ge-note a{color:var(--gold)}
+    .ge-rates{background:#1b1b1b;border:1px solid var(--line);border-top:3px solid var(--yellow);border-radius:12px;margin-bottom:14px;overflow:hidden}
+    .ge-rates__head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#222;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.4px}
+    .ge-rates__head b{color:var(--ink)}
+    .ge-rates__head span{color:var(--gold)}
+    .ge-rates__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+    .ge-rate{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid #2a2a2a;font-size:13px;font-weight:700;color:var(--ink)}
+    .ge-rate b{color:var(--yellow);font-weight:900}
     .ge-tbl{display:flex;flex-direction:column;gap:6px}
     .ge-row{display:grid;grid-template-columns:minmax(0,1.6fr) 130px 70px 70px minmax(0,1.3fr);align-items:center;gap:10px;background:#1b1b1b;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
     .ge-row.head{background:transparent;border:0;padding:0 12px;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
@@ -232,12 +244,12 @@
 
     const CATS = [
       { id: "ALL", label: "Tất cả" },
-      { id: "items", label: "⚔️ Trang bị", test: isItemGroup },
-      { id: "heroes", label: "🎯 Cơ chế tướng", test: g => g === "Cơ chế đòn đánh tướng" },
-      { id: "mana", label: "💧 Năng lượng", test: g => g === "Năng lượng" },
-      { id: "system", label: "⚙️ Hệ thống", test: g => g === "Hệ thống / trải nghiệm" },
-      { id: "bugs", label: "🛠️ Sửa lỗi", test: g => g === "Sửa lỗi" },
-      { id: "gold", label: "💰 Hiệu quả vàng", gold: true },
+      { id: "items", label: "Trang bị", test: isItemGroup, ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6M16 16l4 4M19 21l2-2"/></svg>' },
+      { id: "heroes", label: "Cơ chế tướng", test: g => g === "Cơ chế đòn đánh tướng", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>' },
+      { id: "mana", label: "Năng lượng", test: g => g === "Năng lượng", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>' },
+      { id: "system", label: "Hệ thống", test: g => g === "Hệ thống / trải nghiệm", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>' },
+      { id: "bugs", label: "Sửa lỗi", test: g => g === "Sửa lỗi", ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>' },
+      { id: "gold", label: "Hiệu quả vàng", gold: true, ico: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>' },
     ];
 
     const TYPE_FILTERS = [
@@ -351,6 +363,17 @@
         }, []);
     }
 
+    // The He thong / Sua loi: van ban thuong, moi y 1 dong co dau cham, khong ke vach (Claude, 05/12/2026)
+    const NOTE_GROUPS = new Set(["Hệ thống / trải nghiệm", "Sửa lỗi"]);
+    function formatNotes(detail) {
+      return String(detail || "")
+        .split(/;\s*|\.\s+(?=\p{Lu})/u)
+        .map(p => p.trim().replace(/\.$/, ""))
+        .filter(Boolean)
+        .map(p => `<li>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</li>`)
+        .join("");
+    }
+
     function formatRecipe(entry) {
       if (!entry.recipe) return "";
       const comps = entry.recipe.split("+").map(p => p.trim()).filter(Boolean);
@@ -367,6 +390,7 @@
     // so "cu" ghi trong patch duoc uu tien neu khac. Noi tai khong tinh.
     const GE_RATE = { attackDamage: 12.5, abilityPower: 7.5, attackSpeed: 29, criticalRate: 37.5, physicalLifesteal: 35.625, magicLifesteal: 25, cooldownReduction: 60, maxHp: 1, physicalArmor: 2.44444, magicArmor: 2.44444, manaRegen: 12, hpRegen: 4.66666, maxMana: 0.733333 };
     const GE_LABELS = [["hút máu phép", "magicLifesteal"], ["giảm hồi chiêu", "cooldownReduction"], ["hồi năng lượng", "manaRegen"], ["hồi máu", "hpRegen"], ["năng lượng", "maxMana"], ["máu tối đa", "maxHp"], ["máu", "maxHp"], ["công vật lý", "attackDamage"], ["công phép", "abilityPower"], ["tốc đánh", "attackSpeed"], ["chí mạng", "criticalRate"], ["hút máu", "physicalLifesteal"], ["giáp phép", "magicArmor"], ["giáp", "physicalArmor"], ["tốc chạy", "movementSpeed"]];
+    const GE_TABLE = [["Công vật lý", "12,5"], ["Công phép", "7,5"], ["Tốc đánh (%)", "29"], ["Tỉ lệ chí mạng (%)", "37,5"], ["Hút máu (%)", "35,625"], ["Hút máu phép (%)", "25"], ["Hồi chiêu (%)", "60"], ["Máu", "1"], ["% Tốc chạy", "60"], ["Giáp", "2,44444"], ["Kháng phép", "2,44444"], ["Tốc chạy (flat)", "8,3333"], ["Hồi năng lượng / 5s", "12"], ["Hồi máu / 5s", "4,66666"], ["Năng lượng", "0,733333"]];
     const geKey = t => (GE_LABELS.find(([l]) => l === t.trim().toLowerCase()) || [])[1];
     const geNum = t => parseFloat(String(t).replace(",", "."));
     const geGold = st => Object.entries(st).reduce((sum, [k, v]) => {
@@ -451,6 +475,7 @@
       const neu = rows.filter(r => r.isNew).sort((a, b) => b.effNew - a.effNew);
       const sec = (title, list) => list.length ? `<section class="pn-sec"><div class="pn-sec__head"><h2>${title}</h2><span class="pn-sec__cnt">${list.length}</span></div><div class="ge-tbl">${head}${list.map(row).join("")}</div></section>` : "";
       wrap.innerHTML = `<div class="ge-note"><b>Hiệu quả vàng</b> = tổng giá trị chỉ số ÷ giá mua × 100%. Giá trị mỗi chỉ số lấy theo bảng ở trang <a href="./gold-efficiency.html">Hiệu Quả Vàng</a>. Chỉ số cũ lấy từ dữ liệu trang bị hiện tại, chỉ số mới áp theo Patch Note. Nội tại, kích hoạt và kháng hiệu ứng không được tính, nên đồ có dòng cam là đồ còn thay đổi ngoài chỉ số.</div>`
+        + `<div class="ge-rates"><div class="ge-rates__head"><b>Giá trị quy đổi trên mỗi 1 đơn vị chỉ số</b><span>Giá tiền / 1 đơn vị</span></div><div class="ge-rates__grid">${GE_TABLE.map(([k, v]) => `<div class="ge-rate"><span>${k}</span><b>${v}</b></div>`).join("")}</div></div>`
         + (sec("Đồ điều chỉnh · xếp theo mức thay đổi", adj) + sec("Đồ mới", neu) || `<div class="pn-item" style="padding:28px;text-align:center;color:var(--muted);font-weight:700">Không tìm thấy trang bị khớp.</div>`);
     }
 
@@ -470,7 +495,7 @@
     function renderFilters() {
       document.getElementById("pnCatPills").innerHTML = CATS.map(c => {
         const n = c.gold ? (state.goldRows ? state.goldRows.length : "…") : c.test ? ENTRIES.filter(e => c.test(e.group)).length : ENTRIES.length;
-        return `<button type="button" class="pn-pill${state.cat === c.id ? " active" : ""}" data-cat="${c.id}">${c.label} <i>${n}</i></button>`;
+        return `<button type="button" class="pn-pill${state.cat === c.id ? " active" : ""}" data-cat="${c.id}">${c.ico || ""}${c.label} <i>${n}</i></button>`;
       }).join("");
       document.querySelectorAll("#pnCatPills button").forEach(b => b.addEventListener("click", () => {
         state.cat = b.dataset.cat;
@@ -518,10 +543,10 @@
             <h2>${esc(grpName)}</h2>
             <span class="pn-sec__cnt">${list.length}</span>
           </div>
-          <div class="pn-grid">
+          <div class="pn-grid${NOTE_GROUPS.has(grpName) ? " pn-grid--notes" : ""}">
             ${list.map(e => {
               const [itemCls, tagCls] = getTagStyle(e.type);
-              const lines = splitDetail(e.detail).map(formatChangeLine).join("");
+              const lines = NOTE_GROUPS.has(e.group) ? formatNotes(e.detail) : splitDetail(e.detail).map(formatChangeLine).join("");
               return `
                 <article class="pn-item ${itemCls}">
                   <div class="pn-item__top">
@@ -529,7 +554,7 @@
                     <div class="pn-item__name">${esc(e.name)}</div>
                     <span class="pn-tag ${tagCls}">${esc(e.type)}</span>
                   </div>
-                  <ul class="pn-chg">${lines}</ul>
+                  <ul class="${NOTE_GROUPS.has(e.group) ? "pn-notes" : "pn-chg"}">${lines}</ul>
                   ${formatRecipe(e)}
                 </article>
               `;
