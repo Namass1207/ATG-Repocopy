@@ -1,67 +1,133 @@
-/* Unified ATG Tools Top Navigation Bar (shared by Build Maker, Tier List Maker & future tools) */
+/* Unified ATG Tools Top Navigation Bar - kieu gach chan (Mau A), dropdown co icon + mo ta */
 .atg-nav {
   position: sticky;
   top: 0;
   z-index: 45;
-  background: rgba(17, 17, 17, 0.94);
+  background: rgba(16, 16, 16, 0.96);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid #2e2e2e;
+  border-bottom: 1px solid #262626;
 }
 
 .atg-nav__inner {
   max-width: 1440px;
   margin: 0 auto;
   padding: 0 16px;
-  height: 52px;
+  height: 58px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 22px;
 }
 
 .atg-nav__brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   text-decoration: none;
   color: #f4f0e6;
   font-weight: 900;
-  font-size: 14px;
-  letter-spacing: 0.6px;
+  font-size: 17px;
+  letter-spacing: 0.8px;
   flex-shrink: 0;
 }
-
 .atg-nav__brand img {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   box-shadow: 0 0 0 1.5px #D8C7A0;
 }
-
-.atg-nav__brand b {
-  color: #FFE15A;
-}
+.atg-nav__brand b { color: #FFE15A; }
 
 .atg-nav__links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  align-self: stretch;
+  gap: 4px;
   overflow: visible;
   flex: 1;
 }
 
 .atg-nav__dropdown {
   position: relative;
+  display: flex;
   flex-shrink: 0;
 }
 
+.atg-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 58px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #a39d90;
+  text-decoration: none;
+  font-family: BVP, system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.16s ease;
+  flex-shrink: 0;
+}
+.atg-nav__link:hover { color: #f4f0e6; }
+.atg-nav__link.active,
+.atg-nav__dropdown:has(.atg-nav__menu a.active) > .atg-nav__link {
+  color: #FFE15A;
+  box-shadow: inset 0 -2px 0 #FFE15A;
+  font-weight: 900;
+}
+
+.atg-nav__chev {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.18s ease;
+}
+.atg-nav__dropdown:hover .atg-nav__chev,
+.atg-nav__dropdown.open .atg-nav__chev {
+  transform: rotate(180deg);
+}
+
+.atg-nav__link--soon { opacity: 0.72; }
+.atg-nav__link--soon:hover { opacity: 1; }
+.soon-tag {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #262626;
+  color: #D8C7A0;
+  border: 1px solid #3a3a3a;
+}
+
+.atg-nav__link--dev { gap: 7px; line-height: 1; }
+.atg-nav__dev-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.atg-nav__dev-sub {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 225, 90, 0.45);
+  color: #FFE15A;
+}
+
+/* Dropdown */
 .atg-nav__menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% - 4px);
   left: 0;
-  min-width: 220px;
+  min-width: 290px;
   max-width: calc(100vw - 24px);
-  background: #1d1d1d;
-  border: 1px solid #383838;
+  background: #1b1b1b;
+  border: 1px solid #333;
   border-radius: 12px;
   padding: 6px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78);
@@ -70,8 +136,7 @@
   gap: 3px;
   z-index: 90;
 }
-
-/* Invisible hover bridge so moving cursor across the 6px gap never closes the dropdown */
+/* Invisible hover bridge so moving cursor across the gap never closes the dropdown */
 .atg-nav__menu::before {
   content: "";
   position: absolute;
@@ -80,25 +145,18 @@
   right: 0;
   height: 10px;
 }
-
 @media (hover: hover) and (pointer: fine) {
-  .atg-nav__dropdown:hover .atg-nav__menu {
-    display: flex;
-  }
+  .atg-nav__dropdown:hover .atg-nav__menu { display: flex; }
 }
-
-.atg-nav__dropdown.open .atg-nav__menu {
-  display: flex;
-}
+.atg-nav__dropdown.open .atg-nav__menu { display: flex; }
 
 .atg-nav__menu a,
 .atg-nav__menu button {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 12px;
   width: 100%;
-  padding: 9px 12px;
+  padding: 9px 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -110,96 +168,35 @@
   text-align: left;
   cursor: pointer;
 }
-
 .atg-nav__menu a:hover,
-.atg-nav__menu button:hover {
-  background: #2a2a2a;
-  color: #FFE15A;
-}
+.atg-nav__menu button:hover { background: #2a2a2a; }
+.atg-nav__menu a.active { background: rgba(255, 225, 90, 0.08); }
 
-.atg-nav__menu a.active {
-  background: rgba(255, 225, 90, 0.14);
-  color: #FFE15A;
-}
-
-.atg-nav__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 13px;
-  border-radius: 9px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: #a39d90;
-  text-decoration: none;
-  font-family: BVP, system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.16s ease;
+/* Icon Game Mechanic: anh Lien Quan / SVG do nav.js chen vao */
+.atg-nav__mi-ico {
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
-}
-
-.atg-nav__link:hover {
-  color: #f4f0e6;
-  background: #1f1f1f;
-  border-color: #343434;
-}
-
-.atg-nav__link.active {
-  background: #FFE15A;
-  color: #141414;
-  border-color: #FFE15A;
-  font-weight: 900;
-}
-
-.atg-nav__link--soon {
-  opacity: 0.72;
-}
-
-.atg-nav__link--soon:hover {
-  opacity: 1;
-}
-
-.atg-nav__link--dev {
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
-  line-height: 1.05;
-  height: 36px;
-  padding: 2px 13px;
-}
-.atg-nav__dev-main {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  border-radius: 8px;
+  background: #111;
+  overflow: hidden;
 }
-.atg-nav__dev-sub {
-  font-size: 8.5px;
-  font-weight: 900;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: #FFE15A;
-  opacity: 0.88;
+.atg-nav__mi-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.atg-nav__mi-ico img[src*="gold.webp"] { object-fit: contain; padding: 2px; }
+.atg-nav__mi-ico img[src$=".svg"] { object-fit: contain; padding: 5px; }
+.atg-nav__mi-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
-.atg-nav__link.active .atg-nav__dev-sub {
-  color: #141414;
-  opacity: 0.75;
-}
-
-.soon-tag {
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: #262626;
-  color: #D8C7A0;
-  border: 1px solid #3a3a3a;
-}
+.atg-nav__mi-t { color: #f4f0e6; font-size: 13.5px; }
+.atg-nav__mi-d { color: #8a857a; font-size: 11.5px; font-weight: 500; }
+.atg-nav__menu a:hover .atg-nav__mi-t,
+.atg-nav__menu a.active .atg-nav__mi-t { color: #FFE15A; }
 
 .atg-nav__lang {
   margin-left: auto;
@@ -207,10 +204,10 @@
   align-items: center;
   gap: 4px;
   height: 32px;
-  padding: 0 11px;
+  padding: 0 12px;
   border-radius: 9px;
   border: 1px solid #3a3a3a;
-  background: #1a1a1a;
+  background: transparent;
   color: #a39d90;
   font-family: BVP, system-ui, sans-serif;
   font-size: 12px;
@@ -220,150 +217,11 @@
   flex-shrink: 0;
   transition: all 0.16s ease;
 }
-.atg-nav__lang b {
-  color: #FFE15A;
-  font-weight: 900;
-}
+.atg-nav__lang b { color: #FFE15A; font-weight: 900; }
 .atg-nav__lang:hover {
   border-color: #FFE15A;
   color: #f4f0e6;
   background: #242424;
-}
-
-/* ===== Menu kieu gach chan (Mau A) + dropdown co mo ta (Claude, 05/12/2026) ===== */
-.atg-nav {
-  background: rgba(16, 16, 16, 0.96);
-  border-bottom: 1px solid #262626;
-}
-.atg-nav__inner {
-  height: 58px;
-  gap: 22px;
-}
-.atg-nav__brand {
-  gap: 10px;
-  font-size: 17px;
-  letter-spacing: 0.8px;
-}
-.atg-nav__brand img {
-  width: 34px;
-  height: 34px;
-}
-.atg-nav__links {
-  gap: 4px;
-  align-self: stretch;
-}
-.atg-nav__link {
-  height: 58px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #a39d90;
-  font-size: 13.5px;
-  gap: 5px;
-}
-.atg-nav__link:hover {
-  color: #f4f0e6;
-  background: transparent;
-  border-color: transparent;
-}
-.atg-nav__link.active {
-  background: transparent;
-  color: #FFE15A;
-  border-color: transparent;
-  box-shadow: inset 0 -2px 0 #FFE15A;
-  font-weight: 900;
-}
-.atg-nav__dropdown:has(.atg-nav__menu a.active) > .atg-nav__link {
-  color: #FFE15A;
-  box-shadow: inset 0 -2px 0 #FFE15A;
-}
-.atg-nav__chev {
-  width: 14px;
-  height: 14px;
-  transition: transform 0.18s ease;
-}
-.atg-nav__dropdown:hover .atg-nav__chev,
-.atg-nav__dropdown.open .atg-nav__chev {
-  transform: rotate(180deg);
-}
-.atg-nav__link--dev {
-  flex-direction: row;
-  height: 58px;
-  padding: 0 12px;
-  gap: 7px;
-  line-height: 1;
-}
-.atg-nav__dev-sub {
-  font-size: 8.5px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 225, 90, 0.45);
-  color: #FFE15A;
-}
-.atg-nav__link.active .atg-nav__dev-sub {
-  color: #FFE15A;
-  opacity: 1;
-}
-.atg-nav__link--soon .soon-tag {
-  font-size: 8.5px;
-}
-.atg-nav__dropdown {
-  display: flex;
-}
-.atg-nav__menu {
-  top: calc(100% - 4px);
-  min-width: 290px;
-  padding: 6px;
-  border-radius: 12px;
-  border-color: #333;
-  background: #1b1b1b;
-}
-.atg-nav__menu a,
-.atg-nav__menu button {
-  justify-content: flex-start;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 9px 10px;
-}
-.atg-nav__mi-ico {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  background: #2a2617;
-  font-size: 16px;
-}
-.atg-nav__mi-txt {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.atg-nav__mi-t {
-  color: #f4f0e6;
-  font-size: 13.5px;
-}
-.atg-nav__mi-d {
-  color: #8a857a;
-  font-size: 11.5px;
-  font-weight: 500;
-}
-.atg-nav__menu a:hover .atg-nav__mi-t,
-.atg-nav__menu a.active .atg-nav__mi-t {
-  color: #FFE15A;
-}
-.atg-nav__menu a.active {
-  background: rgba(255, 225, 90, 0.08);
-}
-.atg-nav__lang {
-  height: 32px;
-  padding: 0 12px;
-  border-color: #3a3a3a;
-  background: transparent;
 }
 
 /* Hamburger button + current-page label (injected by nav.js, mobile only) */
@@ -602,7 +460,7 @@
   .atg-nav__dropdown { display: block; }
   .atg-nav__chev { display: none; }
   .atg-nav__menu a { padding: 6px 10px; height: auto; }
-  .atg-nav__mi-ico { width: 28px; height: 28px; font-size: 14px; }
+  .atg-nav__mi-ico { width: 28px; height: 28px; }
   .atg-nav__mi-d { display: none; }
   .atg-nav__mi-txt { justify-content: center; min-height: 28px; }
 }
@@ -677,14 +535,11 @@ html body footer.foot {
   .atg-foot__grid > :first-child { grid-column: 1 / -1; }
 }
 
-/* Icon Game Mechanic bang anh Lien Quan (Claude, 05/12/2026) */
-.atg-nav__mi-ico img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
-.atg-nav__mi-ico:has(img) { padding: 0; overflow: hidden; background: #111; }
+/* Nut tab con tren cac trang Game Mechanic (nav.js chen icon) */
 a.btn.atg-mech-btn { display: inline-flex; align-items: center; gap: 8px; }
-.atg-mech-ico { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; flex: 0 0 24px; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 1px 4px rgba(0,0,0,.5); }
-a.btn.primary .atg-mech-ico { border-color: rgba(0,0,0,.35); }
-.atg-mech-ico[src*="gold.webp"] { border: 0; box-shadow: none; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
-.atg-nav__mi-ico img[src*="gold.webp"] { object-fit: contain; padding: 2px; }
-.atg-mech-ico[src$=".svg"] { border: 0; box-shadow: none; border-radius: 0; object-fit: contain; }
+.atg-mech-ico { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.atg-mech-ico[src*="magic-lifesteal"] { border-radius: 50%; border: 0; }
+.atg-mech-ico[src*="gold.webp"],
+.atg-mech-ico[src$=".svg"] { border: 0; border-radius: 0; box-shadow: none; object-fit: contain; }
+.atg-mech-ico[src*="gold.webp"] { filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
 a.btn.primary .atg-mech-ico[src$=".svg"] { filter: brightness(0); }
-.atg-nav__mi-ico img[src$=".svg"] { object-fit: contain; padding: 5px; }

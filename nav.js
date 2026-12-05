@@ -5,22 +5,20 @@
 
   const NAV_I18N = {
     vi: {
-      bp: "⚡ Breakpoint Tốc Đánh",
-      gold: "💰 Hiệu Quả Vàng",
-      mls: "🩸 Hút Máu Phép",
-      imap: "🗺️ Interactive Map",
-      cmp: "📊 So sánh",
+      bp: "Breakpoint Tốc Đánh",
+      gold: "Hiệu Quả Vàng",
+      mls: "Hút Máu Phép",
+      imap: "Interactive Map",
       bpD: "Mốc tốc đánh cho từng tướng",
       goldD: "Giá trị chỉ số trên mỗi vàng",
       mlsD: "Cách tính hút máu phép",
       imapD: "Bản đồ chiến thuật 5v5",
     },
     en: {
-      bp: "⚡ Attack Speed Breakpoints",
-      gold: "💰 Gold Efficiency",
-      mls: "🩸 Magic Life Steal",
-      imap: "🗺️ Interactive Map",
-      cmp: "📊 Compare",
+      bp: "Attack Speed Breakpoints",
+      gold: "Gold Efficiency",
+      mls: "Magic Life Steal",
+      imap: "Interactive Map",
       bpD: "Attack speed thresholds per hero",
       goldD: "Stat value per gold",
       mlsD: "How magic life steal works",
@@ -60,8 +58,7 @@
       const hit = MENU_KEYS.find(([page]) => href.includes(page));
       if (!hit) return;
       const full = dict[hit[1]];
-      const ico = MECH_ICONS[hit[0]] ? `<img src="${MECH_ICONS[hit[0]]}" alt="" loading="lazy">` : (full.match(LEAD_EMOJI) || [""])[0].trim();
-      a.innerHTML = `<span class="atg-nav__mi-ico">${ico}</span><span class="atg-nav__mi-txt"><span class="atg-nav__mi-t">${full.replace(LEAD_EMOJI, "")}</span><small class="atg-nav__mi-d">${dict[hit[1] + "D"]}</small></span>`;
+      a.innerHTML = `<span class="atg-nav__mi-ico"><img src="${MECH_ICONS[hit[0]]}" alt="" loading="lazy"></span><span class="atg-nav__mi-txt"><span class="atg-nav__mi-t">${full}</span><small class="atg-nav__mi-d">${dict[hit[1] + "D"]}</small></span>`;
     });
     const btn = document.getElementById("atgLangBtn");
     if (btn) {
@@ -88,7 +85,7 @@
     "magic-lifesteal.html": "./img/mechanic/magic-lifesteal.webp",
     "interactive-map.html": "./img/mechanic/map.webp",
   };
-  // Nut tab con tren cac trang Game Mechanic: "⚡ Breakpoint..." -> <img> + chu
+  // Nut tab con tren cac trang Game Mechanic: "Breakpoint..." -> <img> + chu
   document.querySelectorAll("a.btn[href]").forEach((a) => {
     const page = Object.keys(MECH_ICONS).find((k) => (a.getAttribute("href") || "").replace(/^\.\//, "") === k);
     const t = a.firstChild;
@@ -135,7 +132,7 @@
       navLinks.querySelector(".atg-nav__link.active");
     const current = document.createElement("span");
     current.className = "atg-nav__current";
-    current.textContent = activeEl ? activeEl.textContent.replace(/[▾]/g, "").trim() : "";
+    current.textContent = activeEl ? activeEl.textContent.replace(/[▾]/g, "").trim().replace(LEAD_EMOJI, "") : "";
     navInner.querySelector(".atg-nav__brand")?.after(current);
 
     const burger = document.createElement("button");
