@@ -120,6 +120,38 @@
       .pn-banner{padding:12px 14px}
       .pn-stats{gap:4px 14px}
     }
+    /* Hieu qua vang sau patch (Claude, 05/12/2026) */
+    .ge-note{background:#1b1b1b;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.55}
+    .ge-note b{color:var(--yellow)}
+    .ge-note a{color:var(--gold)}
+    .ge-tbl{display:flex;flex-direction:column;gap:6px}
+    .ge-row{display:grid;grid-template-columns:minmax(0,1.6fr) 130px 70px 70px minmax(0,1.3fr);align-items:center;gap:10px;background:#1b1b1b;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+    .ge-row.head{background:transparent;border:0;padding:0 12px;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+    .ge-name{display:flex;align-items:center;gap:9px;min-width:0}
+    .ge-name img{width:34px;height:34px;border-radius:8px;flex:0 0 34px;border:1px solid #333}
+    .ge-name b{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ge-name small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+    .ge-name small.pas{color:#f5b65a}
+    .ge-price{white-space:nowrap;font-size:12.5px;font-weight:700;color:var(--muted)}
+    .ge-price s{opacity:.7}
+    .ge-pct{font-size:14px;font-weight:900;color:var(--ink);text-align:right}
+    .ge-pct.old{color:var(--muted);font-weight:700}
+    .ge-delta{display:flex;align-items:center;gap:8px}
+    .ge-delta .num{font-weight:900;font-size:13px;min-width:62px;text-align:right}
+    .ge-delta .up{color:#4ade80}.ge-delta .down{color:#f87171}.ge-delta .flat{color:var(--muted)}
+    .ge-bar{position:relative;flex:1;height:8px;background:#262626;border-radius:99px;overflow:hidden}
+    .ge-bar i{position:absolute;top:0;bottom:0;border-radius:99px}
+    .ge-bar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#555}
+    @media (max-width:720px){
+      .ge-row{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}
+      .ge-row.head{display:none}
+      .ge-price{grid-column:1;font-size:11.5px}
+      .ge-pct.old,.ge-pct.new{display:none}
+      .ge-delta{grid-column:1 / -1}
+      .ge-name{grid-column:1}
+      .ge-m{display:block!important;grid-column:2;grid-row:1;text-align:right;font-weight:900;font-size:13px;color:var(--ink)}
+    }
+    .ge-m{display:none}
   </style>
 </head>
 <body>
@@ -196,16 +228,16 @@
     // Nhom chi de doi chieu noi bo: giu trong du lieu, khong hien len web (Claude, 05/12/2026)
     const HIDDEN_GROUPS = new Set(["Ghi chú đối chiếu"]);
     const ENTRIES = PATCH_ENTRIES.filter(e => !HIDDEN_GROUPS.has(e.group));
-    const isItemGroup = g => g.startsWith("Cấp ") || g === "Quy tắc trang bị";
+    const isItemGroup = g => g.startsWith("Cấp ") || g === "Quy tắc trang bị" || g === "Dấu ấn Thánh quang";
 
     const CATS = [
       { id: "ALL", label: "Tất cả" },
       { id: "items", label: "⚔️ Trang bị", test: isItemGroup },
       { id: "heroes", label: "🎯 Cơ chế tướng", test: g => g === "Cơ chế đòn đánh tướng" },
-      { id: "season", label: "✨ Dấu ấn Thánh quang", test: g => g === "Dấu ấn Thánh quang" },
       { id: "mana", label: "💧 Năng lượng", test: g => g === "Năng lượng" },
       { id: "system", label: "⚙️ Hệ thống", test: g => g === "Hệ thống / trải nghiệm" },
       { id: "bugs", label: "🛠️ Sửa lỗi", test: g => g === "Sửa lỗi" },
+      { id: "gold", label: "💰 Hiệu quả vàng", gold: true },
     ];
 
     const TYPE_FILTERS = [
@@ -225,6 +257,8 @@
       query: "",
       itemIcons: {},
       heroIcons: {},
+      equips: [],
+      goldRows: null,
     };
 
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -327,6 +361,99 @@
       return `<div class="pn-recipe">Ghép từ ${recHtml}</div>`;
     }
 
+
+    // ===== Hieu qua vang truoc/sau patch (Claude, 05/12/2026) =====
+    // Cung bang gia chi so voi trang gold-efficiency.html. Chi so cu lay tu data/equipments.json,
+    // so "cu" ghi trong patch duoc uu tien neu khac. Noi tai khong tinh.
+    const GE_RATE = { attackDamage: 12.5, abilityPower: 7.5, attackSpeed: 29, criticalRate: 37.5, physicalLifesteal: 35.625, magicLifesteal: 25, cooldownReduction: 60, maxHp: 1, physicalArmor: 2.44444, magicArmor: 2.44444, manaRegen: 12, hpRegen: 4.66666, maxMana: 0.733333 };
+    const GE_LABELS = [["hút máu phép", "magicLifesteal"], ["giảm hồi chiêu", "cooldownReduction"], ["hồi năng lượng", "manaRegen"], ["hồi máu", "hpRegen"], ["năng lượng", "maxMana"], ["máu tối đa", "maxHp"], ["máu", "maxHp"], ["công vật lý", "attackDamage"], ["công phép", "abilityPower"], ["tốc đánh", "attackSpeed"], ["chí mạng", "criticalRate"], ["hút máu", "physicalLifesteal"], ["giáp phép", "magicArmor"], ["giáp", "physicalArmor"], ["tốc chạy", "movementSpeed"]];
+    const geKey = t => (GE_LABELS.find(([l]) => l === t.trim().toLowerCase()) || [])[1];
+    const geNum = t => parseFloat(String(t).replace(",", "."));
+    const geGold = st => Object.entries(st).reduce((sum, [k, v]) => {
+      if (!v) return sum;
+      const r = k === "movementSpeed" ? (v <= 20 ? 60 : 8.3333) : GE_RATE[k];
+      return sum + (r ? v * r : 0);
+    }, 0);
+
+    function parsePatchStats(detail) {
+      const out = { oldPrice: null, newPrice: null, oldSet: {}, newSet: {}, add: {}, del: {}, passive: false };
+      const head = String(detail).split(/\.\s/)[0].replace(/\.$/, "");
+      if (String(detail).split(/\.\s/).length > 1) out.passive = true;
+      let addMode = false;
+      for (const raw of head.split(/;\s*|,\s+/)) {
+        const c = raw.trim().toLowerCase();
+        if (!c) continue;
+        let m;
+        if ((m = c.match(/^giá (\d+)\s*→\s*(\d+)$/))) { out.oldPrice = +m[1]; out.newPrice = +m[2]; addMode = false; continue; }
+        if ((m = c.match(/^giá (\d+)$/))) { out.newPrice = +m[1]; addMode = false; continue; }
+        if ((m = c.match(/^(.+?)\s+([\d,]+)%?\s*→\s*([\d,]+)%?$/)) && geKey(m[1])) { const k = geKey(m[1]); out.oldSet[k] = geNum(m[2]); out.newSet[k] = geNum(m[3]); addMode = false; continue; }
+        if ((m = c.match(/^(?:thêm\s+|\+)([\d,]+)%?\s+(.+)$/)) && geKey(m[2])) { out.add[geKey(m[2])] = geNum(m[1]); addMode = true; continue; }
+        if (addMode && (m = c.match(/^([\d,]+)%?\s+(.+)$/)) && geKey(m[2])) { out.add[geKey(m[2])] = geNum(m[1]); continue; }
+        if ((m = c.match(/^xóa\s+([\d,]+)%?\s+(.+)$/)) && geKey(m[2])) { out.del[geKey(m[2])] = geNum(m[1]); addMode = false; continue; }
+        addMode = false;
+        if (/xóa|nội tại|:|→/.test(c)) out.passive = true;
+      }
+      return out;
+    }
+
+    function buildGoldRows() {
+      const byName = {};
+      for (const it of state.equips) for (const k of [it.name, it.name_vi, it.name_en, it.slug]) if (k) byName[norm(k)] = it;
+      const rows = [];
+      for (const e of ENTRIES) {
+        if (!e.group.startsWith("Cấp ") || e.type === "Xóa") continue;
+        const p = parsePatchStats(e.detail);
+        const isNew = e.type === "Mới";
+        const base = isNew ? null : byName[norm(e.name)];
+        if (!isNew && !base) continue;
+        const oldStats = { ...(base?.stats || {}) };
+        Object.assign(oldStats, p.oldSet);
+        for (const [k, v] of Object.entries(p.del)) oldStats[k] = v;
+        const newStats = { ...oldStats, ...p.newSet };
+        for (const k of Object.keys(p.del)) delete newStats[k];
+        for (const [k, v] of Object.entries(p.add)) newStats[k] = (isNew ? 0 : newStats[k] || 0) + v;
+        const oldPrice = isNew ? null : p.oldPrice ?? base.price;
+        const newPrice = p.newPrice ?? oldPrice;
+        if (!newPrice) continue;
+        const effNew = geGold(newStats) / newPrice * 100;
+        const effOld = isNew ? null : geGold(oldStats) / oldPrice * 100;
+        if (!isNew && Math.abs(effNew - effOld) < 0.05) continue;
+        rows.push({ e, isNew, oldPrice, newPrice, effOld, effNew, delta: isNew ? null : effNew - effOld, passive: p.passive, tier: e.group.split("–")[0].trim() });
+      }
+      return rows;
+    }
+
+    function renderGold() {
+      const nq = norm(state.query);
+      const rows = (state.goldRows || []).filter(r => !nq || norm(`${r.e.name} ${r.e.group}`).includes(nq));
+      const wrap = document.getElementById("pnSections");
+      document.getElementById("pnCount").textContent = "";
+      if (!state.goldRows) { wrap.innerHTML = `<div class="ge-note">Đang tải dữ liệu trang bị…</div>`; return; }
+      const fmt = v => `${v.toFixed(1).replace(".", ",")}%`;
+      const ico = r => state.itemIcons[norm(r.e.name)] ? `<img src="${state.itemIcons[norm(r.e.name)]}" alt="" loading="lazy" onerror="this.remove()">` : "";
+      const row = r => {
+        const d = r.delta;
+        const cls = d == null ? "flat" : d > 0 ? "up" : "down";
+        const w = d == null ? 0 : Math.min(50, Math.abs(d) / 60 * 50);
+        const bar = d == null ? "" : `<span class="ge-bar"><i style="${d > 0 ? "left:50%" : `right:50%`};width:${w}%;background:${d > 0 ? "#4ade80" : "#f87171"}"></i></span>`;
+        const price = r.isNew ? `<b>${r.newPrice}</b>` : r.oldPrice !== r.newPrice ? `<s>${r.oldPrice}</s> → <b>${r.newPrice}</b>` : `${r.newPrice}`;
+        return `<div class="ge-row">
+          <div class="ge-name">${ico(r)}<span><b>${esc(r.e.name)}</b><small${r.passive ? ' class="pas"' : ""}>${esc(r.tier)}${r.passive ? " · nội tại đổi, chưa tính" : ""}</small></span></div>
+          <span class="ge-m">${fmt(r.effNew)}</span>
+          <div class="ge-price">${price} vàng</div>
+          <div class="ge-pct old">${r.effOld == null ? "–" : fmt(r.effOld)}</div>
+          <div class="ge-pct new">${fmt(r.effNew)}</div>
+          <div class="ge-delta"><span class="num ${cls}">${d == null ? "Đồ mới" : `${d > 0 ? "▲ +" : "▼ "}${d.toFixed(1).replace(".", ",")}`}</span>${bar}</div>
+        </div>`;
+      };
+      const head = `<div class="ge-row head"><span>Trang bị</span><span>Giá</span><span style="text-align:right">Cũ</span><span style="text-align:right">Mới</span><span>Chênh lệch (điểm %)</span></div>`;
+      const adj = rows.filter(r => !r.isNew).sort((a, b) => b.delta - a.delta);
+      const neu = rows.filter(r => r.isNew).sort((a, b) => b.effNew - a.effNew);
+      const sec = (title, list) => list.length ? `<section class="pn-sec"><div class="pn-sec__head"><h2>${title}</h2><span class="pn-sec__cnt">${list.length}</span></div><div class="ge-tbl">${head}${list.map(row).join("")}</div></section>` : "";
+      wrap.innerHTML = `<div class="ge-note"><b>Hiệu quả vàng</b> = tổng giá trị chỉ số ÷ giá mua × 100%. Giá trị mỗi chỉ số lấy theo bảng ở trang <a href="./gold-efficiency.html">Hiệu Quả Vàng</a>. Chỉ số cũ lấy từ dữ liệu trang bị hiện tại, chỉ số mới áp theo Patch Note. Nội tại, kích hoạt và kháng hiệu ứng không được tính, nên đồ có dòng cam là đồ còn thay đổi ngoài chỉ số.</div>`
+        + (sec("Đồ điều chỉnh · xếp theo mức thay đổi", adj) + sec("Đồ mới", neu) || `<div class="pn-item" style="padding:28px;text-align:center;color:var(--muted);font-weight:700">Không tìm thấy trang bị khớp.</div>`);
+    }
+
     function renderKpis() {
       const items = ENTRIES.filter(e => isItemGroup(e.group));
       const newItems = items.filter(e => e.type === "Mới").length;
@@ -342,7 +469,7 @@
 
     function renderFilters() {
       document.getElementById("pnCatPills").innerHTML = CATS.map(c => {
-        const n = c.test ? ENTRIES.filter(e => c.test(e.group)).length : ENTRIES.length;
+        const n = c.gold ? (state.goldRows ? state.goldRows.length : "…") : c.test ? ENTRIES.filter(e => c.test(e.group)).length : ENTRIES.length;
         return `<button type="button" class="pn-pill${state.cat === c.id ? " active" : ""}" data-cat="${c.id}">${c.label} <i>${n}</i></button>`;
       }).join("");
       document.querySelectorAll("#pnCatPills button").forEach(b => b.addEventListener("click", () => {
@@ -355,6 +482,8 @@
     }
 
     function renderAll() {
+      document.getElementById("pnType").hidden = state.cat === "gold";
+      if (state.cat === "gold") return renderGold();
       const catObj = CATS.find(c => c.id === state.cat);
       const nq = norm(state.query);
       const filtered = ENTRIES.filter(e => {
@@ -429,6 +558,9 @@
       fetch("./data/equipments.json?v=20261129c").then(r => r.json()).catch(() => []),
       fetch("./data/heroes.json?v=20261129c").then(r => r.json()).catch(() => []),
     ]).then(([equips, heroes]) => {
+      state.equips = equips;
+      state.goldRows = buildGoldRows();
+      renderFilters();
       for (const it of equips) {
         if (!it.icon) continue;
         for (const k of [it.name, it.name_vi, it.name_en, it.slug]) {

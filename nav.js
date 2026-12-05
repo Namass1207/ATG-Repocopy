@@ -60,7 +60,7 @@
       const hit = MENU_KEYS.find(([page]) => href.includes(page));
       if (!hit) return;
       const full = dict[hit[1]];
-      const ico = (full.match(LEAD_EMOJI) || [""])[0].trim();
+      const ico = MECH_ICONS[hit[0]] ? `<img src="${MECH_ICONS[hit[0]]}" alt="" loading="lazy">` : (full.match(LEAD_EMOJI) || [""])[0].trim();
       a.innerHTML = `<span class="atg-nav__mi-ico">${ico}</span><span class="atg-nav__mi-txt"><span class="atg-nav__mi-t">${full.replace(LEAD_EMOJI, "")}</span><small class="atg-nav__mi-d">${dict[hit[1] + "D"]}</small></span>`;
     });
     const btn = document.getElementById("atgLangBtn");
@@ -80,6 +80,23 @@
 
   // Menu kieu gach chan (Claude, 05/12/2026): bo emoji dau nhan o cac link tang tren
   const LEAD_EMOJI = /^[\p{Extended_Pictographic}️‍\s]+/u;
+
+  // Icon Game Mechanic lay tu anh trang bi / ban do Lien Quan thay cho emoji (Claude, 05/12/2026)
+  const MECH_ICONS = {
+    "mechanic.html": "./img/mechanic/attack-speed.webp",
+    "gold-efficiency.html": "./img/mechanic/gold.webp",
+    "magic-lifesteal.html": "./img/mechanic/magic-lifesteal.webp",
+    "interactive-map.html": "./img/mechanic/map.webp",
+  };
+  // Nut tab con tren cac trang Game Mechanic: "⚡ Breakpoint..." -> <img> + chu
+  document.querySelectorAll("a.btn[href]").forEach((a) => {
+    const page = Object.keys(MECH_ICONS).find((k) => (a.getAttribute("href") || "").replace(/^\.\//, "") === k);
+    const t = a.firstChild;
+    if (!page || !t || t.nodeType !== 3 || !LEAD_EMOJI.test(t.textContent)) return;
+    t.textContent = t.textContent.replace(LEAD_EMOJI, "");
+    a.classList.add("atg-mech-btn");
+    a.insertAdjacentHTML("afterbegin", `<img class="atg-mech-ico" src="${MECH_ICONS[page]}" alt="">`);
+  });
   document.querySelectorAll(".atg-nav__links > .atg-nav__link, .atg-nav__dropdown > .atg-nav__link").forEach((el) => {
     const t = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
     if (t) t.textContent = t.textContent.replace(LEAD_EMOJI, "").replace(/\s*▾\s*$/, "");
