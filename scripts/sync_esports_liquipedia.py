@@ -378,12 +378,20 @@ def fetch_all_wikitexts(pages: list[str]) -> dict[str, str]:
                             content = revs[0].get("slots", {}).get("main", {}).get("*", "") or revs[0].get("*", "")
                             out[title] = content
                     break
+                if r.status_code in (403, 429):
+                    # Bi chan: dung ngay, khong thu lai (thu lai lien tuc de bi chan lau hon / vinh vien)
+                    print(f"  [STOP] HTTP {r.status_code} - Liquipedia dang chan, dung sync, giu du lieu cu.")
+                    return {}
                 print(f"  [WARN] batch HTTP {r.status_code} (attempt {attempt}/3)")
             except Exception as exc:
                 print(f"  [WARN] batch error: {exc} (attempt {attempt}/3)")
-            time.sleep(3 * attempt)
+            time.sleep(30 * attempt)
+        else:
+            # Het 3 lan van loi: bo ca lan sync de khong ghi de du lieu thieu
+            print("  [STOP] Batch loi 3 lan, dung sync, giu du lieu cu.")
+            return {}
         if i + 10 < len(pages):
-            time.sleep(5.0)
+            time.sleep(10.0)
     return out
 
 
@@ -588,7 +596,7 @@ def main() -> None:
         print(f"  -> {t['name']}: {t_matches} matches, {t_games} games")
 
     # Attach local team & league logo paths automatically so daily sync preserves all logos
-    team_logo_dir = ROOT / "img" / "teams"
+    team_logo_dir = ROOT_DIR / "img" / "teams"
     team_logos = {}
     if team_logo_dir.exists():
         for p in team_logo_dir.glob("*.png"):
@@ -603,7 +611,7 @@ def main() -> None:
             tm["logo"] = logo
         teams_out.append(tm)
 
-    league_logo_dir = ROOT / "img" / "leagues"
+    league_logo_dir = ROOT_DIR / "img" / "leagues"
     tourn_out = []
     for t in TOURNAMENTS:
         row = {

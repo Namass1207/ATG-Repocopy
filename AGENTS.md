@@ -33,3 +33,4 @@ Repo này được **hai AI cùng sửa**: Antigravity (Gemini) và Claude Code.
 - 05/12/2026 (Claude): vercel.json thêm header Cache-Control (HTML revalidate, JS/CSS/JSON 10 phút, img/fonts 7 ngày) để Vercel không bắt tải lại mọi file mỗi lần mở trang.
 - 05/12/2026 (Claude): nén ảnh nặng: bản đồ dùng img/map/aov-map.webp (900→431KB; aov-map.jpg giữ cho og:image, 605KB), gcs_logo.png 534→38KB, teams/bac.png 514→19KB (thu về 512px, giữ nền trong).
 - 05/12/2026 (Claude): Vercel đã nối Git (tienanhkz/ATG-Repository): push lên main là Vercel tự deploy, không cần chạy vercel deploy bằng tay. GitHub Pages sẽ tắt, chỉ dùng https://atg-tools.vercel.app.
+- 05/12/2026 (Claude): sửa scripts/sync_esports_liquipedia.py: biến ROOT chưa khai báo (từ 50a66da) làm workflow sync-esports chết từ 01/12 → đổi thành ROOT_DIR; gặp 403/429 thì dừng ngay không thử lại, batch lỗi thì bỏ cả lần sync để không ghi dữ liệu thiếu, nghỉ 10s giữa các batch.
