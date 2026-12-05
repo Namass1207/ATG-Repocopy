@@ -173,6 +173,51 @@
       if (m.matches) setOpen(false);
     });
   }
+  // ===== Motion (Claude, 05/12/2026): gon song khi bam nut + nay nhe khi tha (CSS o motion.css) =====
+  const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const RIPPLE_SEL = ".btn, .im-tbtn, .pn-pill, .sim-spd, .bk-tab, .atg-nav__lang, .atg-nav__menu a, button.tab";
+  document.addEventListener("pointerdown", (e) => {
+    if (REDUCE.matches || e.button > 0) return;
+    const el = e.target.closest(RIPPLE_SEL);
+    if (!el || el.disabled) return;
+    if (getComputedStyle(el).position === "static") el.style.position = "relative";
+    let wrap = el.querySelector(":scope > .atg-ripple-wrap");
+    if (!wrap) {
+      wrap = document.createElement("span");
+      wrap.className = "atg-ripple-wrap";
+      el.appendChild(wrap);
+    }
+    const r = el.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2.2;
+    const dot = document.createElement("span");
+    dot.className = "atg-ripple";
+    dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+    wrap.appendChild(dot);
+    dot.addEventListener("animationend", () => dot.remove());
+  }, { passive: true });
+
+  const POP_SEL = ".tile, .sv-equip-slot, .arcana-gem-slot, .arcana-wheel-center, .im-token";
+  const popAt = (x, y) => {
+    if (REDUCE.matches || x == null) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.elementFromPoint(x, y)?.closest(POP_SEL);
+      if (!el) return;
+      el.classList.remove("atg-pop");
+      void el.offsetWidth;
+      el.classList.add("atg-pop");
+      el.addEventListener("animationend", () => el.classList.remove("atg-pop"), { once: true });
+    }));
+  };
+  document.addEventListener("drop", (e) => popAt(e.clientX, e.clientY), true);
+  document.addEventListener("dragend", (e) => { if (e.clientX || e.clientY) popAt(e.clientX, e.clientY); }, true);
+  // Keo bang chuot/cham (Interactive Map): nay khi nha ra neu da di chuyen
+  let pdown = null;
+  document.addEventListener("pointerdown", (e) => { pdown = e.target.closest(".im-token") ? { x: e.clientX, y: e.clientY } : null; }, true);
+  document.addEventListener("pointerup", (e) => {
+    if (pdown && Math.hypot(e.clientX - pdown.x, e.clientY - pdown.y) > 6) popAt(e.clientX, e.clientY);
+    pdown = null;
+  }, true);
+
   applyNavLang();
   loadSharedFooter();
 

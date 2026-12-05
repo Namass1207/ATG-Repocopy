@@ -1,0 +1,100 @@
+/* ===== ATG Motion: hover, click, chuyen trang, keo tha (Claude, 05/12/2026) =====
+   Nap cuoi <head> moi trang de de len CSS rieng cua trang. Hieu ung click (gon song) + nay khi tha do nav.js gan. */
+:root {
+  --m-out: cubic-bezier(.22, 1, .36, 1);
+  --m-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* ---------- Chuyen trang (View Transitions giua cac trang) ---------- */
+@view-transition { navigation: auto; }
+.atg-nav { view-transition-name: atg-nav; }
+::view-transition-old(root) { animation: atgPageOut .16s ease-in both; }
+::view-transition-new(root) { animation: atgPageIn .34s var(--m-out) both; }
+@keyframes atgPageOut { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes atgPageIn { from { opacity: 0; transform: translateY(12px); } }
+/* Trinh duyet chua ho tro View Transitions: noi dung truot nhe vao khi tai trang */
+@supports not (view-transition-name: a) {
+  body > *:not(.atg-nav):not(.toast) { animation: atgPageIn .4s var(--m-out) both; }
+}
+
+/* ---------- Menu tren cung ---------- */
+html body .atg-nav__link { position: relative; }
+html body .atg-nav__link::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px;
+  background: #FFE15A; transform: scaleX(0); opacity: .55; transition: transform .28s var(--m-out);
+}
+html body .atg-nav__link:hover::after { transform: scaleX(1); }
+html body .atg-nav__link.active::after { display: none; }
+html body .atg-nav__dropdown.open .atg-nav__menu,
+html body .atg-nav__dropdown:hover .atg-nav__menu { animation: atgMenuIn .22s var(--m-out); }
+@keyframes atgMenuIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+html body .atg-nav__menu a { transition: background .15s, transform .2s var(--m-out); }
+html body .atg-nav__menu a:hover { transform: translateX(3px); }
+html body .atg-nav__mi-ico { transition: transform .25s var(--m-spring); }
+html body .atg-nav__menu a:hover .atg-nav__mi-ico { transform: scale(1.1) rotate(-4deg); }
+
+/* ---------- Nut: hover noi len, bam lun xuong ---------- */
+html body :is(.btn, .im-tbtn, .pn-pill, .sim-spd, .bk-tab, .atg-nav__lang, .atg-nav__burger, .im-swatch, .pn-select, button.tab) {
+  transition: background-color .16s, color .16s, border-color .16s, box-shadow .2s, opacity .16s, transform .22s var(--m-spring);
+}
+html body :is(.btn, .atg-nav__lang):hover { transform: translateY(-1px); }
+html body .btn.primary:hover { box-shadow: 0 6px 18px rgba(255, 225, 90, .22); }
+html body .bk-tab:hover { transform: translateX(3px); }
+html body :is(.btn, .im-tbtn, .pn-pill, .sim-spd, .bk-tab, .atg-nav__lang, .atg-nav__burger, button.tab):active {
+  transform: scale(.94); transition-duration: .08s;
+}
+html body .im-swatch:active { transform: scale(.85); }
+html body .im-tbtn svg, html body .bk-tab__ico svg, html body .pn-pill svg { transition: transform .25s var(--m-spring); }
+html body :is(.im-tbtn, .bk-tab, .pn-pill):hover svg { transform: scale(1.12); }
+
+/* Gon song khi bam (nav.js chen .atg-ripple) */
+.atg-ripple-wrap { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.atg-ripple {
+  position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0);
+  background: currentColor; opacity: .22; animation: atgRipple .55s var(--m-out) forwards;
+}
+@keyframes atgRipple { to { transform: scale(1); opacity: 0; } }
+
+/* ---------- The / o: hover noi len ---------- */
+html body :is(.pn-item, .ge-item, .ge-card, .calc-card, .es-card, .es-team-card, .loadout-card, .ge-row:not(.head)) {
+  transition: transform .25s var(--m-out), box-shadow .25s var(--m-out), border-color .2s;
+}
+html body :is(.pn-item, .ge-item, .es-team-card, .ge-row:not(.head)):hover {
+  transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
+}
+html body :is(.sv-item-tile, .arcana-row, .hero-tile, .bk-hbtn, .tile) { transition: transform .22s var(--m-spring), box-shadow .2s, filter .2s; }
+html body :is(.sv-item-tile, .arcana-row):hover { transform: translateY(-2px); }
+html body :is(.sv-item-tile, .arcana-row, .hero-tile, .bk-hbtn):active { transform: scale(.95); }
+html body .tile:hover img { filter: brightness(1.12); }
+html body .tile img { transition: transform .22s var(--m-spring), box-shadow .2s, filter .2s; }
+html body .tile:hover img { transform: translateY(-2px); }
+
+/* ---------- Keo tha ---------- */
+/* Tier List (SortableJS) */
+html body .sortable-chosen img { scale: 1.08; box-shadow: 0 0 0 2px #FFE15A, 0 10px 22px rgba(0, 0, 0, .5) !important; }
+html body .sortable-ghost { opacity: .3; }
+html body .sortable-ghost img { outline: 2px dashed #FFE15A; outline-offset: -2px; filter: grayscale(.6); }
+html body .tile.swap-target img { animation: atgPulse 0.9s ease-in-out infinite; }
+/* Build Maker: o dang cho tha */
+html body .drop-hover { animation: atgPulse .9s ease-in-out infinite; }
+@keyframes atgPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 225, 90, .9), 0 0 10px rgba(255, 225, 90, .35); }
+  50% { box-shadow: 0 0 0 3px rgba(255, 225, 90, 1), 0 0 22px rgba(255, 225, 90, .7); }
+}
+/* Nay nhe khi vua tha xong (nav.js gan .atg-pop) */
+html body .atg-pop { animation: atgPop .42s var(--m-spring); }
+/* dung thuoc tinh scale rieng de khong de len transform dinh vi (translate -50%) cua o */
+@keyframes atgPop { 0% { scale: .82; } 60% { scale: 1.1; } 100% { scale: 1; } }
+/* Dang keo vat the bang chuot (Build Maker khung anh, Interactive Map) */
+html body .dragging { cursor: grabbing; }
+
+/* ---------- Toast ---------- */
+html body .toast:not(.hidden) { animation: atgToastIn .3s var(--m-spring); }
+@keyframes atgToastIn { from { opacity: 0; transform: translate(-50%, 12px) scale(.96); } }
+
+/* Nguoi dung bat "giam chuyen dong" trong he dieu hanh: tat het */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important;
+  }
+}
