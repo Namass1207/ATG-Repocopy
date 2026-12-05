@@ -91,6 +91,8 @@
     .pn-chg .v s{color:#8a857a;text-decoration:none;font-weight:700}
     .pn-chg .v .ar{color:#6b675e;margin:0 5px}
     .pn-chg .v b{color:#fff;font-weight:900}
+    .pn-chg .v b.gone{color:#f87171}
+    .pn-chg .v b.plus{color:#4ade80}
     .pn-chg .v .dir{font-size:10px;margin-left:5px;color:#8a857a}
     .pn-chg li.txt{display:block;color:#e9e6de}
     .pn-chg li.txt .ar{color:var(--yellow);margin:0 4px}
@@ -275,11 +277,22 @@
         const dir = !isNaN(a) && !isNaN(b) && a !== b ? `<span class="dir">${b > a ? "▲" : "▼"}</span>` : "";
         return `<li><span class="k">${esc(label)}</span><span class="v"><s>${esc(oldV)}</s><span class="ar">→</span><b>${esc(newV)}</b>${dir}</span></li>`;
       }
+      const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+      // "Thêm 450 máu" -> Máu | +450 ; "Thêm 7,5% tốc chạy" -> Tốc chạy | +7,5%
+      const addNum = s.match(/^(?:Thêm\s+|\+)(\d[\d.,]*%?)\s+([^:]+)$/i);
+      if (addNum) return `<li><span class="k">${esc(cap(addNum[2]))}</span><span class="v"><b class="plus">+${esc(addNum[1])}</b></span></li>`;
       const add = s.match(/^Thêm\s+(.+)$/i);
       if (add) return `<li class="add"><span class="sign">+</span><span class="t">${esc(add[1])}</span></li>`;
       if (/^\+/.test(s)) return `<li class="add"><span class="sign">+</span><span class="t">${esc(s.slice(1).trim())}</span></li>`;
+      // "Xóa nội tại Hồi phục" -> Nội tại: Hồi phục | Xóa bỏ ; "Xóa 10 công vật lý" -> Công vật lý | 10 → Xóa bỏ
       const rem = s.match(/^Xóa\s+(.+)$/i);
-      if (rem && !/^trang bị$/i.test(rem[1])) return `<li class="rem"><span class="sign">−</span><span class="t">${esc(rem[1])}</span></li>`;
+      if (rem && !/^trang bị$/i.test(rem[1]) && !rem[1].includes(":")) {
+        let what = rem[1], oldV = "";
+        const num = what.match(/^(\d[\d.,]*%?)\s+(.+)$/);
+        if (num) { oldV = num[1]; what = num[2]; }
+        what = what.replace(/^nội tại\s+/i, "Nội tại: ");
+        return `<li><span class="k">${esc(cap(what))}</span><span class="v">${oldV ? `<s>${esc(oldV)}</s><span class="ar">→</span>` : ""}<b class="gone">Xóa bỏ</b></span></li>`;
+      }
 
       // Van ban dai: to dam phan "Ten noi tai:" o dau, lam noi mui ten
       let safe = esc(s);
