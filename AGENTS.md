@@ -32,3 +32,4 @@ Repo này được **hai AI cùng sửa**: Antigravity (Gemini) và Claude Code.
 - 05/12/2026 · Claude · `patch-note.html`: bỏ số đếm trên các tab lọc (theo yêu cầu Tiến Anh), bỏ luôn CSS `.pn-pill i` và lời gọi `renderFilters()` chỉ dùng để cập nhật số.
 - 05/12/2026 (Claude): vercel.json thêm header Cache-Control (HTML revalidate, JS/CSS/JSON 10 phút, img/fonts 7 ngày) để Vercel không bắt tải lại mọi file mỗi lần mở trang.
 - 05/12/2026 (Claude): nén ảnh nặng: bản đồ dùng img/map/aov-map.webp (900→431KB; aov-map.jpg giữ cho og:image, 605KB), gcs_logo.png 534→38KB, teams/bac.png 514→19KB (thu về 512px, giữ nền trong).
+- 05/12/2026 (Claude): Vercel đã nối Git (tienanhkz/ATG-Repository): push lên main là Vercel tự deploy, không cần chạy vercel deploy bằng tay. GitHub Pages sẽ tắt, chỉ dùng https://atg-tools.vercel.app.
