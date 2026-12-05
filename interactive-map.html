@@ -919,6 +919,8 @@
       document.getElementById("tacticsTray").classList.toggle("hidden", !isMap);
       document.getElementById("bkTimeline").classList.toggle("hidden", state.mode !== "rhythm");
       canvas.classList.toggle("is-draw", isMap);
+      // Hinh ve (but, mui ten, vong tam) chi thuoc tab Ban do: an o Duong/Nhip dieu, giu nguyen de hien lai (Claude, 05/12/2026)
+      canvas.style.display = isMap ? "" : "none";
       tokenLayer.style.display = isMap ? "" : "none";
 
       const hints = {
