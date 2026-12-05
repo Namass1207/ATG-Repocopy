@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+.claude
+scripts
+AGENTS.md
+README.md
+manifest.yaml
+requirements.txt
+.gitignore
+.nojekyll
+.vercel
+.env*
+vercel.json
