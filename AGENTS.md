@@ -45,3 +45,4 @@ Repo này được **hai AI cùng sửa**: Antigravity (Gemini) và Claude Code.
 - 06/12/2026 (Claude): breakpoint tách khỏi mechanic.html sang data/breakpoints.json; nguồn là Google Sheet 'Trang tính41' (gid 1541098650). Chỉ quét KHI TIẾN ANH YÊU CẦU (không có lịch): chạy `python scripts/sync_breakpoints_sheet.py` rồi commit + push. Giữ nguyên bố cục sheet (mục 01 bảng mốc / 02 nhóm tướng / 03 ngoại lệ).
 - 06/12/2026 (Claude): thêm .github/triggers/sync-esports.txt: sửa file này rồi push là workflow sync-esports chạy ngay (dùng khi Tiến Anh bảo "cập nhật esport").
 - 06/12/2026 (Claude): thêm logo giải AIC img/leagues/aic_logo.png (ảnh Tiến Anh gửi), gắn vào AIC 2026 trong esports.json; sync_esports_liquipedia.py tự gắn logo cho giải bắt đầu bằng AIC.
+- 06/12/2026 (Claude): thêm logo giải APL img/leagues/apl_logo.png (tách phần trắng khỏi nền đỏ, nền trong), gắn vào APL 2026; sync tự gắn cho giải bắt đầu bằng APL.
