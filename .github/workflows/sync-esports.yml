@@ -8,6 +8,8 @@ on:
     paths:
       - "scripts/sync_esports_liquipedia.py"
       - ".github/workflows/sync-esports.yml"
+      # Claude cap nhat file nay (ghi thoi diem) khi Tien Anh bao "cap nhat esport"
+      - ".github/triggers/sync-esports.txt"
   schedule:
     # Runs daily at 02:00 UTC (09:00 GMT+7 Vietnam time)
     - cron: "0 2 * * *"
