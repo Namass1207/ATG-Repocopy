@@ -2,6 +2,12 @@ name: Sync Esports Data from Liquipedia
 
 on:
   workflow_dispatch:
+  # Tu chay ngay khi script lay du lieu (hoac file nay) duoc sua va push len main
+  push:
+    branches: [main]
+    paths:
+      - "scripts/sync_esports_liquipedia.py"
+      - ".github/workflows/sync-esports.yml"
   schedule:
     # Runs daily at 02:00 UTC (09:00 GMT+7 Vietnam time)
     - cron: "0 2 * * *"
