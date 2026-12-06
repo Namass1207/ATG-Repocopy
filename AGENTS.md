@@ -41,3 +41,4 @@ Repo này được **hai AI cùng sửa**: Antigravity (Gemini) và Claude Code.
 - 06/12/2026 (Claude): Lịch sử Draft chỉ hiện ngày (bỏ giờ); giờ vẫn lưu trong data để xếp thứ tự trận cùng ngày.
 - 06/12/2026 (Claude): thay logo eArena img/teams/ea.png (ảnh Tiến Anh gửi, 512px); esports.html thêm LOGO_V (?v=) cho logo đội: đổi số này mỗi khi thay file logo để trình duyệt không dùng ảnh cache 7 ngày.
 - 06/12/2026 (Claude): thêm logo BOOM Esports img/teams/boom.png (ảnh Tiến Anh gửi, tách nền trắng, 512px) và gắn vào đội BOOM trong data/esports.json (sync sau tự giữ vì đặt tên theo mã đội).
+- 06/12/2026 (Claude): mechanic.html thay toàn bộ breakpoint theo Google Sheet 'Trang tính41' (bản 1.64.1, nguồn attack_interval_AoV.pdf 03/12): Model C/G/H/F/I (bỏ E, H-1f; F mở rộng 24→9 khung, thêm Model I), mốc lấy 2 số lẻ; nhóm tướng + 'Chuỗi đòn / dạng đặc biệt' + ghi chú ngoại lệ theo sheet (dấu * = tạm thời).
