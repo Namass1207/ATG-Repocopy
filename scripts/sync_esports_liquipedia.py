@@ -642,7 +642,7 @@ def main() -> None:
             "status": "completed",
         }
         name_up = t["name"].upper()
-        for lg in ("AOG", "RPL", "GCS"):
+        for lg in ("AOG", "RPL", "GCS", "AIC"):
             cand = league_logo_dir / f"{lg.lower()}_logo.png"
             if name_up.startswith(lg) and cand.exists():
                 row["logo"] = f"img/leagues/{cand.name}"
