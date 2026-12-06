@@ -138,12 +138,11 @@
       page: 1,
     };
 
-    const isEn = () => window.ATG_LANG === "en";
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     const hName = (slug) => {
       const h = st.heroes[slug];
       if (!h) return slug || "?";
-      return isEn() ? (h.name_en || h.name) : (h.name_vi || h.name);
+      return h.name_vi || h.name;
     };
     const hImg = (slug) => st.heroes[slug]?.avatar ? `./${st.heroes[slug].avatar}` : "";
     const fmtDur = (sec) => {
@@ -171,8 +170,7 @@
     }
 
     function render() {
-      const en = isEn();
-      document.getElementById("btnBackEsports").textContent = en ? "← Back to Esports Data" : "← Quay lại Esports Data";
+      document.getElementById("btnBackEsports").textContent = "← Quay lại Esports Data";
 
       const scopedGames = getScopedGames();
       const teamMap = Object.fromEntries(st.esports.teams.map((t) => [t.id, t]));
@@ -189,10 +187,10 @@
       }
 
       const slug = st.heroSlug;
-      document.title = `${hName(slug)} · ${en ? "Pro Games History" : "Lịch sử ván đấu"} · ATG Esports`;
+      document.title = `${hName(slug)} · Lịch sử ván đấu · ATG Esports`;
 
       document.getElementById("hgQuickLinks").innerHTML = `
-        <a class="btn primary" href="./index.html?hero=${encodeURIComponent(slug)}" target="_blank" rel="noopener">⚔️ ${en ? "Open Build" : "Xem Build"}</a>
+        <a class="btn primary" href="./index.html?hero=${encodeURIComponent(slug)}" target="_blank" rel="noopener">⚔️ Xem Build</a>
       `;
 
       // Collect all games for this hero in current tournament scope
@@ -246,18 +244,18 @@
         <div class="hg-hero-top">
           <img src="${hImg(slug)}" alt="${esc(hName(slug))}">
           <div style="flex:1;min-width:200px">
-            <h1 style="margin:0;font-size:24px;font-weight:900;color:var(--yellow)">${esc(hName(slug))} — ${en ? "All Pro Games" : "Toàn bộ ván đấu chuyên nghiệp"}</h1>
+            <h1 style="margin:0;font-size:24px;font-weight:900;color:var(--yellow)">${esc(hName(slug))} — Toàn bộ ván đấu chuyên nghiệp</h1>
             <div style="font-size:12.5px;color:var(--gold);font-weight:700;margin-top:4px">
-              ${laneCnt.map((c, i) => c > 0 ? `${LANE_KEYS[i]}: ${c} ${en ? "G" : "ván"} (${Math.round((laneWin[i] / c) * 100)}%)` : "").filter(Boolean).join(" · ") || "—"}
+              ${laneCnt.map((c, i) => c > 0 ? `${LANE_KEYS[i]}: ${c} ván (${Math.round((laneWin[i] / c) * 100)}%)` : "").filter(Boolean).join(" · ") || "—"}
             </div>
           </div>
         </div>
         <div class="hg-kpis">
           <div class="hg-kpi"><small>Presence</small><b>${pres}%</b></div>
-          <div class="hg-kpi"><small>${en ? "Picks / Bans" : "Chọn / Cấm"}</small><b>${picks} / <span style="color:#fca5a5">${bans}</span></b></div>
-          <div class="hg-kpi"><small>${en ? "Winrate" : "Tỷ lệ thắng"}</small><b class="${wrCls(wr)}">${picks ? wr.toFixed(1) + "%" : "—"}</b></div>
-          <div class="hg-kpi"><small>${en ? "Blue / Red WR" : "Xanh / Đỏ"}</small><b><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></b></div>
-          <div class="hg-kpi"><small>${en ? "Avg Duration" : "TB Ván"}</small><b>${fmtDur(durCnt ? durSum / durCnt : 0)}</b></div>
+          <div class="hg-kpi"><small>Chọn / Cấm</small><b>${picks} / <span style="color:#fca5a5">${bans}</span></b></div>
+          <div class="hg-kpi"><small>Tỷ lệ thắng</small><b class="${wrCls(wr)}">${picks ? wr.toFixed(1) + "%" : "—"}</b></div>
+          <div class="hg-kpi"><small>Xanh / Đỏ</small><b><span class="side-blue">${bWr}</span> / <span class="side-red">${rWr}</span></b></div>
+          <div class="hg-kpi"><small>TB Ván</small><b>${fmtDur(durCnt ? durSum / durCnt : 0)}</b></div>
         </div>
       `;
 
@@ -275,30 +273,30 @@
           <div class="hg-row">
             <div class="hg-pills">
               <select id="hgYear" class="hg-sel${st.filterYear !== "ALL" ? " is-active" : ""}">
-                <option value="ALL">${en ? "All Years" : "Tất cả năm"}</option>
+                <option value="ALL">Tất cả năm</option>
                 ${years.map((y) => `<option value="${y}"${String(st.filterYear) === y ? " selected" : ""}>${y}</option>`).join("")}
               </select>
               <select id="hgLeague" class="hg-sel${st.filterLeague !== "ALL" ? " is-active" : ""}">
-                <option value="ALL">${en ? "All Leagues" : "Tất cả hệ thống"}</option>
+                <option value="ALL">Tất cả hệ thống</option>
                 ${leagues.map((lg) => `<option value="${lg}"${st.filterLeague === lg ? " selected" : ""}>${lg}</option>`).join("")}
               </select>
               <select id="hgTourn" class="hg-sel${st.tournId !== "ALL" ? " is-active" : ""}">
-                <option value="ALL">${en ? `All Tournaments (${tInL.length})` : `Tất cả giải (${tInL.length})`}</option>
+                <option value="ALL">Tất cả giải (${tInL.length})</option>
                 ${tInL.map((t) => `<option value="${t.id}"${st.tournId === t.id ? " selected" : ""}>${esc(t.name)}</option>`).join("")}
               </select>
             </div>
-            <input id="hgSearch" type="search" class="search" style="max-width:260px;margin:0" value="${esc(st.query)}" placeholder="${en ? "Filter team, opponent, stage…" : "Lọc đội (SGP, BAC), đối thủ, vòng…"}">
+            <input id="hgSearch" type="search" class="search" style="max-width:260px;margin:0" value="${esc(st.query)}" placeholder="Lọc đội (SGP, BAC), đối thủ, vòng…">
           </div>
           <div class="hg-row">
             <div class="hg-pills" id="hgKindPills">
-              <button type="button" class="hg-pill${st.gameFilter === "pick" ? " active" : ""}" data-gf="pick">${en ? `Picked (${picks})` : `Được chọn (${picks})`}</button>
-              <button type="button" class="hg-pill${st.gameFilter === "all" ? " active" : ""}" data-gf="all">${en ? `All (${heroGames.length})` : `Tất cả (${heroGames.length})`}</button>
-              <button type="button" class="hg-pill${st.gameFilter === "win" ? " active" : ""}" data-gf="win">${en ? `Wins (${wins})` : `Thắng (${wins})`}</button>
-              <button type="button" class="hg-pill${st.gameFilter === "lose" ? " active" : ""}" data-gf="lose">${en ? `Losses (${picks - wins})` : `Thua (${picks - wins})`}</button>
-              <button type="button" class="hg-pill${st.gameFilter === "ban" ? " active" : ""}" data-gf="ban">${en ? `Banned (${bans})` : `Bị cấm (${bans})`}</button>
+              <button type="button" class="hg-pill${st.gameFilter === "pick" ? " active" : ""}" data-gf="pick">Được chọn (${picks})</button>
+              <button type="button" class="hg-pill${st.gameFilter === "all" ? " active" : ""}" data-gf="all">Tất cả (${heroGames.length})</button>
+              <button type="button" class="hg-pill${st.gameFilter === "win" ? " active" : ""}" data-gf="win">Thắng (${wins})</button>
+              <button type="button" class="hg-pill${st.gameFilter === "lose" ? " active" : ""}" data-gf="lose">Thua (${picks - wins})</button>
+              <button type="button" class="hg-pill${st.gameFilter === "ban" ? " active" : ""}" data-gf="ban">Bị cấm (${bans})</button>
             </div>
             <div class="hg-pills" id="hgLanePills">
-              ${["ALL", ...LANE_KEYS].map((l) => `<button type="button" class="hg-pill${st.laneFilter === l ? " active" : ""}" data-lf="${l}">${l === "ALL" ? (en ? "All Lanes" : "Tất cả đường") : l}</button>`).join("")}
+              ${["ALL", ...LANE_KEYS].map((l) => `<button type="button" class="hg-pill${st.laneFilter === l ? " active" : ""}" data-lf="${l}">${l === "ALL" ? "Tất cả đường" : l}</button>`).join("")}
             </div>
           </div>
         </div>
@@ -331,13 +329,13 @@
         <div class="hg-pager">
           <span style="font-size:12.5px;color:var(--muted);font-weight:700">
             ${filtered.length
-              ? (en ? `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length} games` : `Hiển thị ván ${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} / ${filtered.length} ván đấu`)
-              : (en ? "0 games" : "0 ván đấu")}
+              ? `Hiển thị ván ${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} / ${filtered.length} ván đấu`
+              : "0 ván đấu"}
           </span>
           <div style="display:flex;align-items:center;gap:6px">
-            <button type="button" class="btn hg-prev" ${st.page <= 1 ? "disabled" : ""} style="padding:5px 11px;font-size:12px">← ${en ? "Prev" : "Trước"}</button>
-            <span style="font-size:12.5px;font-weight:900;color:var(--yellow);padding:0 6px">${en ? `Page ${st.page} / ${totalPages}` : `Trang ${st.page} / ${totalPages}`}</span>
-            <button type="button" class="btn hg-next" ${st.page >= totalPages ? "disabled" : ""} style="padding:5px 11px;font-size:12px">${en ? "Next" : "Sau"} →</button>
+            <button type="button" class="btn hg-prev" ${st.page <= 1 ? "disabled" : ""} style="padding:5px 11px;font-size:12px">← Trước</button>
+            <span style="font-size:12.5px;font-weight:900;color:var(--yellow);padding:0 6px">Trang ${st.page} / ${totalPages}</span>
+            <button type="button" class="btn hg-next" ${st.page >= totalPages ? "disabled" : ""} style="padding:5px 11px;font-size:12px">Sau →</button>
           </div>
         </div>
       `;
@@ -372,7 +370,7 @@
                         </div>
                         <div style="color:var(--muted);font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap">
                           ${lLogo(t)}<b style="color:var(--gold)">${esc(t.name || "")}</b>
-                          <span>· ${esc(m.stage || "")} · ${en ? `Game ${g.g}` : `Ván ${g.g}`} · ${esc(m.date || "")} · ⏱ ${fmtDur(g.dur)}</span>
+                          <span>· ${esc(m.stage || "")} · Ván ${g.g} · ${esc(m.date || "")} · ⏱ ${fmtDur(g.dur)}</span>
                         </div>
                       </div>
                       <div class="hg-drafts">
@@ -400,7 +398,7 @@
                     </div>
                   `;
                 }).join("")
-              : `<div style="padding:28px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:700">${en ? "No games match the current filters." : "Không có ván đấu nào khớp bộ lọc hiện tại."}</div>`
+              : `<div style="padding:28px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:700">Không có ván đấu nào khớp bộ lọc hiện tại.</div>`
           }
         </div>
         ${totalPages > 1 ? pagerHtml("bottom") : ""}
@@ -432,7 +430,6 @@
       ]);
       st.heroes = Object.fromEntries(heroes.map((h) => [h.slug, h]));
       st.esports = esports;
-      window.addEventListener("atg-lang-change", render);
       render();
     }
     init();

@@ -34,13 +34,13 @@ html body .atg-nav__mi-ico { transition: transform .25s var(--m-spring); }
 html body .atg-nav__menu a:hover .atg-nav__mi-ico { transform: scale(1.1) rotate(-4deg); }
 
 /* ---------- Nut: hover noi len, bam lun xuong ---------- */
-html body :is(.btn, .im-tbtn, .pn-pill, .sim-spd, .bk-tab, .atg-nav__lang, .atg-nav__burger, .im-swatch, .pn-select, button.tab) {
+html body :is(.btn, .im-tbtn, .pn-pill, .sim-spd, .bk-tab, .atg-nav__burger, .im-swatch, .pn-select, button.tab) {
   transition: background-color .16s, color .16s, border-color .16s, box-shadow .2s, opacity .16s, transform .22s var(--m-spring);
 }
-html body :is(.btn, .atg-nav__lang):hover { transform: translateY(-1px); }
+html body .btn:hover { transform: translateY(-1px); }
 html body .btn.primary:hover { box-shadow: 0 6px 18px rgba(255, 225, 90, .22); }
 html body .bk-tab:hover { transform: translateX(3px); }
-html body :is(.btn, .im-tbtn, .pn-pill, .sim-spd, .bk-tab, .atg-nav__lang, .atg-nav__burger, button.tab):active {
+html body :is(.btn, .im-tbtn, .pn-pill, .sim-spd, .bk-tab, .atg-nav__burger, button.tab):active {
   transform: scale(.94); transition-duration: .08s;
 }
 html body .im-swatch:active { transform: scale(.85); }

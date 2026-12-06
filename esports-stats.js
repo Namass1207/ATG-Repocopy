@@ -214,7 +214,7 @@
   }
 
   /* ---------- Preview Table Box Builder ---------- */
-  function buildTableBox(id, title, columns, rows, en, emptyText) {
+  function buildTableBox(id, title, columns, rows, emptyText) {
     const preview = rows.slice(0, 5);
     const hasMore = rows.length > 5;
     return `
@@ -224,7 +224,7 @@
           ${
             hasMore
               ? `<button type="button" class="es-act-btn es-see-all" data-boxid="${esc(id)}">${
-                  en ? `View all (${rows.length})` : `Xem tất cả (${rows.length})`
+                  `Xem tất cả (${rows.length})`
                 }</button>`
               : `<span class="es-stat-box__cnt">${rows.length}</span>`
           }
@@ -237,7 +237,7 @@
                   <tbody>${preview.map((r) => `<tr>${r.cells.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>
                 </table>
               </div>`
-            : `<div class="es-empty-mini">${esc(emptyText || (en ? "No data in current scope." : "Chưa có dữ liệu trong phạm vi lọc."))}</div>`
+            : `<div class="es-empty-mini">${esc(emptyText || ("Chưa có dữ liệu trong phạm vi lọc."))}</div>`
         }
       </div>
     `;
@@ -431,8 +431,7 @@
 
   /* ==================== 1. TEAM STAT VIEW ==================== */
   function renderTeamStatView(ctx, fMatches, fGames) {
-    const { esports, eloResult, state, isEn, hName, hImg, teamLogoHtml, leagueLogoHtml, onJumpHeroStat } = ctx;
-    const en = isEn();
+    const { esports, eloResult, state, hName, hImg, teamLogoHtml, leagueLogoHtml, onJumpHeroStat } = ctx;
     const main = document.getElementById("esMain");
 
     // Teams sorted by games desc then Elo desc
@@ -446,7 +445,7 @@
       .sort((a, b) => (eloResult?.scores?.[b.code] ?? 1200) - (eloResult?.scores?.[a.code] ?? 1200));
 
     if (!teamsSorted.length) {
-      main.innerHTML = `<div class="es-empty-mini">${en ? "No team data in current tournament filter." : "Không có dữ liệu đội tuyển trong bộ lọc giải đấu hiện tại."}</div>`;
+      main.innerHTML = `<div class="es-empty-mini">${"Không có dữ liệu đội tuyển trong bộ lọc giải đấu hiện tại."}</div>`;
       return;
     }
 
@@ -564,9 +563,7 @@
     const profiles = computeAllTeamProfiles(ctx, fGames);
     const tProf = profiles.byId.get(team.id);
     const avgProf = profiles.avg;
-    const radarLabels = en
-      ? ["Elo", "Winrate", "Hero Pool", "Side Balance", "Meta Sync", "Closing Speed"]
-      : ["Elo", "Tỷ lệ thắng", "Bể tướng", "Cân bằng Side", "Bám Meta", "Kết liễu"];
+    const radarLabels = ["Elo", "Tỷ lệ thắng", "Bể tướng", "Cân bằng Side", "Bám Meta", "Kết liễu"];
 
     const metricCards = tProf && avgProf
       ? [
@@ -590,9 +587,9 @@
             label: radarLabels[2],
             score: tProf.scores[2],
             avgScore: avgProf.scores[2],
-            rawTxt: `${tProf.raw.pool} ${en ? "heroes" : "tướng"}`,
+            rawTxt: `${tProf.raw.pool} ${"tướng"}`,
             avgTxt: `${avgProf.raw.pool.toFixed(1)}`,
-            diffTxt: `>= ${tProf.raw.thresh} ${en ? "G" : "ván"}`,
+            diffTxt: `>= ${tProf.raw.thresh} ${"ván"}`,
           },
           {
             label: radarLabels[3],
@@ -616,13 +613,13 @@
             avgScore: avgProf.scores[5],
             rawTxt: fmtDur(tProf.raw.winDur),
             avgTxt: fmtDur(avgProf.raw.winDur),
-            diffTxt: en ? "Avg Win Dur" : "TB ván thắng",
+            diffTxt: "TB ván thắng",
           },
         ]
       : [];
 
     const heroCell = (slug) =>
-      `<div class="es-mini-left es-jump-hero" data-hslug="${esc(slug)}" style="cursor:pointer" title="${en ? "Open Hero Stat" : "Xem Stat tướng này"}"><img src="${hImg(slug)}" alt=""><span>${esc(hName(slug))}</span></div>`;
+      `<div class="es-mini-left es-jump-hero" data-hslug="${esc(slug)}" style="cursor:pointer" title="${"Xem Stat tướng này"}"><img src="${hImg(slug)}" alt=""><span>${esc(hName(slug))}</span></div>`;
 
     // Store all full tables for modal lookup
     const modalRegistry = {};
@@ -648,8 +645,8 @@
         };
       });
     modalRegistry["tourn"] = {
-      title: `${team.name} — ${en ? "By Tournament" : "Hiệu suất theo giải đấu"}`,
-      cols: [en ? "Tournament" : "Giải đấu", en ? "Games" : "Số ván", "W / L", "WR", en ? "Avg Dur" : "TG TB"],
+      title: `${team.name} — ${"Hiệu suất theo giải đấu"}`,
+      cols: ["Giải đấu", "Số ván", "W / L", "WR", "TG TB"],
       rows: tournRows,
     };
 
@@ -664,12 +661,12 @@
       {
         _search: "blue xanh",
         sortVals: ["Blue", blueG, blueW, bWr, bAvgD],
-        cells: [`<span class="side-blue">${en ? "Blue Side" : "Bên Xanh"}</span>`, blueG, `${blueW}W - ${blueG - blueW}L`, `<span class="${wrCls(bWr)}">${bWr.toFixed(1)}%</span>`, fmtDur(bAvgD)],
+        cells: [`<span class="side-blue">${"Bên Xanh"}</span>`, blueG, `${blueW}W - ${blueG - blueW}L`, `<span class="${wrCls(bWr)}">${bWr.toFixed(1)}%</span>`, fmtDur(bAvgD)],
       },
       {
         _search: "red do",
         sortVals: ["Red", redG, redW, rWr, rAvgD],
-        cells: [`<span class="side-red">${en ? "Red Side" : "Bên Đỏ"}</span>`, redG, `${redW}W - ${redG - redW}L`, `<span class="${wrCls(rWr)}">${rWr.toFixed(1)}%</span>`, fmtDur(rAvgD)],
+        cells: [`<span class="side-red">${"Bên Đỏ"}</span>`, redG, `${redW}W - ${redG - redW}L`, `<span class="${wrCls(rWr)}">${rWr.toFixed(1)}%</span>`, fmtDur(rAvgD)],
       },
     ];
 
@@ -693,8 +690,8 @@
         };
       });
     modalRegistry["picks"] = {
-      title: `${team.name} — ${en ? "Most Picked Heroes" : "Tướng đội chọn nhiều nhất"}${state.statTeamLane !== "ALL" ? ` (${state.statTeamLane})` : ""}`,
-      cols: [en ? "Hero" : "Tướng", en ? "Picks" : "Chọn", "W / L", "WR", "Pick %", en ? "Avg Dur" : "TG TB"],
+      title: `${team.name} — ${"Tướng đội chọn nhiều nhất"}${state.statTeamLane !== "ALL" ? ` (${state.statTeamLane})` : ""}`,
+      cols: ["Tướng", "Chọn", "W / L", "WR", "Pick %", "TG TB"],
       rows: pickRows,
     };
 
@@ -710,8 +707,8 @@
         };
       });
     modalRegistry["bans"] = {
-      title: `${team.name} — ${en ? "Most Banned Heroes" : "Tướng đội cấm nhiều nhất"}`,
-      cols: [en ? "Hero" : "Tướng", en ? "Bans" : "Cấm", "Ban %", en ? "Blue" : "Xanh", en ? "Red" : "Đỏ"],
+      title: `${team.name} — ${"Tướng đội cấm nhiều nhất"}`,
+      cols: ["Tướng", "Cấm", "Ban %", "Xanh", "Đỏ"],
       rows: banRows,
     };
 
@@ -728,8 +725,8 @@
         };
       });
     modalRegistry["tbans"] = {
-      title: `${team.name} — ${en ? "Most Target-Banned Against" : "Tướng bị đối thủ cấm nhiều nhất"}`,
-      cols: [en ? "Hero" : "Tướng", en ? "Banned" : "Bị cấm", "Target %", en ? "Team WR" : "WR khi bị cấm"],
+      title: `${team.name} — ${"Tướng bị đối thủ cấm nhiều nhất"}`,
+      cols: ["Tướng", "Bị cấm", "Target %", "WR khi bị cấm"],
       rows: tbanRows,
     };
 
@@ -746,8 +743,8 @@
         };
       });
     modalRegistry["opppicks"] = {
-      title: `${team.name} — ${en ? "Opponent Most Picked Against" : "Tướng đối thủ pick nhiều nhất khi gặp"}`,
-      cols: [en ? "Hero" : "Tướng", en ? "Faced" : "Gặp", en ? "Rate" : "Tần suất", en ? "Team WR" : "WR đội khi gặp"],
+      title: `${team.name} — ${"Tướng đối thủ pick nhiều nhất khi gặp"}`,
+      cols: ["Tướng", "Gặp", "Tần suất", "WR đội khi gặp"],
       rows: oppPickRows,
     };
 
@@ -800,34 +797,34 @@
         return { _search: hName(sl), sortVals: [hName(sl), v.b, w], cells: [heroCell(sl), `<b>${v.b}</b>`, pct(v.b, hN), `<span class="${wrCls(w)}">${w.toFixed(1)}%</span>`] };
       });
 
-      modalRegistry["h2hMyP"] = { title: `${team.code} vs ${oppTeam.code} — ${en ? `${team.code} Picks` : `Tướng ${team.code} chọn`}`, cols: [en ? "Hero" : "Tướng", en ? "Picks" : "Chọn", "W / L", "WR"], rows: hMyPRows };
-      modalRegistry["h2hEnP"] = { title: `${team.code} vs ${oppTeam.code} — ${en ? `${oppTeam.code} Picks` : `Tướng ${oppTeam.code} chọn`}`, cols: [en ? "Hero" : "Tướng", en ? "Picks" : "Chọn", en ? "Rate" : "Tần suất", `WR ${team.code}`], rows: hEnPRows };
-      modalRegistry["h2hMyB"] = { title: `${team.code} vs ${oppTeam.code} — ${en ? `${team.code} Bans` : `${team.code} cấm`}`, cols: [en ? "Hero" : "Tướng", en ? "Bans" : "Cấm", "Ban %"], rows: hMyBRows };
-      modalRegistry["h2hEnB"] = { title: `${team.code} vs ${oppTeam.code} — ${en ? `Banned by ${oppTeam.code}` : `Bị ${oppTeam.code} cấm`}`, cols: [en ? "Hero" : "Tướng", en ? "Bans" : "Bị cấm", "Target %", `WR ${team.code}`], rows: hEnBRows };
+      modalRegistry["h2hMyP"] = { title: `${team.code} vs ${oppTeam.code} — ${`Tướng ${team.code} chọn`}`, cols: ["Tướng", "Chọn", "W / L", "WR"], rows: hMyPRows };
+      modalRegistry["h2hEnP"] = { title: `${team.code} vs ${oppTeam.code} — ${`Tướng ${oppTeam.code} chọn`}`, cols: ["Tướng", "Chọn", "Tần suất", `WR ${team.code}`], rows: hEnPRows };
+      modalRegistry["h2hMyB"] = { title: `${team.code} vs ${oppTeam.code} — ${`${team.code} cấm`}`, cols: ["Tướng", "Cấm", "Ban %"], rows: hMyBRows };
+      modalRegistry["h2hEnB"] = { title: `${team.code} vs ${oppTeam.code} — ${`Bị ${oppTeam.code} cấm`}`, cols: ["Tướng", "Bị cấm", "Target %", `WR ${team.code}`], rows: hEnBRows };
 
       h2hHtml = `
         <div class="es-stat-section">
           <div class="es-stat-sec-head">
-            <h3 style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">⚔️ ${en ? "Head-to-Head Analysis" : "Phân tích đối đầu"}: ${teamLogoHtml(team, "sm")}<span style="color:var(--yellow)">${esc(team.name)}</span> vs ${teamLogoHtml(oppTeam, "sm")}<span style="color:#f87171">${esc(oppTeam.name)}</span></h3>
-            <span class="es-stat-badge">${hN} ${en ? "games" : "ván"}</span>
+            <h3 style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">⚔️ ${"Phân tích đối đầu"}: ${teamLogoHtml(team, "sm")}<span style="color:var(--yellow)">${esc(team.name)}</span> vs ${teamLogoHtml(oppTeam, "sm")}<span style="color:#f87171">${esc(oppTeam.name)}</span></h3>
+            <span class="es-stat-badge">${hN} ${"ván"}</span>
           </div>
           ${
             hN === 0
-              ? `<div class="es-empty-mini">${en ? "These two teams have not faced each other in the selected tournament scope." : "Hai đội chưa gặp nhau trong phạm vi giải đấu đang chọn."}</div>`
+              ? `<div class="es-empty-mini">${"Hai đội chưa gặp nhau trong phạm vi giải đấu đang chọn."}</div>`
               : `
                 <div class="es-mini-kpis es-mini-kpis--6">
-                  <div class="es-mkpi"><small>${en ? "H2H Games" : "Số ván"}</small><b>${hN}</b></div>
+                  <div class="es-mkpi"><small>${"Số ván"}</small><b>${hN}</b></div>
                   <div class="es-mkpi"><small>W / L</small><b>${hW}W - ${hN - hW}L</b></div>
                   <div class="es-mkpi"><small>WR ${esc(team.code)}</small><b class="${wrCls(hWr)}">${hWr.toFixed(1)}%</b></div>
-                  <div class="es-mkpi"><small>${en ? "Avg Dur" : "TG TB"}</small><b>${fmtDur(hDC ? hDS / hDC : 0)}</b></div>
-                  <div class="es-mkpi"><small>${esc(team.code)} ${en ? "Blue" : "Xanh"}</small><b class="side-blue">${hBG}G (${pct(hBW, hBG, 0)})</b></div>
-                  <div class="es-mkpi"><small>${esc(team.code)} ${en ? "Red" : "Đỏ"}</small><b class="side-red">${hRG}G (${pct(hRW, hRG, 0)})</b></div>
+                  <div class="es-mkpi"><small>${"TG TB"}</small><b>${fmtDur(hDC ? hDS / hDC : 0)}</b></div>
+                  <div class="es-mkpi"><small>${esc(team.code)} ${"Xanh"}</small><b class="side-blue">${hBG}G (${pct(hBW, hBG, 0)})</b></div>
+                  <div class="es-mkpi"><small>${esc(team.code)} ${"Đỏ"}</small><b class="side-red">${hRG}G (${pct(hRW, hRG, 0)})</b></div>
                 </div>
                 <div class="es-stat-grid-2" style="margin-top:12px">
-                  ${buildTableBox("h2hMyP", en ? `${team.code} Most Picked` : `Tướng ${team.code} chọn nhiều nhất`, modalRegistry.h2hMyP.cols, hMyPRows, en)}
-                  ${buildTableBox("h2hEnP", en ? `${oppTeam.code} Most Picked` : `Tướng ${oppTeam.code} chọn nhiều nhất`, modalRegistry.h2hEnP.cols, hEnPRows, en)}
-                  ${buildTableBox("h2hMyB", en ? `${team.code} Most Banned` : `${team.code} cấm nhiều nhất`, modalRegistry.h2hMyB.cols, hMyBRows, en)}
-                  ${buildTableBox("h2hEnB", en ? `Target-Banned by ${oppTeam.code}` : `Bị ${oppTeam.code} cấm nhiều nhất`, modalRegistry.h2hEnB.cols, hEnBRows, en)}
+                  ${buildTableBox("h2hMyP", `Tướng ${team.code} chọn nhiều nhất`, modalRegistry.h2hMyP.cols, hMyPRows)}
+                  ${buildTableBox("h2hEnP", `Tướng ${oppTeam.code} chọn nhiều nhất`, modalRegistry.h2hEnP.cols, hEnPRows)}
+                  ${buildTableBox("h2hMyB", `${team.code} cấm nhiều nhất`, modalRegistry.h2hMyB.cols, hMyBRows)}
+                  ${buildTableBox("h2hEnB", `Bị ${oppTeam.code} cấm nhiều nhất`, modalRegistry.h2hEnB.cols, hEnBRows)}
                 </div>
               `
           }
@@ -839,11 +836,11 @@
       <!-- Selector Bar -->
       <div class="es-stat-selector">
         <div class="es-dd">
-          <label class="es-dd__label">${en ? "Search Team" : "Tìm & Chọn đội tuyển"}</label>
+          <label class="es-dd__label">${"Tìm & Chọn đội tuyển"}</label>
           <div id="cbStatTeam"></div>
         </div>
         <div class="es-dd">
-          <label class="es-dd__label">${en ? "Opponent (Head-to-Head)" : "Tìm đội đối thủ (Đối đầu)"}</label>
+          <label class="es-dd__label">${"Tìm đội đối thủ (Đối đầu)"}</label>
           <div id="cbStatOpp"></div>
         </div>
       </div>
@@ -853,19 +850,19 @@
         ${teamLogoHtml(team, "lg")}
         <div>
           <div style="font-size:20px;font-weight:900;color:var(--yellow)">${esc(team.name)}</div>
-          <div style="font-size:12px;color:var(--muted);font-weight:700">${esc(team.region)} · ${esc(team.code)} · ${totalG} ${en ? "games in current scope" : "ván đấu trong phạm vi đang xem"}</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700">${esc(team.region)} · ${esc(team.code)} · ${totalG} ${"ván đấu trong phạm vi đang xem"}</div>
         </div>
       </div>
 
       <div class="es-mini-kpis es-mini-kpis--8">
-        <div class="es-mkpi"><small>${en ? "Games" : "Số ván"}</small><b>${totalG}</b></div>
-        <div class="es-mkpi"><small>${en ? "Game W / L" : "Thắng / Thua"}</small><b>${wins}W - ${losses}L</b></div>
+        <div class="es-mkpi"><small>${"Số ván"}</small><b>${totalG}</b></div>
+        <div class="es-mkpi"><small>${"Thắng / Thua"}</small><b>${wins}W - ${losses}L</b></div>
         <div class="es-mkpi"><small>Winrate</small><b class="${wrCls(wrVal)}">${wrVal.toFixed(1)}%</b></div>
         <div class="es-mkpi"><small>Elo AER</small><b>${eloScore.toFixed(2)} <span class="es-elo-delta ${eloDelta >= 0 ? "es-elo-delta--pos" : "es-elo-delta--neg"}">${eloDelta >= 0 ? "+" : ""}${eloDelta.toFixed(1)}</span></b></div>
-        <div class="es-mkpi"><small>${en ? "Series W / L" : "Trận (BO)"}</small><b>${mW}W - ${mL}L</b></div>
-        <div class="es-mkpi"><small>${en ? "Avg Duration" : "TG kết thúc TB"}</small><b>${fmtDur(durCnt ? durSum / durCnt : 0)}</b></div>
-        <div class="es-mkpi"><small>${en ? "Blue Side" : "Bên Xanh"}</small><b class="side-blue">${blueG}G · ${bWr.toFixed(1)}%</b></div>
-        <div class="es-mkpi"><small>${en ? "Red Side" : "Bên Đỏ"}</small><b class="side-red">${redG}G · ${rWr.toFixed(1)}%</b></div>
+        <div class="es-mkpi"><small>${"Trận (BO)"}</small><b>${mW}W - ${mL}L</b></div>
+        <div class="es-mkpi"><small>${"TG kết thúc TB"}</small><b>${fmtDur(durCnt ? durSum / durCnt : 0)}</b></div>
+        <div class="es-mkpi"><small>${"Bên Xanh"}</small><b class="side-blue">${blueG}G · ${bWr.toFixed(1)}%</b></div>
+        <div class="es-mkpi"><small>${"Bên Đỏ"}</small><b class="side-red">${redG}G · ${rWr.toFixed(1)}%</b></div>
       </div>
 
       <!-- 6-Axis Power Profile Radar -->
@@ -874,10 +871,10 @@
           ? `
         <div class="es-stat-section">
           <div class="es-stat-sec-head">
-            <h3>🕸️ ${en ? "Team Power Profile (6 Axes)" : "Hồ sơ sức mạnh đội tuyển (6 chỉ số)"}</h3>
+            <h3>🕸️ ${"Hồ sơ sức mạnh đội tuyển (6 chỉ số)"}</h3>
             <div style="display:flex;gap:10px;align-items:center;font-size:12px;font-weight:700;flex-wrap:wrap">
               <span style="color:var(--yellow)">● ${esc(team.code)}: <b>${tProf.avgStat.toFixed(1)}/100</b></span>
-              <span style="color:var(--gold)">--- ${en ? `League Avg (${profiles.count} teams)` : `Mặt bằng (${profiles.count} đội)`}: <b>${avgProf.avgStat.toFixed(1)}/100</b></span>
+              <span style="color:var(--gold)">--- ${`Mặt bằng (${profiles.count} đội)`}: <b>${avgProf.avgStat.toFixed(1)}/100</b></span>
             </div>
           </div>
           <div class="es-radar-layout">
@@ -894,7 +891,7 @@
                       <b class="${mc.score >= mc.avgScore ? "wr-hi" : "wr-lo"}">${mc.score.toFixed(0)}<small>/100</small></b>
                     </div>
                     <div class="es-rcard__val">${esc(mc.rawTxt)}</div>
-                    <div class="es-rcard__sub">${en ? "Avg" : "TB"}: ${esc(mc.avgTxt)} · ${esc(mc.diffTxt)}</div>
+                    <div class="es-rcard__sub">${"TB"}: ${esc(mc.avgTxt)} · ${esc(mc.diffTxt)}</div>
                   </button>`
                 )
                 .join("")}
@@ -908,33 +905,33 @@
 
       <!-- Core Breakdown Tables -->
       <div class="es-stat-grid-2" style="margin-top:14px">
-        ${buildTableBox("tourn", en ? "Performance by Tournament" : "Hiệu suất theo giải đấu", modalRegistry.tourn.cols, tournRows, en)}
-        ${buildTableBox("side", en ? "Performance by Blue / Red Side" : "Hiệu suất theo bên Xanh / Đỏ", [en ? "Side" : "Bên", en ? "Games" : "Số ván", "W / L", "WR", en ? "Avg Dur" : "TG TB"], sideRows, en)}
+        ${buildTableBox("tourn", "Hiệu suất theo giải đấu", modalRegistry.tourn.cols, tournRows)}
+        ${buildTableBox("side", "Hiệu suất theo bên Xanh / Đỏ", ["Bên", "Số ván", "W / L", "WR", "TG TB"], sideRows)}
       </div>
 
       <!-- Most Picked with Lane Tabs -->
       <div class="es-stat-section">
         <div class="es-stat-sec-head">
-          <h3>⚔️ ${en ? "Most Picked Heroes by Lane" : "Tướng đội chọn nhiều nhất theo đường"}</h3>
+          <h3>⚔️ ${"Tướng đội chọn nhiều nhất theo đường"}</h3>
           <div class="es-pills" id="esTeamLanePills">
             ${["ALL", ...LANE_KEYS]
               .map(
                 (l) =>
                   `<button type="button" class="es-pill${state.statTeamLane === l ? " active" : ""}" data-tlane="${l}" style="padding:4px 10px;font-size:11.5px">${
-                    l === "ALL" ? (en ? "All Lanes" : "Tất cả") : l
+                    l === "ALL" ? ("Tất cả") : l
                   }</button>`
               )
               .join("")}
           </div>
         </div>
-        ${buildTableBox("picks", en ? `Picked Heroes (${pickRows.length})` : `Danh sách tướng đã chọn (${pickRows.length})`, modalRegistry.picks.cols, pickRows, en)}
+        ${buildTableBox("picks", `Danh sách tướng đã chọn (${pickRows.length})`, modalRegistry.picks.cols, pickRows)}
       </div>
 
       <!-- Bans, Target Bans, Opponent Picks -->
       <div class="es-stat-grid-3" style="margin-top:14px">
-        ${buildTableBox("bans", en ? "Most Banned by Team" : "Tướng đội cấm nhiều nhất", modalRegistry.bans.cols, banRows, en)}
-        ${buildTableBox("tbans", en ? "Most Target-Banned Against" : "Tướng bị đối thủ cấm nhiều nhất", modalRegistry.tbans.cols, tbanRows, en)}
-        ${buildTableBox("opppicks", en ? "Opponent Most Picked Against" : "Tướng đối thủ pick nhiều nhất khi gặp", modalRegistry.opppicks.cols, oppPickRows, en)}
+        ${buildTableBox("bans", "Tướng đội cấm nhiều nhất", modalRegistry.bans.cols, banRows)}
+        ${buildTableBox("tbans", "Tướng bị đối thủ cấm nhiều nhất", modalRegistry.tbans.cols, tbanRows)}
+        ${buildTableBox("opppicks", "Tướng đối thủ pick nhiều nhất khi gặp", modalRegistry.opppicks.cols, oppPickRows)}
       </div>
     `;
 
@@ -949,10 +946,10 @@
     mountSearchCombo(document.getElementById("cbStatTeam"), {
       items: teamComboItems,
       value: team.id,
-      placeholder: en ? "Search team name or code..." : "Gõ tên hoặc mã đội (VD: SGP, BAC)...",
+      placeholder: "Gõ tên hoặc mã đội (VD: SGP, BAC)...",
       allowClear: false,
       isActive: true,
-      emptyText: en ? "No matching team" : "Không tìm thấy đội tuyển",
+      emptyText: "Không tìm thấy đội tuyển",
       onSelect: (val) => {
         state.statTeamId = Number(val);
         state.statOppTeamId = "ALL";
@@ -962,11 +959,11 @@
     mountSearchCombo(document.getElementById("cbStatOpp"), {
       items: teamComboItems.filter((it) => it.value !== team.id),
       value: oppTeam ? oppTeam.id : "ALL",
-      placeholder: en ? "All Opponents (type to search)..." : "Tất cả đối thủ (gõ để tìm)...",
+      placeholder: "Tất cả đối thủ (gõ để tìm)...",
       allowClear: true,
-      clearLabel: en ? "All Opponents" : "Tất cả đối thủ",
+      clearLabel: "Tất cả đối thủ",
       isActive: Boolean(oppTeam),
-      emptyText: en ? "No matching opponent" : "Không tìm thấy đội đối thủ",
+      emptyText: "Không tìm thấy đội đối thủ",
       onSelect: (val) => {
         state.statOppTeamId = val === "ALL" ? "ALL" : Number(val);
         renderTeamStatView(ctx, fMatches, fGames);
@@ -999,13 +996,12 @@
 
   /* ==================== 2. HERO STAT VIEW ==================== */
   function renderHeroStatView(ctx, fMatches, fGames) {
-    const { esports, state, isEn, hName, hImg, teamLogoHtml, leagueLogoHtml, computeHeroStats, openHeroDetail, onJumpTeamStat } = ctx;
-    const en = isEn();
+    const { esports, state, hName, hImg, teamLogoHtml, leagueLogoHtml, computeHeroStats, openHeroDetail, onJumpTeamStat } = ctx;
     const main = document.getElementById("esMain");
 
     const allHeroStats = computeHeroStats(fGames).sort((a, b) => b.presence - a.presence || b.picks - a.picks);
     if (!allHeroStats.length) {
-      main.innerHTML = `<div class="es-empty-mini">${en ? "No hero data in current scope." : "Không có dữ liệu tướng trong bộ lọc hiện tại."}</div>`;
+      main.innerHTML = `<div class="es-empty-mini">${"Không có dữ liệu tướng trong bộ lọc hiện tại."}</div>`;
       return;
     }
 
@@ -1111,7 +1107,7 @@
     };
 
     // Lane breakdown rows
-    const laneLabels = en ? LANE_LABELS_EN : LANE_LABELS_VI;
+    const laneLabels = LANE_LABELS_VI;
     const laneRows = laneStats
       .filter((l) => l.g > 0)
       .sort((a, b) => b.g - a.g)
@@ -1148,17 +1144,17 @@
       return { _search: hName(sl), sortVals: [hName(sl), v.p, v.p / (fPicks || 1), wr], cells: [heroCell(sl), `<b>${v.p}</b>`, pct(v.p, fPicks), `<span class="${wrCls(wr)}">${wr.toFixed(1)}%</span>`] };
     });
 
-    modalRegistry["syn"] = { title: `${hName(heroSt.slug)} — ${en ? "Best Synergies" : "Tướng phối hợp nhiều nhất"}`, cols: [en ? "Hero" : "Tướng", en ? "Together" : "Cùng đội", en ? "Rate" : "Tần suất", "WR"], rows: synRows };
-    modalRegistry["enm"] = { title: `${hName(heroSt.slug)} — ${en ? "Most Faced Opponents" : "Tướng đối đầu nhiều nhất"}`, cols: [en ? "Hero" : "Tướng", en ? "Faced" : "Đối đầu", en ? "Rate" : "Tần suất", en ? "WR vs" : "WR khi gặp"], rows: enmRows };
-    modalRegistry["pteam"] = { title: `${hName(heroSt.slug)} — ${en ? "Teams Picking Most" : "Đội chọn tướng này nhiều nhất"}`, cols: [en ? "Team" : "Đội", en ? "Picks" : "Số ván", "WR", en ? "Share" : "Tỉ lệ"], rows: pTeamRows };
-    modalRegistry["bteam"] = { title: `${hName(heroSt.slug)} — ${en ? "Teams Banning Most" : "Đội cấm tướng này nhiều nhất"}`, cols: [en ? "Team" : "Đội", en ? "Bans" : "Số lần cấm", en ? "Share" : "Tỉ lệ cấm"], rows: bTeamRows };
-    modalRegistry["samelane"] = { title: `${hName(heroSt.slug)} (${state.statHeroLane}) — ${en ? "Same-Lane Matchups" : "Tướng đối đầu cùng đường"}`, cols: [en ? "Opponent" : "Tướng đối đầu", en ? "Games" : "Cùng đường", en ? "Rate" : "Tần suất", en ? "WR vs" : "WR khi gặp"], rows: sameLaneRows };
+    modalRegistry["syn"] = { title: `${hName(heroSt.slug)} — ${"Tướng phối hợp nhiều nhất"}`, cols: ["Tướng", "Cùng đội", "Tần suất", "WR"], rows: synRows };
+    modalRegistry["enm"] = { title: `${hName(heroSt.slug)} — ${"Tướng đối đầu nhiều nhất"}`, cols: ["Tướng", "Đối đầu", "Tần suất", "WR khi gặp"], rows: enmRows };
+    modalRegistry["pteam"] = { title: `${hName(heroSt.slug)} — ${"Đội chọn tướng này nhiều nhất"}`, cols: ["Đội", "Số ván", "WR", "Tỉ lệ"], rows: pTeamRows };
+    modalRegistry["bteam"] = { title: `${hName(heroSt.slug)} — ${"Đội cấm tướng này nhiều nhất"}`, cols: ["Đội", "Số lần cấm", "Tỉ lệ cấm"], rows: bTeamRows };
+    modalRegistry["samelane"] = { title: `${hName(heroSt.slug)} (${state.statHeroLane}) — ${"Tướng đối đầu cùng đường"}`, cols: ["Tướng đối đầu", "Cùng đường", "Tần suất", "WR khi gặp"], rows: sameLaneRows };
 
     // Matchup Analysis + Recommended Games
     matchupGames.sort((a, b) => (b.m.date || "").localeCompare(a.m.date || "") || b.g.mid - a.g.mid);
     let matchupHtml = "";
     if (state.statOppHeroSlug === "ALL") {
-      matchupHtml = `<div class="es-empty-mini">${en ? "Select an Opponent Hero above to view Head-to-Head matchup stats and recommended VOD games." : "Chọn một Tướng đối thủ ở trên để xem chỉ số đối đầu và danh sách ván đấu đề xuất."}</div>`;
+      matchupHtml = `<div class="es-empty-mini">${"Chọn một Tướng đối thủ ở trên để xem chỉ số đối đầu và danh sách ván đấu đề xuất."}</div>`;
     } else {
       const mN = matchupGames.length;
       const mW = matchupGames.filter((x) => x.won).length;
@@ -1169,22 +1165,22 @@
       const visibleGames = state.expandMatchupGames ? matchupGames : matchupGames.slice(0, 4);
 
       matchupHtml = mN === 0
-        ? `<div class="es-empty-mini">${en ? "No direct matchup games found in current scope." : "Chưa có ván đấu đối đầu trực tiếp trong phạm vi lọc."}</div>`
+        ? `<div class="es-empty-mini">${"Chưa có ván đấu đối đầu trực tiếp trong phạm vi lọc."}</div>`
         : `
           <div class="es-mini-kpis es-mini-kpis--6">
-            <div class="es-mkpi"><small>${en ? "Matchup Games" : "Số ván"}</small><b>${mN}</b></div>
-            <div class="es-mkpi"><small>${en ? "WR vs Opp" : "WR khi gặp"}</small><b class="${wrCls(mWr)}">${mWr.toFixed(1)}%</b></div>
+            <div class="es-mkpi"><small>${"Số ván"}</small><b>${mN}</b></div>
+            <div class="es-mkpi"><small>${"WR khi gặp"}</small><b class="${wrCls(mWr)}">${mWr.toFixed(1)}%</b></div>
             <div class="es-mkpi"><small>W / L</small><b>${mW}W - ${mN - mW}L</b></div>
-            <div class="es-mkpi"><small>${en ? "Encounter Rate" : "Tần suất gặp"}</small><b>${pct(mN, fPicks)}</b></div>
-            <div class="es-mkpi"><small>${en ? "Avg Dur" : "TG TB"}</small><b>${fmtDur(mAvgD)}</b></div>
-            <div class="es-mkpi"><small>${en ? "vs Overall WR" : "So với WR tổng"}</small><b class="${diffPp >= 0 ? "wr-hi" : "wr-lo"}">${diffPp >= 0 ? "+" : ""}${diffPp.toFixed(1)}pp</b></div>
+            <div class="es-mkpi"><small>${"Tần suất gặp"}</small><b>${pct(mN, fPicks)}</b></div>
+            <div class="es-mkpi"><small>${"TG TB"}</small><b>${fmtDur(mAvgD)}</b></div>
+            <div class="es-mkpi"><small>${"So với WR tổng"}</small><b class="${diffPp >= 0 ? "wr-hi" : "wr-lo"}">${diffPp >= 0 ? "+" : ""}${diffPp.toFixed(1)}pp</b></div>
           </div>
           <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-            <b style="font-size:12px;color:var(--gold);text-transform:uppercase">${en ? "Recommended Matches" : "Trận đấu đề xuất"} (${mN})</b>
+            <b style="font-size:12px;color:var(--gold);text-transform:uppercase">${"Trận đấu đề xuất"} (${mN})</b>
             ${
               mN > 4
                 ? `<button type="button" id="btnToggleMGames" class="es-act-btn">${
-                    state.expandMatchupGames ? (en ? "Collapse" : "Thu gọn") : (en ? `Show all (${mN})` : `Xem tất cả (${mN})`)
+                    state.expandMatchupGames ? ("Thu gọn") : (`Xem tất cả (${mN})`)
                   }</button>`
                 : ""
             }
@@ -1199,7 +1195,7 @@
                   <div class="es-rec-card ${won ? "es-hgame--win" : "es-hgame--lose"}">
                     <div class="es-rec-card__meta">
                       <b style="color:var(--gold);display:inline-flex;align-items:center;gap:5px">${leagueLogoHtml(t)}${esc(t.name || "")}</b>
-                      <span>${esc(m.stage || "")} · ${esc(m.date || "")} · ${en ? `Game ${g.g}` : `Ván ${g.g}`}</span>
+                      <span>${esc(m.stage || "")} · ${esc(m.date || "")} · ${`Ván ${g.g}`}</span>
                     </div>
                     <div class="es-rec-card__teams">
                       <span class="side-blue" style="display:inline-flex;align-items:center;gap:5px">${teamLogoHtml(teamMap[g.bt], "sm")}${esc(bt)} ${bWon ? "🏆" : ""}</span>
@@ -1207,7 +1203,7 @@
                       <span class="side-red" style="display:inline-flex;align-items:center;gap:5px">${teamLogoHtml(teamMap[g.rt], "sm")}${esc(rt)} ${!bWon ? "🏆" : ""}</span>
                     </div>
                     <div class="es-rec-card__heroes">
-                      <span class="es-sig-chip"><img src="${hImg(heroSt.slug)}">${esc(hName(heroSt.slug))} (${isBlue ? (en ? "Blue" : "Xanh") : (en ? "Red" : "Đỏ")})</span>
+                      <span class="es-sig-chip"><img src="${hImg(heroSt.slug)}">${esc(hName(heroSt.slug))} (${isBlue ? ("Xanh") : ("Đỏ")})</span>
                       <span style="color:var(--muted);font-size:11px;font-weight:900">vs</span>
                       <span class="es-sig-chip"><img src="${hImg(state.statOppHeroSlug)}">${esc(hName(state.statOppHeroSlug))}</span>
                     </div>
@@ -1223,22 +1219,22 @@
       <!-- Selector Bar -->
       <div class="es-stat-selector">
         <div class="es-dd">
-          <label class="es-dd__label">${en ? "Search Hero" : "Tìm & Chọn tướng"}</label>
+          <label class="es-dd__label">${"Tìm & Chọn tướng"}</label>
           <div id="cbStatHero"></div>
         </div>
         <div class="es-dd">
-          <label class="es-dd__label" for="selStatHeroLane">${en ? "Role / Lane" : "Vai trò / Đường"}</label>
+          <label class="es-dd__label" for="selStatHeroLane">${"Vai trò / Đường"}</label>
           <select id="selStatHeroLane" class="es-dd__sel${state.statHeroLane !== "ALL" ? " is-active" : ""}">
-            <option value="ALL">${en ? "All Lanes" : "Tất cả đường"}</option>
+            <option value="ALL">${"Tất cả đường"}</option>
             ${LANE_KEYS.map((l) => `<option value="${l}"${state.statHeroLane === l ? " selected" : ""}>${l}</option>`).join("")}
           </select>
         </div>
         <div class="es-dd">
-          <label class="es-dd__label">${en ? "Opponent Hero" : "Tìm tướng đối thủ"}</label>
+          <label class="es-dd__label">${"Tìm tướng đối thủ"}</label>
           <div id="cbStatOppHero"></div>
         </div>
         <div style="margin-left:auto;display:flex;gap:8px;align-items:flex-end;margin-top:12px">
-          <button type="button" id="btnHeroAllGames" class="btn" style="padding:7px 12px;font-size:12px">📋 ${en ? "All Games" : "Tất cả ván đấu"}</button>
+          <button type="button" id="btnHeroAllGames" class="btn" style="padding:7px 12px;font-size:12px">📋 ${"Tất cả ván đấu"}</button>
           <a class="btn primary" style="padding:7px 12px;font-size:12px" href="./index.html?hero=${encodeURIComponent(heroSt.slug)}" target="_blank" rel="noopener">⚔️ Build</a>
         </div>
       </div>
@@ -1250,9 +1246,9 @@
           <div style="font-size:20px;font-weight:900;color:var(--yellow)">${esc(hName(heroSt.slug))}</div>
           <div style="font-size:12px;color:var(--muted);font-weight:700;display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">
             ${heroMeta.role ? `<span style="color:var(--gold)">${esc(heroMeta.role)}</span>` : ""}
-            <span>${heroSt.picks} ${en ? "picks" : "lần chọn"}</span>
-            <span>· ${heroSt.bans} ${en ? "bans" : "lần cấm"}</span>
-            ${state.statHeroLane !== "ALL" ? `<span style="color:var(--yellow)">· ${en ? "Lane" : "Đang lọc"}: ${esc(state.statHeroLane)}</span>` : ""}
+            <span>${heroSt.picks} ${"lần chọn"}</span>
+            <span>· ${heroSt.bans} ${"lần cấm"}</span>
+            ${state.statHeroLane !== "ALL" ? `<span style="color:var(--yellow)">· ${"Đang lọc"}: ${esc(state.statHeroLane)}</span>` : ""}
           </div>
         </div>
       </div>
@@ -1260,56 +1256,56 @@
       <!-- 5 Adaptive KPIs -->
       <div class="es-mini-kpis es-mini-kpis--5">
         <div class="es-mkpi">
-          <small>${state.statHeroLane === "ALL" ? (en ? "Winrate" : "Tỷ lệ thắng") : `WR ${esc(state.statHeroLane)}`}</small>
+          <small>${state.statHeroLane === "ALL" ? ("Tỷ lệ thắng") : `WR ${esc(state.statHeroLane)}`}</small>
           <b class="${wrCls(fWr)}">${fPicks ? fWr.toFixed(1) + "%" : "—"}</b>
           <span class="es-mkpi__sub">${fWins}W - ${fPicks - fWins}L</span>
         </div>
         <div class="es-mkpi">
-          <small>${en ? "Pick Rate" : "Tỷ lệ chọn"}</small>
+          <small>${"Tỷ lệ chọn"}</small>
           <b>${((fPicks / totalScopeG) * 100).toFixed(1)}%</b>
-          <span class="es-mkpi__sub">${fPicks} ${en ? "picks" : "ván"}</span>
+          <span class="es-mkpi__sub">${fPicks} ${"ván"}</span>
         </div>
         ${
           state.statHeroLane === "ALL"
-            ? `<div class="es-mkpi"><small>${en ? "Ban Rate" : "Tỷ lệ cấm"}</small><b style="color:#fca5a5">${((heroSt.bans / totalScopeG) * 100).toFixed(1)}%</b><span class="es-mkpi__sub">${heroSt.bans} ${en ? "bans" : "lần"}</span></div>
+            ? `<div class="es-mkpi"><small>${"Tỷ lệ cấm"}</small><b style="color:#fca5a5">${((heroSt.bans / totalScopeG) * 100).toFixed(1)}%</b><span class="es-mkpi__sub">${heroSt.bans} ${"lần"}</span></div>
                <div class="es-mkpi"><small>Presence</small><b>${heroSt.presence.toFixed(1)}%</b><span class="es-mkpi__sub">${heroSt.picks + heroSt.bans} / ${totalScopeG}</span></div>`
-            : `<div class="es-mkpi"><small>${en ? "Lane Share" : "Tỷ trọng đường"}</small><b>${roleShare.toFixed(1)}%</b><span class="es-mkpi__sub">${fPicks} / ${heroSt.picks} ${en ? "picks" : "chọn"}</span></div>
-               <div class="es-mkpi"><small>${en ? "Ban Rate (All)" : "Tỷ lệ cấm (Tổng)"}</small><b style="color:#fca5a5">${((heroSt.bans / totalScopeG) * 100).toFixed(1)}%</b><span class="es-mkpi__sub">${heroSt.bans} ${en ? "bans" : "lần"}</span></div>`
+            : `<div class="es-mkpi"><small>${"Tỷ trọng đường"}</small><b>${roleShare.toFixed(1)}%</b><span class="es-mkpi__sub">${fPicks} / ${heroSt.picks} ${"chọn"}</span></div>
+               <div class="es-mkpi"><small>${"Tỷ lệ cấm (Tổng)"}</small><b style="color:#fca5a5">${((heroSt.bans / totalScopeG) * 100).toFixed(1)}%</b><span class="es-mkpi__sub">${heroSt.bans} ${"lần"}</span></div>`
         }
         <div class="es-mkpi">
-          <small>${en ? "Avg Duration" : "TG kết thúc TB"}</small>
+          <small>${"TG kết thúc TB"}</small>
           <b>${fmtDur(fDurCnt ? fDurSum / fDurCnt : 0)}</b>
-          <span class="es-mkpi__sub">${fDurCnt} ${en ? "timed" : "ván"}</span>
+          <span class="es-mkpi__sub">${fDurCnt} ${"ván"}</span>
         </div>
       </div>
 
       <!-- Performance by Role -->
       <div class="es-stat-section">
-        ${buildTableBox("lanes", en ? "Performance by Lane (Actual Lineup)" : "Hiệu suất theo vai trò / đường", [en ? "Lane" : "Đường", en ? "Games" : "Số ván", "W / L", "WR", en ? "Share" : "Tỷ trọng", en ? "Avg Dur" : "TG TB"], laneRows, en)}
+        ${buildTableBox("lanes", "Hiệu suất theo vai trò / đường", ["Đường", "Số ván", "W / L", "WR", "Tỷ trọng", "TG TB"], laneRows)}
       </div>
 
       <!-- Opponent Matchup & Recommended Games -->
       <div class="es-stat-section">
         <div class="es-stat-sec-head">
-          <h3>⚔️ ${en ? "Matchup Analysis & Recommended Matches" : "Phân tích đối đầu & Trận đấu đề xuất"}${state.statOppHeroSlug !== "ALL" ? `: <span style="color:var(--yellow)">${esc(hName(heroSt.slug))}</span> vs <span style="color:#f87171">${esc(hName(state.statOppHeroSlug))}</span>` : ""}</h3>
+          <h3>⚔️ ${"Phân tích đối đầu & Trận đấu đề xuất"}${state.statOppHeroSlug !== "ALL" ? `: <span style="color:var(--yellow)">${esc(hName(heroSt.slug))}</span> vs <span style="color:#f87171">${esc(hName(state.statOppHeroSlug))}</span>` : ""}</h3>
         </div>
         ${matchupHtml}
       </div>
 
       <!-- 4 Core Hero Breakdown Tables -->
       <div class="es-stat-grid-2" style="margin-top:14px">
-        ${buildTableBox("syn", en ? "Best Synergy Teammates" : "Tướng phối hợp nhiều nhất", modalRegistry.syn.cols, synRows, en)}
-        ${buildTableBox("enm", en ? "Most Faced Opponents" : "Tướng đối đầu nhiều nhất", modalRegistry.enm.cols, enmRows, en)}
-        ${buildTableBox("pteam", en ? "Teams Picking Most" : "Đội chọn tướng này nhiều nhất", modalRegistry.pteam.cols, pTeamRows, en)}
-        ${buildTableBox("bteam", en ? "Teams Banning Most" : "Đội cấm tướng này nhiều nhất", modalRegistry.bteam.cols, bTeamRows, en)}
+        ${buildTableBox("syn", "Tướng phối hợp nhiều nhất", modalRegistry.syn.cols, synRows)}
+        ${buildTableBox("enm", "Tướng đối đầu nhiều nhất", modalRegistry.enm.cols, enmRows)}
+        ${buildTableBox("pteam", "Đội chọn tướng này nhiều nhất", modalRegistry.pteam.cols, pTeamRows)}
+        ${buildTableBox("bteam", "Đội cấm tướng này nhiều nhất", modalRegistry.bteam.cols, bTeamRows)}
       </div>
 
       <!-- Same-Lane Matchups -->
       <div class="es-stat-section">
         ${
           state.statHeroLane === "ALL"
-            ? `<div class="es-stat-box"><div class="es-stat-box__head"><h4>🛣️ ${en ? "Same-Lane Matchups" : "Tướng đối đầu cùng đường"}</h4></div><div class="es-empty-mini">${en ? "Select a specific Lane above (DSL / Jungle / Mid / AD / SP) to see direct lane matchups." : "Chọn một Đường cụ thể ở trên (DSL / Rừng / Mid / AD / SP) để xem kèo đối đầu cùng đường."}</div></div>`
-            : buildTableBox("samelane", en ? `Same-Lane Matchups (${state.statHeroLane})` : `Tướng đối đầu cùng đường (${state.statHeroLane})`, modalRegistry.samelane.cols, sameLaneRows, en)
+            ? `<div class="es-stat-box"><div class="es-stat-box__head"><h4>🛣️ ${"Tướng đối đầu cùng đường"}</h4></div><div class="es-empty-mini">${"Chọn một Đường cụ thể ở trên (DSL / Rừng / Mid / AD / SP) để xem kèo đối đầu cùng đường."}</div></div>`
+            : buildTableBox("samelane", `Tướng đối đầu cùng đường (${state.statHeroLane})`, modalRegistry.samelane.cols, sameLaneRows)
         }
       </div>
     `;
@@ -1328,10 +1324,10 @@
     mountSearchCombo(document.getElementById("cbStatHero"), {
       items: heroComboItems,
       value: heroSt.slug,
-      placeholder: en ? "Type hero name..." : "Gõ tên tướng (VD: Rouie, Lauriel)...",
+      placeholder: "Gõ tên tướng (VD: Rouie, Lauriel)...",
       allowClear: false,
       isActive: true,
-      emptyText: en ? "No matching hero" : "Không tìm thấy tướng",
+      emptyText: "Không tìm thấy tướng",
       onSelect: (val) => {
         state.statHeroSlug = val;
         state.statOppHeroSlug = "ALL";
@@ -1342,11 +1338,11 @@
     mountSearchCombo(document.getElementById("cbStatOppHero"), {
       items: heroComboItems.filter((it) => it.value !== heroSt.slug),
       value: state.statOppHeroSlug,
-      placeholder: en ? "All Opponents (type to search)..." : "Tất cả đối thủ (gõ để tìm)...",
+      placeholder: "Tất cả đối thủ (gõ để tìm)...",
       allowClear: true,
-      clearLabel: en ? "All Opponents" : "Tất cả đối thủ",
+      clearLabel: "Tất cả đối thủ",
       isActive: state.statOppHeroSlug !== "ALL",
-      emptyText: en ? "No matching hero" : "Không tìm thấy tướng",
+      emptyText: "Không tìm thấy tướng",
       onSelect: (val) => {
         state.statOppHeroSlug = val;
         state.expandMatchupGames = false;

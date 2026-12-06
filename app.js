@@ -409,35 +409,28 @@ const AVIX_STAT_LABELS = {
   slowEfficiency: ["Hiệu quả làm chậm", "Slow Efficiency", true],
 };
 
-function getLang() {
-  return window.ATG_LANG === "en" ? "en" : "vi";
-}
 function L(obj, field = "name") {
   if (!obj) return "";
-  const lang = getLang();
-  if (lang === "en") return obj[`${field}_en`] || obj[field] || "";
   return obj[`${field}_vi`] || obj[field] || "";
 }
 
 function applyBuildUiLang() {
-  const isEn = getLang() === "en";
   const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  set("bTitle", isEn ? "EQUIPMENT LOADOUT" : "CHUẨN BỊ TRANG BỊ");
-  set("lblEquipCard", isEn ? "EQUIPMENTS" : "TRANG BỊ");
-  set("lblEnchCard", isEn ? "ENCHANTMENTS" : "PHÙ HIỆU");
-  set("lblArcanaCard", isEn ? "ARCANAS" : "NGỌC");
+  set("bTitle", "CHUẨN BỊ TRANG BỊ");
+  set("lblEquipCard", "TRANG BỊ");
+  set("lblEnchCard", "PHÙ HIỆU");
+  set("lblArcanaCard", "NGỌC");
   const talLbl = document.querySelector("#cardTalent .loadout-card__label");
-  if (talLbl) talLbl.textContent = isEn ? "TALENT" : "PHỤ TRỢ";
+  if (talLbl) talLbl.textContent = "PHỤ TRỢ";
   const btnSt = document.getElementById("btnBuildTotalStats");
-  if (btnSt) btnSt.textContent = isEn ? "📊 Stats" : "📊 Chỉ số";
-  set("lblBuildPath", isEn ? "🗺️ BUILD PATH (12 STEPS)" : "🗺️ LỘ TRÌNH LÊN ĐỒ");
+  if (btnSt) btnSt.textContent = "📊 Chỉ số";
+  set("lblBuildPath", "🗺️ LỘ TRÌNH LÊN ĐỒ");
   const btnBp = document.getElementById("btnEditBuildPath");
-  if (btnBp) btnBp.textContent = isEn ? "+ Edit Path" : "+ Xếp 12 bước";
+  if (btnBp) btnBp.textContent = "+ Xếp 12 bước";
 }
 
 function openBuildTotalStatsModal() {
   const preset = getCurrentPreset();
-  const isEn = getLang() === "en";
   const eqTotals = {};
   const arcTotals = {};
   const allKeys = new Set();
@@ -473,7 +466,7 @@ function openBuildTotalStatsModal() {
   };
 
   const rows = [...allKeys].map((k) => {
-    const lbl = AVIX_STAT_LABELS[k] ? AVIX_STAT_LABELS[k][isEn ? 1 : 0] : k;
+    const lbl = AVIX_STAT_LABELS[k] ? AVIX_STAT_LABELS[k][0] : k;
     const e = eqTotals[k] || 0;
     const a = arcTotals[k] || 0;
     return `<tr><td>${escapeHtml(lbl)}</td><td>${fmt(k, e)}</td><td>${fmt(k, a)}</td><td>${fmt(k, e + a)}</td></tr>`;
@@ -481,12 +474,12 @@ function openBuildTotalStatsModal() {
 
   const html = rows
     ? `<table class="build-stats-table">
-         <thead><tr><th>${isEn ? "Stat" : "Chỉ số"}</th><th>${isEn ? "Equip" : "Trang bị"}</th><th>${isEn ? "Arcana" : "Ngọc"}</th><th>${isEn ? "Total" : "Tổng"}</th></tr></thead>
+         <thead><tr><th>Chỉ số</th><th>Trang bị</th><th>Ngọc</th><th>Tổng</th></tr></thead>
          <tbody>${rows}</tbody>
        </table>`
-    : `<p style="color:var(--muted)">${isEn ? "Equip items or arcanas to see total build stats." : "Hãy chọn trang bị hoặc ngọc để xem tổng chỉ số."}</p>`;
+    : `<p style="color:var(--muted)">Hãy chọn trang bị hoặc ngọc để xem tổng chỉ số.</p>`;
 
-  openModal(isEn ? "📊 Total Build Stats (AVIX DB)" : "📊 Tổng Chỉ Số Build (Trang bị + Ngọc)", "", html);
+  openModal("📊 Tổng Chỉ Số Build (Trang bị + Ngọc)", "", html);
 }
 
 /* ==================== MAIN VIEW RENDERING ==================== */
@@ -598,8 +591,7 @@ function renderHeroStage(animate = false) {
     mainImg.classList.add("hero-anim-enter");
   }
   document.getElementById("heroNameDisplay").textContent = L(hero, "name");
-  const rolesArr = getLang() === "en" && hero.roles_en?.length ? hero.roles_en : hero.roles;
-  document.getElementById("heroRoleDisplay").textContent = rolesArr.join(" / ") || "Tướng";
+  document.getElementById("heroRoleDisplay").textContent = hero.roles.join(" / ") || "Tướng";
   document.getElementById("heroRoleIcon").textContent = ROLE_ICONS[hero.roles[0]] || "⚔";
 }
 
@@ -628,7 +620,6 @@ function renderPresetTabs() {
 
 function renderEquipmentsCard() {
   const preset = getCurrentPreset();
-  const isEn = getLang() === "en";
   const slotsEl = document.getElementById("equipSlots");
   slotsEl.innerHTML = "";
   let totalGold = 0;
@@ -641,10 +632,10 @@ function renderEquipmentsCard() {
     slot.className = `equip-slot${item ? "" : " equip-slot--empty"}`;
     if (item) {
       const iName = L(item, "name");
-      const iEffects = isEn && item.effects_en?.length ? item.effects_en : (item.effects || []);
+      const iEffects = item.effects || [];
       slot.innerHTML = `
         <img src="./${item.icon}" alt="${escapeHtml(iName)}" />
-        <button class="equip-slot__remove" title="${isEn ? "Remove" : "Gỡ trang bị"}">✕</button>
+        <button class="equip-slot__remove" title="Gỡ trang bị">✕</button>
       `;
       slot.querySelector(".equip-slot__remove").addEventListener("click", (e) => {
         e.stopPropagation();
@@ -655,7 +646,7 @@ function renderEquipmentsCard() {
         renderEquipmentsCard();
       });
       slot.addEventListener("mouseenter", (e) =>
-        showTooltip(e, `${iName} (${item.price || 0} ${isEn ? "gold" : "vàng"})`, iEffects)
+        showTooltip(e, `${iName} (${item.price || 0} vàng)`, iEffects)
       );
       slot.addEventListener("mousemove", moveTooltip);
       slot.addEventListener("mouseleave", hideTooltip);
@@ -666,7 +657,7 @@ function renderEquipmentsCard() {
     slotsEl.appendChild(slot);
   });
 
-  document.getElementById("equipTotalGold").textContent = `${totalGold.toLocaleString("vi-VN")} ${isEn ? "gold" : "vàng"}`;
+  document.getElementById("equipTotalGold").textContent = `${totalGold.toLocaleString("vi-VN")} vàng`;
 
   // Detect Unique Passive Conflicts (uniqueGroup from AVIX 3_equipment-passives)
   const warnEl = document.getElementById("equipWarnings");
@@ -678,14 +669,14 @@ function renderEquipmentsCard() {
       for (const p of item.passives) {
         if (!p.uniqueGroup) continue;
         if (!groupMap.has(p.uniqueGroup)) {
-          groupMap.set(p.uniqueGroup, { label: isEn ? (p.name_en || p.uniqueGroup) : (p.name_vi || p.uniqueGroup), items: [] });
+          groupMap.set(p.uniqueGroup, { label: p.name_vi || p.uniqueGroup, items: [] });
         }
         groupMap.get(p.uniqueGroup).items.push(L(item, "name"));
       }
     });
     const conflicts = [...groupMap.values()].filter((g) => g.items.length >= 2);
     warnEl.innerHTML = conflicts
-      .map((c) => `<div class="equip-warn-pill">⚠️ ${isEn ? "Duplicate Unique Passive" : "Trùng nội tại duy nhất"}: <b>${escapeHtml(c.label)}</b> (${c.items.map(escapeHtml).join(" + ")})</div>`)
+      .map((c) => `<div class="equip-warn-pill">⚠️ Trùng nội tại duy nhất: <b>${escapeHtml(c.label)}</b> (${c.items.map(escapeHtml).join(" + ")})</div>`)
       .join("");
   }
 
@@ -696,7 +687,7 @@ function renderEquipmentsCard() {
     const filled = bp.map((slug, idx) => ({ slug, idx, item: slug ? state.maps.equipments[slug] : null })).filter((x) => x.item);
     bpWrap.innerHTML = "";
     if (!filled.length) {
-      bpWrap.innerHTML = `<span class="build-path-empty">${isEn ? "+ Click to arrange sequential buy order (up to 12 steps)" : "+ Nhấn để xếp thứ tự mua từng mảnh đồ theo giai đoạn (tối đa 12 bước)"}</span>`;
+      bpWrap.innerHTML = `<span class="build-path-empty">+ Nhấn để xếp thứ tự mua từng mảnh đồ theo giai đoạn (tối đa 12 bước)</span>`;
     } else {
       filled.forEach((entry, i) => {
         if (i > 0) {
@@ -708,10 +699,10 @@ function renderEquipmentsCard() {
         const node = document.createElement("div");
         node.className = "bp-node";
         const iName = L(entry.item, "name");
-        const iEffects = isEn && entry.item.effects_en?.length ? entry.item.effects_en : (entry.item.effects || []);
+        const iEffects = entry.item.effects || [];
         node.innerHTML = `<img src="./${entry.item.icon}" alt="${escapeHtml(iName)}" /><span class="bp-node__num">${i + 1}</span>`;
         node.addEventListener("mouseenter", (e) =>
-          showTooltip(e, `#${i + 1} ${iName} (${entry.item.price || 0} ${isEn ? "gold" : "vàng"})`, iEffects)
+          showTooltip(e, `#${i + 1} ${iName} (${entry.item.price || 0} vàng)`, iEffects)
         );
         node.addEventListener("mousemove", moveTooltip);
         node.addEventListener("mouseleave", hideTooltip);
@@ -928,9 +919,8 @@ function renderArcanasCard() {
 
 function renderTalentCard() {
   const preset = getCurrentPreset();
-  const isEn = getLang() === "en";
   const talent = preset.talent ? state.maps.talents[preset.talent] : null;
-  document.getElementById("talentNameLabel").textContent = talent ? L(talent, "name") : (isEn ? "Not selected" : "Chưa chọn");
+  document.getElementById("talentNameLabel").textContent = talent ? L(talent, "name") : "Chưa chọn";
 
   const wrap = document.getElementById("talentPreview");
   wrap.innerHTML = "";
@@ -943,7 +933,7 @@ function renderTalentCard() {
 
   const desc = document.createElement("div");
   desc.className = "talent-desc";
-  desc.textContent = talent ? L(talent, "description") : (isEn ? "Click to choose talent" : "Nhấn để chọn phép bổ trợ");
+  desc.textContent = talent ? L(talent, "description") : "Nhấn để chọn phép bổ trợ";
 
   wrap.appendChild(circle);
   wrap.appendChild(desc);
@@ -1009,21 +999,20 @@ function openEquipmentSubView(initialSlotIdx = null, initialMode = "main") {
     : state.data.equipments.find((x) => x.category === activeCat && x.level === "Cấp 3");
 
   openSubView(
-    getLang() === "en" ? "Equipments & Build Path" : "Trang bị & Lộ trình",
-    `<input type="search" id="svEquipSearch" class="search" style="max-width:240px;margin:0" placeholder="${getLang() === "en" ? "Quick search item…" : "Tìm nhanh trang bị…"}" />`,
+    "Trang bị & Lộ trình",
+    `<input type="search" id="svEquipSearch" class="search" style="max-width:240px;margin:0" placeholder="Tìm nhanh trang bị…" />`,
     (body) => {
-      const isEn = getLang() === "en";
       body.innerHTML = `
         <div class="sv-equip-top">
           <div class="sv-equip-mode-row">
             <div class="sv-equip-mode-tabs">
-              <button type="button" class="sv-mode-tab${mode === "main" ? " active" : ""}" id="svModeMain">${isEn ? "🛡️ 6 Full Build Slots" : "🛡️ 6 Ô Cuối Game"}</button>
-              <button type="button" class="sv-mode-tab${mode === "path" ? " active" : ""}" id="svModePath">${isEn ? "🗺️ Build Path (12 Steps)" : "🗺️ Lộ trình lên đồ (12 bước)"}</button>
+              <button type="button" class="sv-mode-tab${mode === "main" ? " active" : ""}" id="svModeMain">🛡️ 6 Ô Cuối Game</button>
+              <button type="button" class="sv-mode-tab${mode === "path" ? " active" : ""}" id="svModePath">🗺️ Lộ trình lên đồ (12 bước)</button>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <span id="svEquipGold" style="color:#FFE15A;font-weight:900;font-size:14px">0 vàng</span>
-              <button type="button" class="btn${mode === "path" ? "" : " hidden"}" id="svAutoFillPath" style="padding:6px 11px;font-size:12.5px" title="Tự tạo lộ trình mua mảnh ghép từ 6 trang bị chính">⚡ ${isEn ? "Auto-fill from 6 Items" : "Tự tạo từ 6 đồ chính"}</button>
-              <button type="button" class="btn" id="svEquipClearAll" style="padding:6px 11px;font-size:12.5px">${isEn ? "Clear" : "Xóa hết"}</button>
+              <button type="button" class="btn${mode === "path" ? "" : " hidden"}" id="svAutoFillPath" style="padding:6px 11px;font-size:12.5px" title="Tự tạo lộ trình mua mảnh ghép từ 6 trang bị chính">⚡ Tự tạo từ 6 đồ chính</button>
+              <button type="button" class="btn" id="svEquipClearAll" style="padding:6px 11px;font-size:12.5px">Xóa hết</button>
             </div>
           </div>
           <div class="sv-equip-slots${mode === "path" ? " sv-equip-slots--path" : ""}" id="svEquipSlots"></div>
@@ -1117,8 +1106,8 @@ function openEquipmentSubView(initialSlotIdx = null, initialMode = "main") {
           wrap.appendChild(slotWrap);
         });
         document.getElementById("svEquipGold").textContent = mode === "path"
-          ? `${filledCount}/12 ${isEn ? "steps" : "bước"}`
-          : `${totalGold.toLocaleString("vi-VN")} ${isEn ? "gold" : "vàng"}`;
+          ? `${filledCount}/12 bước`
+          : `${totalGold.toLocaleString("vi-VN")} vàng`;
       }
 
       function drawSidebar() {
@@ -1329,7 +1318,7 @@ function openEquipmentSubView(initialSlotIdx = null, initialMode = "main") {
         activeSlot = Math.min(11, seq.length);
         persistPresets();
         drawTopSlots();
-        showToast(getLang() === "en" ? "Auto-generated build path from 6 main items!" : "Đã tự tạo lộ trình từ 6 trang bị chính!");
+        showToast("Đã tự tạo lộ trình từ 6 trang bị chính!");
       });
       document.getElementById("svEquipSearch").addEventListener("input", (e) => {
         query = e.target.value.trim();
@@ -2405,7 +2394,7 @@ async function renderBuildCardCanvas() {
 
     ctx.fillStyle = "#D8C7A0";
     ctx.font = "900 10.5px BVP, sans-serif";
-    ctx.fillText(getLang() === "en" ? "BUILD PATH" : "LỘ TRÌNH LÊN ĐỒ", rx + 18, 268);
+    ctx.fillText("LỘ TRÌNH LÊN ĐỒ", rx + 18, 268);
 
     const iconSize = 36;
     const gap = 13;
@@ -2738,9 +2727,6 @@ function bindEvents() {
   document.getElementById("btnEditBuildPath")?.addEventListener("click", (e) => {
     e.stopPropagation();
     openEquipmentSubView(null, "path");
-  });
-  window.addEventListener("atg-lang-change", () => {
-    renderAll(false, false);
   });
 
   document.getElementById("btnSoundToggle").addEventListener("click", (e) => {

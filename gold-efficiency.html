@@ -330,21 +330,20 @@
       else if (sortMode === "price-desc") list.sort((a, b) => (b.price || 0) - (a.price || 0));
       else if (sortMode === "val-desc") list.sort((a, b) => b._ge.totalGold - a._ge.totalGold);
 
-      const isEn = window.ATG_LANG === "en";
       wrap.innerHTML = list.map(it => {
         const { found, totalGold, eff } = it._ge;
         const cls = eff >= 100 ? "ge-pct--high" : eff >= 80 ? "ge-pct--mid" : "ge-pct--low";
         const barCol = eff >= 100 ? "#4ade80" : eff >= 80 ? "#FFE15A" : "#fb923c";
         const barW = Math.min(100, Math.round(eff));
-        const itName = isEn ? (it.name_en || it.name) : (it.name_vi || it.name);
-        const itCat = isEn ? (it.category_en || it.category) : it.category;
+        const itName = it.name_vi || it.name;
+        const itCat = it.category;
         return `
           <div class="ge-item">
             <div class="ge-item__top">
               <img src="./${it.icon}" alt="" loading="lazy">
               <div>
                 <div class="ge-item__name">${itName}</div>
-                <div class="ge-item__meta">${itCat} · ${it.level} · ${isEn ? "Price" : "Giá"}: ${it.price || 0}v · ${isEn ? "Value" : "Thực"}: ${Math.round(totalGold)}v</div>
+                <div class="ge-item__meta">${itCat} · ${it.level} · Giá: ${it.price || 0}v · Thực: ${Math.round(totalGold)}v</div>
               </div>
               <span class="ge-pct ${cls}">${eff.toFixed(1)}%</span>
             </div>
@@ -352,10 +351,10 @@
             <div class="ge-breakdown">
               ${found.length
                 ? found.map(f => {
-                    const tag = f.note ? ` <small style="color:var(--gold)">(${isEn ? f.noteEn : f.note})</small>` : "";
+                    const tag = f.note ? ` <small style="color:var(--gold)">(${f.note})</small>` : "";
                     return `<span class="ge-pill">${RATE_MAP[f.key].label}${tag}: <b>+${f.val}</b> (${Math.round(f.gold)}v)</span>`;
                   }).join("")
-                : `<span class="ge-pill">${isEn ? "Value mainly from Passive / Active" : "Chủ yếu giá trị ở Nội tại / Kích hoạt"}</span>`}
+                : `<span class="ge-pill">Chủ yếu giá trị ở Nội tại / Kích hoạt</span>`}
             </div>
           </div>
         `;
@@ -365,7 +364,6 @@
     document.getElementById("geSearch").addEventListener("input", (e) => { query = e.target.value.trim(); renderItemList(); });
     document.getElementById("geSort").addEventListener("change", (e) => { sortMode = e.target.value; renderItemList(); });
     document.querySelectorAll("[data-soon]").forEach(b => b.addEventListener("click", () => showToast(b.dataset.soon)));
-    window.addEventListener("atg-lang-change", () => renderItemList());
 
     renderCatPills();
     fetch("./data/equipments.json?v=20261129c", { cache: "no-cache" }).then(r => r.json()).then(items => {

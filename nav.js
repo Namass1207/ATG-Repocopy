@@ -1,37 +1,15 @@
-/* Shared ATG Tools Navigation Dropdown + Global VI/EN Language Switcher */
+/* Shared ATG Tools Navigation Dropdown */
 (() => {
-  const LANG_KEY = "atg_lang";
-  window.ATG_LANG = localStorage.getItem(LANG_KEY) === "en" ? "en" : "vi";
-
-  const NAV_I18N = {
-    vi: {
-      bp: "Breakpoint Tốc Đánh",
-      gold: "Hiệu Quả Vàng",
-      mls: "Hút Máu Phép",
-      imap: "Interactive Map",
-      bpD: "Mốc tốc đánh cho từng tướng",
-      goldD: "Giá trị chỉ số trên mỗi vàng",
-      mlsD: "Cách tính hút máu phép",
-      imapD: "Bản đồ chiến thuật 5v5",
-    },
-    en: {
-      bp: "Attack Speed Breakpoints",
-      gold: "Gold Efficiency",
-      mls: "Magic Life Steal",
-      imap: "Interactive Map",
-      bpD: "Attack speed thresholds per hero",
-      goldD: "Stat value per gold",
-      mlsD: "How magic life steal works",
-      imapD: "5v5 tactical map",
-    },
+  const NAV_LABELS = {
+    bp: "Breakpoint Tốc Đánh",
+    gold: "Hiệu Quả Vàng",
+    mls: "Hút Máu Phép",
+    imap: "Interactive Map",
+    bpD: "Mốc tốc đánh cho từng tướng",
+    goldD: "Giá trị chỉ số trên mỗi vàng",
+    mlsD: "Cách tính hút máu phép",
+    imapD: "Bản đồ chiến thuật 5v5",
   };
-
-  function syncFooterLang() {
-    const lang = window.ATG_LANG;
-    document.querySelectorAll("footer.foot [data-lang]").forEach((el) => {
-      el.hidden = el.dataset.lang !== lang;
-    });
-  }
 
   async function loadSharedFooter() {
     const targets = document.querySelectorAll("footer.foot");
@@ -44,36 +22,20 @@
         f.removeAttribute("style");
         f.innerHTML = html;
       });
-      syncFooterLang();
     } catch {}
   }
 
-  function applyNavLang() {
-    const lang = window.ATG_LANG;
-    const dict = NAV_I18N[lang];
-    document.documentElement.lang = lang;
+  function initNavMenuItems() {
+    document.documentElement.lang = "vi";
     const MENU_KEYS = [["mechanic.html", "bp"], ["gold-efficiency.html", "gold"], ["magic-lifesteal.html", "mls"], ["interactive-map.html", "imap"]];
     document.querySelectorAll(".atg-nav__menu a").forEach((a) => {
       const href = a.getAttribute("href") || "";
       const hit = MENU_KEYS.find(([page]) => href.includes(page));
       if (!hit) return;
-      const full = dict[hit[1]];
-      a.innerHTML = `<span class="atg-nav__mi-ico"><img src="${MECH_ICONS[hit[0]]}" alt="" loading="lazy"></span><span class="atg-nav__mi-txt"><span class="atg-nav__mi-t">${full}</span><small class="atg-nav__mi-d">${dict[hit[1] + "D"]}</small></span>`;
+      const full = NAV_LABELS[hit[1]];
+      a.innerHTML = `<span class="atg-nav__mi-ico"><img src="${MECH_ICONS[hit[0]]}" alt="" loading="lazy"></span><span class="atg-nav__mi-txt"><span class="atg-nav__mi-t">${full}</span><small class="atg-nav__mi-d">${NAV_LABELS[hit[1] + "D"]}</small></span>`;
     });
-    const btn = document.getElementById("atgLangBtn");
-    if (btn) {
-      btn.innerHTML = lang === "vi" ? "<b>VI</b> / EN" : "VI / <b>EN</b>";
-      btn.title = lang === "vi" ? "Switch to English (AVIX i18n)" : "Chuyển sang Tiếng Việt (AVIX i18n)";
-    }
-    syncFooterLang();
   }
-
-  window.atgSetLang = (lang) => {
-    window.ATG_LANG = lang === "en" ? "en" : "vi";
-    try { localStorage.setItem(LANG_KEY, window.ATG_LANG); } catch {}
-    applyNavLang();
-    window.dispatchEvent(new CustomEvent("atg-lang-change", { detail: { lang: window.ATG_LANG } }));
-  };
 
   // Menu kieu gach chan (Claude, 05/12/2026): bo emoji dau nhan o cac link tang tren
   const LEAD_EMOJI = /^[\p{Extended_Pictographic}️‍\s]+/u;
@@ -109,21 +71,9 @@
     el.innerHTML = `<span class="atg-nav__dev-main">Ban/Pick</span><span class="atg-nav__dev-sub">Developing</span>`;
   });
 
-  // Inject VI/EN toggle button into .atg-nav__inner
-  const navInner = document.querySelector(".atg-nav__inner");
-  if (navInner && !document.getElementById("atgLangBtn")) {
-    const langBtn = document.createElement("button");
-    langBtn.type = "button";
-    langBtn.id = "atgLangBtn";
-    langBtn.className = "atg-nav__lang";
-    langBtn.addEventListener("click", () => {
-      window.atgSetLang(window.ATG_LANG === "vi" ? "en" : "vi");
-    });
-    navInner.appendChild(langBtn);
-  }
-
   // Mobile (<=820px): ten trang hien tai + nut hamburger mo/dong menu (Claude, 04/12/2026)
   const navEl = document.querySelector(".atg-nav");
+  const navInner = document.querySelector(".atg-nav__inner");
   const navLinks = document.querySelector(".atg-nav__links");
   if (navEl && navInner && navLinks && !navInner.querySelector(".atg-nav__burger")) {
     const activeEl =
@@ -175,7 +125,7 @@
   }
   // ===== Motion (Claude, 05/12/2026): gon song khi bam nut + nay nhe khi tha (CSS o motion.css) =====
   const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const RIPPLE_SEL = ".btn, .im-tbtn, .pn-pill, .sim-spd, .bk-tab, .atg-nav__lang, .atg-nav__menu a, button.tab";
+  const RIPPLE_SEL = ".btn, .im-tbtn, .pn-pill, .sim-spd, .bk-tab, .atg-nav__menu a, button.tab";
   document.addEventListener("pointerdown", (e) => {
     if (REDUCE.matches || e.button > 0) return;
     const el = e.target.closest(RIPPLE_SEL);
@@ -218,7 +168,7 @@
     pdown = null;
   }, true);
 
-  applyNavLang();
+  initNavMenuItems();
   loadSharedFooter();
 
   // Dropdown toggle controller (desktop click + mobile tap)

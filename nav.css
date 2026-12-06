@@ -198,32 +198,6 @@
 .atg-nav__menu a:hover .atg-nav__mi-t,
 .atg-nav__menu a.active .atg-nav__mi-t { color: #FFE15A; }
 
-.atg-nav__lang {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 9px;
-  border: 1px solid #3a3a3a;
-  background: transparent;
-  color: #a39d90;
-  font-family: BVP, system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.16s ease;
-}
-.atg-nav__lang b { color: #FFE15A; font-weight: 900; }
-.atg-nav__lang:hover {
-  border-color: #FFE15A;
-  color: #f4f0e6;
-  background: #242424;
-}
-
 /* Hamburger button + current-page label (injected by nav.js, mobile only) */
 .atg-nav__burger,
 .atg-nav__current {
@@ -254,11 +228,8 @@
     font-weight: 900;
     letter-spacing: 0.3px;
   }
-  .atg-nav__lang {
-    height: 34px;
-    padding: 0 9px;
-  }
   .atg-nav__burger {
+    margin-left: auto;
     display: inline-flex;
     flex-direction: column;
     justify-content: center;
