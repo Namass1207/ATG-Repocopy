@@ -286,24 +286,33 @@
     const HERO_GROUPS = [
       {
         id: "C", title: "Model C / mặc định", color: "#fb923c",
-        heroes: ["Airi","Aleister","Alice","Amily","Annette","Aoi","Arduin","Arthur","Arum","Astrid","Ata","Aya","Azzen'Ka","Baldum","Bijan","Bonnie","Butterfly","Chaugnar","Cresht","Dextra","Dirak","D'Arcy","Enzo","Erin","Errol","Florentino","Gildur","Grakk","Hayate","Helen","Iggy","Ignis","Ilumia","Ishar","Jinna","Kahlii","Kaine","Keera","Kil'Groth","Kriknak","Krixi","Krizzix","Lauriel","Laville","Lindis","Lorion","Lumburr","Lữ Bố","Maloch","Marja","Max","Mganga","Mina","Ming","Natalya","Ngộ Không","Omega","Omen","Ormarr","Paine","Qi","Quillen","Richter","Rouie","Rourke","Roxie","Ryoma","Sephera","Skud","Slimz","Stuart","Superman","Taara","Tachi","TeeMee","Thane","The Flash","Toro","Triệu Vân","Tulen","Veera","Veres","Wiro","Wonder Woman","Xeniel","Yan","Yue","Y'bneth","Zata","Zephys","Zill","Zip","Zuka","Điêu Thuyền"]
+        heroes: ["Airi","Aleister","Alice","Amily","Annette","Aoi","Arduin","Arthur","Arum","Astrid","Ata","Aya","Azzen'Ka","Baldum","Bijan","Bolt Baron","Bonnie","Butterfly","Chaugnar","Cresht","D'Arcy","Dextra","Dirak","Enzo","Erin","Errol","Florentino","Gildur","Grakk","Hayate","Helen","Điêu Thuyền","Iggy","Ignis","Ilumia","Ishar","Jinna","Kahlii","Kaine","Keera","Kriknak","Krixi","Krizzix","Lauriel","Laville","Lindis","Lorion","Lữ Bố","Lumburr","Maloch","Marja","Max","Mganga","Mina","Ming","Natalya","Omega","Omen","Ormarr","Paine","Preyta","Qi","Quillen","Richter","Rouie","Rourke","Roxie","Sephera","Skud","Slimz","Stuart","Superman","Taara","Tachi","TeeMee","Thane","The Flash","Toro","Triệu Vân","Tulen","Veera","Veres","Wonder Woman","Xeniel","Yan","Y'bneth","Yue","Zata","Zephys","Zip"]
       },
-      { id: "E", title: "Model E", color: "#4ade80", heroes: ["Eland'orr","Preyta"] },
+      { id: "E", title: "Model E", color: "#4ade80", heroes: ["Eland'orr"] },
       { id: "F", title: "Model F", color: "#facc15", heroes: ["Elsu"] },
       { id: "G", title: "Model G", color: "#2dd4bf", heroes: ["Bright"] },
-      { id: "H", title: "Model H", color: "#60a5fa", heroes: ["Bolt Baron","Teeri","Sinestrea","Thorne","Wisp","Moren","Tel'Annas","Murad","Nakroth","Yorn","Violet","Valhein"] },
+      { id: "H", title: "Model H", color: "#60a5fa", heroes: ["Kil'Groth","Zill","Ryoma","Ngộ Không","Zuka","Wiro","Teeri","Sinestrea","Thorne","Wisp","Moren","Tel'Annas","Murad","Nakroth","Yorn","Violet","Valhein"] },
       { id: "H1f", title: "Model H-1f", color: "#c084fc", heroes: ["Liliana (dạng cáo)"] },
       { id: "NONE", title: "Không hưởng AS kiểu thường", color: "#f87171", heroes: ["Raz","Capheny","Allain","Volkath (dạng cưỡi ngựa)"] },
-      { id: "TBD", title: "Chưa xác minh", color: "#9ca3af", heroes: ["Tamyn","Flowborn","Dyadia","Edras","Goverra","Billow","Biron","Dolia","Charlotte"] }
+      { id: "TBD", title: "Chưa xác minh", color: "#9ca3af", heroes: ["Tamyn","Flowborn","Dyadia","Edras","Goverra","Billow","Biron","Dolia","Charlotte","Evita"] }
     ];
 
     const EXCEPTIONS = [
       "<b>Yena:</b> bình thường theo <b>Model C</b>, dạng trọng kiếm → <b>Model F</b>.",
       "<b>Celica:</b> bình thường theo <b>Model C</b>, khi dựng pháo → <b>Model F</b>.",
-      "<b>Liliana:</b> dạng người theo <b>Model C</b>, dạng cáo → <b>Model H-1f</b>.",
-      "<b>Wisp:</b> đánh thường theo <b>Model H</b>, đòn cường hóa được cộng đồng đo theo <b>Model G</b>.",
+      "<b>Liliana:</b> dạng người theo <b>Model C</b>. Dạng cáo không theo đúng <b>Model H-1f</b>: chu kỳ đòn 800/1100/400 ms, lệch +1 khung từ 21,8% AS ở 3 đòn, 3 đòn còn lại lệch hẳn bảng.",
+      "<b>Wisp:</b> đánh thường theo <b>Model H</b>, đòn cường hóa theo <b>Model G</b> (16 khung ở 0% AS).",
+      "<b>Moren:</b> 2 đòn theo <b>Model H</b>, 1 đòn chu kỳ 1000 ms theo nhịp <b>Model C</b> (17 khung ở 0% AS).",
+      "<b>Wiro:</b> 6/9 đòn theo <b>Model H</b>, 3 đòn còn lại theo <b>Model C</b>.",
       "<b>Fennik:</b> ngoại lệ dạng <b>Model F</b> mở rộng.",
-      "<b>Marja / Butterfly:</b> breakpoint theo <b>Model C</b> nhưng mốc cuối thực đo lệch bảng C chuẩn.",
+      "<b>Elsu:</b> theo <b>Model F</b> nhưng từ 34,2% AS nhanh hơn bảng 1 khung (2 đòn nhanh hơn 2 khung).",
+      "<b>Eland'orr:</b> theo <b>Model E</b> nhưng nhanh hơn bảng 1 khung ngay từ 1,6% AS (cả 6 đòn).",
+      "<b>Bright:</b> theo <b>Model G</b>, riêng 1/10 đòn chậm hơn bảng 1 khung từ 2,2% AS.",
+      "<b>Nhanh hơn bảng C 1 khung từ ~2% AS</b> (một phần đòn đánh): Mganga (cả 3 đòn), Marja, Arduin, Astrid, Ata, Rourke, D'Arcy, Yan, Ormarr, Alice, Azzen'Ka, Triệu Vân, Kriknak.",
+      "<b>Nhanh hơn bảng C 1 khung từ 35,5% AS:</b> Kriknak (1 đòn), Aya (1 đòn).",
+      "<b>Nhanh hơn bảng C 1 khung từ 87% AS:</b> Krixi, Alice, Azzen'Ka, Triệu Vân, Paine, Aleister, TeeMee, The Flash, Veres, Iggy.",
+      "<b>Nhanh hơn bảng C 1 khung từ 146–199% AS</b> (hiếm khi đạt): Krixi, Veera, Ormarr, Grakk, Jinna, Butterfly, Omega.",
+      "<b>Azzen'Ka:</b> video đo không khớp hoàn toàn với mô hình, chưa giải thích được.",
       "<b>Heino:</b> có kết quả đo riêng, chưa nên ép vào model chuẩn.",
       "<b>Volkath cưỡi ngựa, Raz, Capheny, Allain:</b> không dùng hệ breakpoint AS thường."
     ];
