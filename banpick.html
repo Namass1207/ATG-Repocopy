@@ -567,6 +567,25 @@
       };
     }
 
+    // Cap tuong (ket hop / doi dau) trong 200 van Pro. WR lam muot: coi nhu co san 3 thang 3 thua,
+    // de cap 1-2 van thang het khong bi thoi phong.
+    function smoothPairWr(x) {
+      return ((x.w + 3) / (x.p + 6)) * 100;
+    }
+
+    // Diem ket hop 0-10 (gop y cua Tung): trung binh cua
+    //  - do pho bien: so van di chung / so van cua cap hay di chung nhat cua tuong do x 10
+    //  - do thang: WR lam muot quy doi 30% -> 0, 70% -> 10
+    // Cap hay pick (VD Zata + Dolia) van duoc goi y du WR khong cao.
+    function synergyScore(pro, other) {
+      const syn = pro?.allies?.[other];
+      if (!syn || syn.p < 2) return null;
+      if (!pro._maxAllyP) pro._maxAllyP = Math.max(1, ...Object.values(pro.allies).map((a) => a.p));
+      const pop = (syn.p / pro._maxAllyP) * 10;
+      const win = Math.max(0, Math.min(10, (smoothPairWr(syn) - 30) / 4));
+      return { syn, pop, win, score: (pop + win) / 2, wr: (syn.w / syn.p) * 100 };
+    }
+
     function countTags(slugs) {
       const counts = {};
       for (const sl of slugs) {
@@ -616,17 +635,14 @@
       if (pro) {
         for (const ally of allies) {
           if (!ally) continue;
-          const syn = pro.allies?.[ally];
-          if (syn && syn.p >= 2) {
-            const synWr = (syn.w / syn.p) * 100;
-            if (synWr >= 55) {
-              const pts = Math.min(18, Math.round(6 + (synWr - 50) * 0.3 + Math.min(4, syn.p * 0.5)));
-              score += pts;
-              reasons.push({
-                type: "syn",
-                text: `🤝 Kết hợp tốt với ${state.heroMap[ally]?.name || ally}: ${synWr.toFixed(0)}% WR (${syn.w}W-${syn.p - syn.w}L)`,
-              });
-            }
+          const s = synergyScore(pro, ally);
+          if (s && s.score >= 5) {
+            const pts = Math.min(18, Math.round(4 + (s.score - 5) * 3.5));
+            score += pts;
+            reasons.push({
+              type: "syn",
+              text: `🤝 Kết hợp tốt với ${state.heroMap[ally]?.name || ally}: ${s.syn.p} ván chung · ${s.wr.toFixed(0)}% WR (${s.syn.w}W-${s.syn.p - s.syn.w}L)`,
+            });
           }
         }
         for (const enm of enemies) {
@@ -634,15 +650,16 @@
           const mu = pro.enemies?.[enm];
           if (mu && mu.p >= 2) {
             const muWr = (mu.w / mu.p) * 100;
-            if (muWr >= 55) {
-              const pts = Math.min(18, Math.round(6 + (muWr - 50) * 0.28 + Math.min(4, mu.p * 0.5)));
+            const sWr = smoothPairWr(mu);
+            if (sWr >= 55) {
+              const pts = Math.min(16, Math.round(5 + (sWr - 55) * 0.8));
               score += pts;
               reasons.push({
                 type: "pos",
                 text: `⚔️ Đối đầu tốt với ${state.heroMap[enm]?.name || enm}: ${muWr.toFixed(0)}% WR (${mu.w}W-${mu.p - mu.w}L)`,
               });
-            } else if (muWr <= 40) {
-              const pen = Math.min(12, Math.round(5 + (50 - muWr) * 0.22));
+            } else if (sWr <= 45) {
+              const pen = Math.min(12, Math.round(4 + (45 - sWr) * 0.8));
               score -= pen;
               reasons.push({
                 type: "neg",
@@ -694,8 +711,8 @@
         for (const ally of allies) {
           if (!ally) continue;
           const mu = pro.enemies?.[ally];
-          if (mu && mu.p >= 2 && (mu.w / mu.p) * 100 >= 58) {
-            const pts = Math.min(18, Math.round(8 + ((mu.w / mu.p) * 100 - 55) * 0.3));
+          if (mu && mu.p >= 2 && smoothPairWr(mu) >= 56) {
+            const pts = Math.min(18, Math.round(6 + (smoothPairWr(mu) - 55) * 0.8));
             score += pts;
             reasons.push({
               type: "neg",
@@ -706,13 +723,13 @@
         // Strong synergy with enemy picks ("Kết hợp tốt với ... bên địch")
         for (const enm of enemies) {
           if (!enm) continue;
-          const syn = pro.allies?.[enm];
-          if (syn && syn.p >= 2 && (syn.w / syn.p) * 100 >= 58) {
-            const pts = Math.min(16, Math.round(7 + ((syn.w / syn.p) * 100 - 55) * 0.25));
+          const s = synergyScore(pro, enm);
+          if (s && s.score >= 5.5) {
+            const pts = Math.min(16, Math.round(4 + (s.score - 5) * 3.5));
             score += pts;
             reasons.push({
               type: "neg",
-              text: `🤝 Kết hợp tốt với ${state.heroMap[enm]?.name || enm} bên địch: ${((syn.w / syn.p) * 100).toFixed(0)}% WR (${syn.w}W-${syn.p - syn.w}L)`,
+              text: `🤝 Kết hợp tốt với ${state.heroMap[enm]?.name || enm} bên địch: ${s.syn.p} ván chung · ${s.wr.toFixed(0)}% WR (${s.syn.w}W-${s.syn.p - s.syn.w}L)`,
             });
           }
         }

@@ -46,3 +46,4 @@ Repo này được **hai AI cùng sửa**: Antigravity (Gemini) và Claude Code.
 - 06/12/2026 (Claude): thêm .github/triggers/sync-esports.txt: sửa file này rồi push là workflow sync-esports chạy ngay (dùng khi Tiến Anh bảo "cập nhật esport").
 - 06/12/2026 (Claude): thêm logo giải AIC img/leagues/aic_logo.png (ảnh Tiến Anh gửi), gắn vào AIC 2026 trong esports.json; sync_esports_liquipedia.py tự gắn logo cho giải bắt đầu bằng AIC.
 - 06/12/2026 (Claude): thêm logo giải APL img/leagues/apl_logo.png (tách phần trắng khỏi nền đỏ, nền trong), gắn vào APL 2026; sync tự gắn cho giải bắt đầu bằng APL.
+- 2026-12-06 (Claude): banpick.html — điểm "Kết hợp tốt với" theo góp ý của Tùng: trung bình độ phổ biến cặp (số ván chung / cặp nhiều nhất ×10) và WR làm mượt (w+3)/(p+6) quy 30%→0, 70%→10; cộng điểm khi ≥5 (cấm: ≥5.5). Đối đầu (pick + cấm) dùng WR làm mượt thay WR thô. Hàm mới: smoothPairWr, synergyScore.
