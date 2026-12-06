@@ -183,7 +183,7 @@
         <div class="board-head">
           <div class="titles">
             <div class="bt">BREAKPOINT TỐC ĐÁNH / BÀN CỜ MODEL</div>
-            <div class="bs">Bảng ô cờ Breakpoint tốc đánh Liên Quân bản 1.64.1 (bấm tiêu đề Model để lọc · ô vàng = mốc hiện tại · viền xanh = mốc kế tiếp)</div>
+            <div class="bs">Bảng ô cờ Breakpoint tốc đánh Liên Quân<span id="bpVersion"></span> (bấm tiêu đề Model để lọc · ô vàng = mốc hiện tại · viền xanh = mốc kế tiếp)</div>
           </div>
           <div class="stamp">
             <img src="img/brand/atg-logo.webp" alt="">
@@ -230,57 +230,15 @@
 
   <script>
   (() => {
-    const FRAMES = [24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5];
-    const MODELS = [
-      {
-        id: "C", name: "Model C", label: "Model C / mặc định", color: "#fb923c", colClass: "col-C",
-        rows: { 17:[0,"0.88"], 16:[0.91,"0.94"], 15:[8.11,"1.00"], 14:[16.42,"1.07"], 13:[26.11,"1.15"], 12:[37.56,"1.25"], 11:[51.29,"1.36"], 10:[68.07,"1.50"], 9:[89.04,"1.67"], 8:[115.99,"1.88"], 7:[151.89,"2.14"] },
-        maxFrame: 7
-      },
-      {
-        id: "G", name: "Model G", label: "Model G", color: "#2dd4bf", colClass: "col-G",
-        rows: { 16:[0,"0.94"], 15:[1.52,"1.00"], 14:[9.1,"1.07"], 13:[16.67,"1.15"], 12:[27.28,"1.25"], 11:[37.88,"1.36"], 10:[53.04,"1.50"], 9:[69.7,"1.67"], 8:[90.91,"1.88"], 7:[116.67,"2.14"], 6:[153.04,"2.50"] },
-        maxFrame: 6
-      },
-      {
-        id: "H", name: "Model H", label: "Model H", color: "#60a5fa", colClass: "col-H",
-        rows: { 14:[0,"1.07"], 13:[0.89,"1.15"], 12:[10.05,"1.25"], 11:[21.03,"1.36"], 10:[34.46,"1.50"], 9:[51.23,"1.67"], 8:[72.79,"1.88"], 7:[101.52,"2.14"], 6:[141.7,"2.50"] },
-        maxFrame: 6
-      },
-      {
-        id: "F", name: "Model F", label: "Model F", color: "#facc15", colClass: "col-F",
-        rows: { 24:[0,"0.62"], 23:[3.24,"0.65"], 22:[8.15,"0.68"], 21:[13.56,"0.71"], 20:[19.53,"0.75"], 19:[26.16,"0.79"], 18:[33.58,"0.83"], 17:[41.92,"0.88"], 16:[51.37,"0.94"], 15:[62.17,"1.00"], 14:[74.63,"1.07"], 13:[89.16,"1.15"], 12:[106.33,"1.25"], 11:[126.93,"1.36"], 10:[152.11,"1.50"], 9:[183.56,"1.67"] },
-        maxFrame: 9
-      },
-      {
-        id: "I", name: "Model I", label: "Model I", color: "#c084fc", colClass: "col-I",
-        rows: { 13:[0,"1.15"], 12:[1.52,"1.25"], 11:[10.61,"1.36"], 10:[22.73,"1.50"], 9:[34.85,"1.67"], 8:[53.04,"1.88"], 7:[74.25,"2.14"], 6:[103.04,"2.50"], 5:[143.94,"3.00"] },
-        maxFrame: 5
-      }
-    ];
+    // Du lieu breakpoint nam o data/breakpoints.json (dong bo tu Google Sheet bang scripts/sync_breakpoints_sheet.py)
+    let FRAMES = [];
+    let MODELS = [];
 
-    const HERO_GROUPS = [
-      { id: "C", title: "Model C / mặc định", color: "#fb923c", heroes: ["Airi", "Alice", "Amily", "Annette", "Arthur", "Arum", "Astrid", "Ata", "Aya", "Baldum", "Bijan", "Billow (đánh thường)*", "Bolt Baron (đánh xa)", "Bonnie", "Butterfly", "Celica (chưa dựng pháo)*", "Chaugnar", "Cresht", "D'Arcy", "Dextra", "Dirak", "Enzo", "Erin", "Errol", "Florentino", "Gildur", "Grakk", "Hayate", "Helen", "Iggy", "Ignis", "Ilumia", "Ishar", "Jinna", "Kahlii", "Kaine", "Keera", "Kriknak", "Krixi", "Krizzix", "Lauriel", "Laville", "Liliana (dạng người)", "Lindis", "Lorion", "Lumburr", "Lữ Bố", "Maloch", "Marja", "Max", "Mina", "Moren (đánh thường)*", "Natalya", "Omega", "Omen", "Ormarr", "Paine", "Preyta*", "Qi", "Quillen", "Richter", "Rouie", "Rourke", "Roxie", "Sephera", "Skud", "Slimz", "Stuart", "Superman", "Taara", "Tachi", "TeeMee", "Thane", "The Flash", "Toro", "Triệu Vân", "Tulen", "Veera", "Veres", "Wonder Woman", "Xeniel", "Y'bneth", "Yan", "Yue", "Zata", "Zephys", "Zip", "Điêu Thuyền"] },
-      { id: "G", title: "Model G", color: "#2dd4bf", heroes: ["Bright", "Mganga"] },
-      { id: "H", title: "Model H", color: "#60a5fa", heroes: ["Bolt Baron (đánh gần)", "Eland'orr*", "Kil'Groth*", "Moren (cường hóa)*", "Murad", "Nakroth", "Ngộ Không*", "Ryoma*", "Sinestrea", "Teeri", "Tel'Annas", "Thorne", "Valhein", "Violet", "Wiro*", "Wisp (đánh thường)*", "Yena (song đao)*", "Yorn", "Zill*", "Zuka*"] },
-      { id: "F", title: "Model F", color: "#facc15", heroes: ["Celica (dựng pháo)*", "Elsu", "Yena (trọng kiếm)*"] },
-      { id: "I", title: "Model I", color: "#c084fc", heroes: ["Liliana (dạng cáo)"] },
-      { id: "SPECIAL", title: "Chuỗi đòn / dạng đặc biệt", color: "#f472b6", heroes: ["Arduin", "Azzen'Ka", "Fennik", "Heino", "Wisp (dạng pháo)"] },
-      { id: "NONE", title: "Không hưởng tốc đánh kiểu thường", color: "#f87171", heroes: ["Allain", "Capheny", "Raz", "Volkath (dạng cưỡi ngựa)"] },
-      { id: "TBD", title: "Chưa xác minh Model", color: "#9ca3af", heroes: ["Aleister", "Aoi", "Biron", "Charlotte", "Dolia", "Dyadia", "Edras", "Flowborn", "Goverra", "Ming", "Tamyn"] }
-    ];
+    let HERO_GROUPS = [];
 
-    const EXCEPTIONS = [
-      "<b>Yena:</b> song đao H*, trọng kiếm F*. <b>Celica:</b> chưa dựng pháo C*, dựng pháo F*.",
-      "<b>Liliana:</b> dạng người C, dạng cáo I; đòn cường hóa có cơ chế riêng.",
-      "<b>Bolt Baron:</b> đánh xa C, đánh gần H. <b>Moren:</b> đánh thường C*, cường hóa H*.",
-      "<b>Wisp:</b> đánh thường H*, dạng pháo chưa chốt Model. <b>Wiro, Preyta và Eland’orr:</b> phân nhóm tạm thời.",
-      "<b>Arduin:</b> đòn 1 G, đòn 2/3 C (dự đoán). Azzen’Ka có chuỗi đánh đặc biệt, không lập bảng riêng.",
-      "<b>Marja, Butterfly:</b> có ngoại lệ trong chuỗi đánh hoặc mốc cuối. <b>Fennik, Heino và truy kích chiêu 2 của Billow:</b> cần bảng riêng.",
-      "<b>*</b> Phân nhóm tạm thời, chưa kiểm nghiệm đầy đủ từng tướng. Mốc trên 145% là dự đoán.",
-      "<i>Nguồn: báo cáo attack_interval_AoV.pdf (Huy, 03/12/2026) và danh sách Model trước đó · bản 1.64.1.</i>"
-    ];
+    let EXCEPTIONS = [];
 
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "");
     let heroAvatarMap = {};
     let activeModelId = "C";
@@ -462,6 +420,25 @@
           }
         }
       } catch {}
+
+      try {
+        const bp = await fetch("./data/breakpoints.json", { cache: "no-cache" }).then(r => r.json());
+        const boldNames = t => esc(t).replace(/(^|\. )([^.:;]+?):/g, "$1<b>$2:</b>");
+        MODELS = bp.models.map(m => ({ ...m, label: m.name, colClass: `col-${m.id}` }));
+        FRAMES = [...new Set(MODELS.flatMap(m => Object.keys(m.rows).map(Number)))].sort((a, b) => b - a);
+        HERO_GROUPS = bp.groups;
+        EXCEPTIONS = [
+          ...bp.exceptions.map(boldNames),
+          ...[bp.groupNote, bp.tableNote].filter(Boolean).map(esc),
+          ...(bp.credit ? [`<i>${esc(bp.credit)}${bp.version ? ` · bản ${esc(bp.version)}` : ""}</i>`] : [])
+        ];
+        const verEl = document.getElementById("bpVersion");
+        if (verEl && bp.version) verEl.textContent = ` bản ${bp.version}`;
+        if (!HERO_GROUPS.some(g => g.heroes.includes(activeHeroName))) activeHeroName = HERO_GROUPS[0]?.heroes[0] || "";
+        activeModelId = HERO_GROUPS.find(g => g.heroes.includes(activeHeroName))?.id || MODELS[0]?.id || "C";
+      } catch (e) {
+        document.getElementById("excList").innerHTML = `<div class="exc-item">Không tải được dữ liệu breakpoint (data/breakpoints.json).</div>`;
+      }
 
       const sel = document.getElementById("calcHeroSelect");
       for (const g of HERO_GROUPS) {
