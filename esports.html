@@ -198,7 +198,7 @@
     .es-match__head:hover{background:#1e1d18}
     .es-match__meta{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.35}
     .es-match__meta b{color:var(--gold);display:block}
-    .es-match__score{display:grid;grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr) minmax(0,250px);align-items:center;gap:12px;font-size:15px;font-weight:900}
+    .es-match__score{display:grid;grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr) minmax(0,130px);align-items:center;gap:12px;font-size:15px;font-weight:900}
     .es-match__team{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
     .es-match__team--l{justify-self:end}
     .es-match__team--r{justify-self:start}
@@ -1331,7 +1331,7 @@
         card.className = "es-match";
         const em = state.eloResult?.matchEloMeta?.[m.id];
         const eloTagHtml = em
-          ? `<span class="es-match__elo">(${em.d1 >= 0 ? "+" : ""}${em.d1.toFixed(1)} / ${em.d2 >= 0 ? "+" : ""}${em.d2.toFixed(1)}${em.tags.length ? " · " + em.tags.join(" ") : ""})</span>`
+          ? `<span class="es-match__elo">(${em.d1 >= 0 ? "+" : ""}${em.d1.toFixed(1)} / ${em.d2 >= 0 ? "+" : ""}${em.d2.toFixed(1)})</span>`
           : "";
         card.innerHTML = `
           <div class="es-match__head">
