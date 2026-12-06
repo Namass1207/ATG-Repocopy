@@ -326,19 +326,36 @@ def parse_opponent_name(raw_opp: str) -> str:
     return ""
 
 
-def parse_date(raw_date: str) -> str:
+# Mui gio Liquipedia hay dung ({{Abbr/XXX}}) -> lech so voi UTC (gio)
+TZ_OFFSET = {"ICT": 7, "WIB": 7, "SGT": 8, "PHT": 8, "CST": 8, "HKT": 8, "KST": 9, "JST": 9, "UTC": 0, "GMT": 0, "CET": 1, "CEST": 2}
+VN_OFFSET = 7
+
+
+def parse_date_time(raw_date: str) -> tuple[str, str]:
+    """Tra ve (YYYY-MM-DD, HH:MM) theo gio Viet Nam (GMT+7). Doc ca ten thang day du (November) lan viet tat (Dec)."""
     if not raw_date:
-        return ""
+        return "", ""
+    tz = re.search(r"\{\{\s*Abbr/([A-Za-z]+)\s*\}\}", raw_date)
     clean = re.sub(r"\{\{.*?\}\}", "", raw_date).strip()
-    m = re.search(r"([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})", clean)
+    m = re.search(r"([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})(?:\s*-\s*(\d{1,2}):(\d{2}))?", clean)
     if m:
-        try:
-            dt = datetime.datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", "%B %d %Y")
-            return dt.strftime("%Y-%m-%d")
-        except ValueError:
-            pass
+        dt = None
+        for fmt in ("%B %d %Y", "%b %d %Y"):
+            try:
+                dt = datetime.datetime.strptime(f"{m.group(1)[:3] if fmt == '%b %d %Y' else m.group(1)} {m.group(2)} {m.group(3)}", fmt)
+                break
+            except ValueError:
+                continue
+        if dt:
+            if m.group(4) is None:
+                return dt.strftime("%Y-%m-%d"), ""
+            dt = dt.replace(hour=int(m.group(4)), minute=int(m.group(5)))
+            off = TZ_OFFSET.get(tz.group(1).upper()) if tz else None
+            if off is not None:
+                dt += datetime.timedelta(hours=VN_OFFSET - off)
+            return dt.strftime("%Y-%m-%d"), dt.strftime("%H:%M")
     m2 = re.search(r"(\d{4}-\d{2}-\d{2})", clean)
-    return m2.group(1) if m2 else ""
+    return (m2.group(1) if m2 else ""), ""
 
 
 def parse_duration(raw_len: str) -> int:
@@ -521,7 +538,7 @@ def main() -> None:
 
                 tm1 = get_or_create_team(opp1, t["region"])
                 tm2 = get_or_create_team(opp2, t["region"])
-                m_date = parse_date(mp.get("date", ""))
+                m_date, m_time = parse_date_time(mp.get("date", ""))
 
                 # Extract maps (map1, map2, ...)
                 match_games = []
@@ -583,6 +600,7 @@ def main() -> None:
                     "id": next_match_id,
                     "tid": t["id"],
                     "date": m_date,
+                    "time": m_time,
                     "t1": tm1["code"],
                     "t2": tm2["code"],
                     "s1": s1,
