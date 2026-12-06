@@ -692,9 +692,11 @@
       return isEn() ? (h.name_en || h.name) : (h.name_vi || h.name);
     };
     const hImg = (slug) => state.heroes[slug]?.avatar ? `./${state.heroes[slug].avatar}` : "";
+    // Doi so nay moi khi thay file logo doi/giai de trinh duyet tai lai (anh duoc cache 7 ngay)
+    const LOGO_V = "20261206";
     const teamLogoHtml = (tm, size = "md") => {
       if (tm?.logo) {
-        return `<span class="es-team-logo es-team-logo--${size}" title="${esc(tm.name || tm.code)}"><img src="./${esc(tm.logo)}" alt="${esc(tm.code)}" loading="lazy"></span>`;
+        return `<span class="es-team-logo es-team-logo--${size}" title="${esc(tm.name || tm.code)}"><img src="./${esc(tm.logo)}?v=${LOGO_V}" alt="${esc(tm.code)}" loading="lazy"></span>`;
       }
       const cls = size === "sm"
         ? `style="min-width:30px;height:24px;font-size:10px;padding:0 5px"`

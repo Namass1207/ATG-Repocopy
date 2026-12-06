@@ -39,3 +39,4 @@ Repo này được **hai AI cùng sửa**: Antigravity (Gemini) và Claude Code.
 - 06/12/2026 (Claude): sync-esports.yml thêm trigger push (khi sửa scripts/sync_esports_liquipedia.py hoặc chính workflow) để tự lấy dữ liệu ngay, ngoài lịch hằng ngày.
 - 06/12/2026 (Claude): esports.html Lịch sử Draft bỏ nhãn ⚡ Shockwave / 🌍 RDP (chỉ giữ số Elo +/-), cách tính Elo không đổi.
 - 06/12/2026 (Claude): Lịch sử Draft chỉ hiện ngày (bỏ giờ); giờ vẫn lưu trong data để xếp thứ tự trận cùng ngày.
+- 06/12/2026 (Claude): thay logo eArena img/teams/ea.png (ảnh Tiến Anh gửi, 512px); esports.html thêm LOGO_V (?v=) cho logo đội: đổi số này mỗi khi thay file logo để trình duyệt không dùng ảnh cache 7 ngày.
