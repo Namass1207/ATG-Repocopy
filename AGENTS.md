@@ -38,3 +38,4 @@ Repo này được **hai AI cùng sửa**: Antigravity (Gemini) và Claude Code.
 - 06/12/2026 (Claude): esports.html Lịch sử Draft: căn thẳng hàng (lưới cố định: đội trái | tỉ số | đội phải | Elo), trận không có ngày xếp sau ngày muộn nhất của giải, hiện giờ thi đấu nếu có. sync_esports_liquipedia.py: parse_date_time đọc cả tháng viết tắt (Dec 3, 2026 - 13:00 {{Abbr/ICT}}) và lưu thêm "time" (giờ VN, đổi múi theo Abbr) cho từng trận.
 - 06/12/2026 (Claude): sync-esports.yml thêm trigger push (khi sửa scripts/sync_esports_liquipedia.py hoặc chính workflow) để tự lấy dữ liệu ngay, ngoài lịch hằng ngày.
 - 06/12/2026 (Claude): esports.html Lịch sử Draft bỏ nhãn ⚡ Shockwave / 🌍 RDP (chỉ giữ số Elo +/-), cách tính Elo không đổi.
+- 06/12/2026 (Claude): Lịch sử Draft chỉ hiện ngày (bỏ giờ); giờ vẫn lưu trong data để xếp thứ tự trận cùng ngày.

@@ -191,7 +191,7 @@
     .es-match-list{display:flex;flex-direction:column;gap:10px}
     .es-match{background:#161616;border:1px solid var(--line);border-radius:12px;overflow:hidden}
     .es-match__head{
-      display:grid;grid-template-columns:205px minmax(0,1fr) 92px;gap:12px;align-items:center;
+      display:grid;grid-template-columns:170px minmax(0,1fr) 92px;gap:12px;align-items:center;
       padding:12px 14px;cursor:pointer;transition:background .14s;
     }
     .es-match__head .es-act-btn{justify-self:end}
@@ -1337,7 +1337,7 @@
           <div class="es-match__head">
             <div class="es-match__meta">
               <b style="display:flex;align-items:center;gap:5px">${leagueLogoHtml(tMap[m.tid])}${esc(tMap[m.tid]?.name || "")}</b>
-              <span>${m.date ? esc(m.date) + (m.time ? " " + esc(m.time) : "") + " · " : ""}${esc(m.stage)}</span>
+              <span>${m.date ? esc(m.date) + " · " : ""}${esc(m.stage)}</span>
             </div>
             <div class="es-match__score">
               <span class="es-match__team es-match__team--l" style="color:${m.s1 > m.s2 ? "#4ade80" : "var(--ink)"}">${teamLogoHtml(teamByCode[m.t1], "sm")}${esc(m.t1)}</span>
