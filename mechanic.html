@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ATG Game Mechanic · Breakpoint Tốc Đánh Liên Quân Mobile</title>
-  <meta name="description" content="Bảng ô cờ Breakpoint tốc đánh theo Frame (Model C, E, F, G, H, H-1f), danh sách tướng theo Model và công cụ tra cứu mốc tốc đánh – AoV Tactics & Guides.">
+  <meta name="description" content="Bảng ô cờ Breakpoint tốc đánh theo Frame (Model C, G, H, F, I – bản 1.64.1), danh sách tướng theo Model và công cụ tra cứu mốc tốc đánh – AoV Tactics & Guides.">
   <link rel="icon" href="img/brand/favicon.png">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./nav.css">
@@ -47,11 +47,10 @@
 
     /* Subtle tinted model columns */
     .col-C{background:rgba(251,146,60,.07)}
-    .col-E{background:rgba(74,222,128,.07)}
-    .col-F{background:rgba(250,204,21,.08)}
+        .col-F{background:rgba(250,204,21,.08)}
     .col-G{background:rgba(45,212,191,.07)}
     .col-H{background:rgba(96,165,250,.08)}
-    .col-H1f{background:rgba(192,132,252,.08)}
+    .col-I{background:rgba(192,132,252,.08)}
 
     .bp-cell-pct{font-weight:900;color:var(--ink);display:block;line-height:1.2}
     .bp-cell-aps{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
@@ -176,7 +175,7 @@
         <div class="board-head">
           <div class="titles">
             <div class="bt">BREAKPOINT TỐC ĐÁNH / BÀN CỜ MODEL</div>
-            <div class="bs">Bảng ô cờ Breakpoint tốc đánh Liên Quân (bấm tiêu đề Model để lọc · ô vàng = mốc hiện tại · viền xanh = mốc kế tiếp)</div>
+            <div class="bs">Bảng ô cờ Breakpoint tốc đánh Liên Quân<span id="bpVersion"></span> (bấm tiêu đề Model để lọc · ô vàng = mốc hiện tại · viền xanh = mốc kế tiếp)</div>
           </div>
           <div class="stamp">
             <img src="img/brand/atg-logo.webp" alt="">
@@ -223,83 +222,15 @@
 
   <script>
   (() => {
-    const FRAMES = [19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5];
-    const MODELS = [
-      {
-        id: "C", name: "Model C", label: "Model C / mặc định", color: "#fb923c", colClass: "col-C",
-        rows: {
-          17:[0,"0.88"], 16:[1,"0.94"], 15:[8.2,"1.00"], 14:[16.6,"1.07"], 13:[26.2,"1.15"],
-          12:[37.6,"1.25"], 11:[51.4,"1.36"], 10:[68.2,"1.50"], 9:[89.2,"1.67"], 8:[116,"1.88"], 7:[152,"2.14"]
-        },
-        maxFrame: 7
-      },
-      {
-        id: "E", name: "Model E", label: "Model E", color: "#4ade80", colClass: "col-E",
-        rows: {
-          15:[0,"1.00"], 14:[1,"1.07"], 13:[10.2,"1.15"], 12:[21.2,"1.25"], 11:[34.6,"1.36"],
-          10:[51.4,"1.50"], 9:[72.8,"1.67"], 8:[101.6,"1.88"], 7:[141.8,"2.14"]
-        },
-        maxFrame: 7
-      },
-      {
-        id: "F", name: "Model F", label: "Model F", color: "#facc15", colClass: "col-F",
-        rows: {
-          19:[33.6,"0.79"], 18:[42,"0.83"], 17:[51.4,"0.88"], 16:[62.2,"0.94"], 15:[74.8,"1.00"],
-          14:[89.2,"1.07"], 13:[106.4,"1.15"], 12:[127,"1.25"], 11:[152.2,"1.36"], 10:[183.6,"1.50"]
-        },
-        maxFrame: 10
-      },
-      {
-        id: "G", name: "Model G", label: "Model G", color: "#2dd4bf", colClass: "col-G",
-        rows: {
-          16:[0,"0.94"], 15:[1.6,"1.00"], 14:[9.2,"1.07"], 13:[16.8,"1.15"], 12:[27.4,"1.25"],
-          11:[38,"1.36"], 10:[53.2,"1.50"], 9:[69.8,"1.67"], 8:[91,"1.88"], 7:[116.8,"2.14"], 6:[153.2,"2.50"]
-        },
-        maxFrame: 6
-      },
-      {
-        id: "H", name: "Model H", label: "Model H", color: "#60a5fa", colClass: "col-H",
-        rows: {
-          14:[0,"1.07"], 13:[1,"1.15"], 12:[10.2,"1.25"], 11:[21.2,"1.36"], 10:[34.6,"1.50"],
-          9:[51.4,"1.67"], 8:[72.8,"1.88"], 7:[101.6,"2.14"], 6:[141.8,"2.50"]
-        },
-        maxFrame: 6
-      },
-      {
-        id: "H1f", name: "Model H-1f", label: "Model H-1f", color: "#c084fc", colClass: "col-H1f",
-        rows: {
-          13:[0,"1.15"], 12:[1,"1.25"], 11:[10.2,"1.36"], 10:[21.2,"1.50"], 9:[34.6,"1.67"],
-          8:[51.4,"1.88"], 7:[72.8,"2.14"], 6:[101.6,"2.50"], 5:[141.8,"3.00"]
-        },
-        maxFrame: 5
-      }
-    ];
+    // Du lieu breakpoint nam o data/breakpoints.json (dong bo tu Google Sheet bang scripts/sync_breakpoints_sheet.py)
+    let FRAMES = [];
+    let MODELS = [];
 
-    const HERO_GROUPS = [
-      {
-        id: "C", title: "Model C / mặc định", color: "#fb923c",
-        heroes: ["Airi","Aleister","Alice","Amily","Annette","Aoi","Arduin","Arthur","Arum","Astrid","Ata","Aya","Azzen'Ka","Baldum","Bijan","Bonnie","Butterfly","Chaugnar","Cresht","Dextra","Dirak","D'Arcy","Enzo","Erin","Errol","Florentino","Gildur","Grakk","Hayate","Helen","Iggy","Ignis","Ilumia","Ishar","Jinna","Kahlii","Kaine","Keera","Kil'Groth","Kriknak","Krixi","Krizzix","Lauriel","Laville","Lindis","Lorion","Lumburr","Lữ Bố","Maloch","Marja","Max","Mganga","Mina","Ming","Natalya","Ngộ Không","Omega","Omen","Ormarr","Paine","Qi","Quillen","Richter","Rouie","Rourke","Roxie","Ryoma","Sephera","Skud","Slimz","Stuart","Superman","Taara","Tachi","TeeMee","Thane","The Flash","Toro","Triệu Vân","Tulen","Veera","Veres","Wiro","Wonder Woman","Xeniel","Yan","Yue","Y'bneth","Zata","Zephys","Zill","Zip","Zuka","Điêu Thuyền"]
-      },
-      { id: "E", title: "Model E", color: "#4ade80", heroes: ["Eland'orr","Preyta"] },
-      { id: "F", title: "Model F", color: "#facc15", heroes: ["Elsu"] },
-      { id: "G", title: "Model G", color: "#2dd4bf", heroes: ["Bright"] },
-      { id: "H", title: "Model H", color: "#60a5fa", heroes: ["Bolt Baron","Teeri","Sinestrea","Thorne","Wisp","Moren","Tel'Annas","Murad","Nakroth","Yorn","Violet","Valhein"] },
-      { id: "H1f", title: "Model H-1f", color: "#c084fc", heroes: ["Liliana (dạng cáo)"] },
-      { id: "NONE", title: "Không hưởng AS kiểu thường", color: "#f87171", heroes: ["Raz","Capheny","Allain","Volkath (dạng cưỡi ngựa)"] },
-      { id: "TBD", title: "Chưa xác minh", color: "#9ca3af", heroes: ["Tamyn","Flowborn","Dyadia","Edras","Goverra","Billow","Biron","Dolia","Charlotte"] }
-    ];
+    let HERO_GROUPS = [];
 
-    const EXCEPTIONS = [
-      "<b>Yena:</b> bình thường theo <b>Model C</b>, dạng trọng kiếm → <b>Model F</b>.",
-      "<b>Celica:</b> bình thường theo <b>Model C</b>, khi dựng pháo → <b>Model F</b>.",
-      "<b>Liliana:</b> dạng người theo <b>Model C</b>, dạng cáo → <b>Model H-1f</b>.",
-      "<b>Wisp:</b> đánh thường theo <b>Model H</b>, đòn cường hóa được cộng đồng đo theo <b>Model G</b>.",
-      "<b>Fennik:</b> ngoại lệ dạng <b>Model F</b> mở rộng.",
-      "<b>Marja / Butterfly:</b> breakpoint theo <b>Model C</b> nhưng mốc cuối thực đo lệch bảng C chuẩn.",
-      "<b>Heino:</b> có kết quả đo riêng, chưa nên ép vào model chuẩn.",
-      "<b>Volkath cưỡi ngựa, Raz, Capheny, Allain:</b> không dùng hệ breakpoint AS thường."
-    ];
+    let EXCEPTIONS = [];
 
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "");
     let heroAvatarMap = {};
     let activeModelId = "C";
@@ -481,6 +412,25 @@
           }
         }
       } catch {}
+
+      try {
+        const bp = await fetch("./data/breakpoints.json", { cache: "no-cache" }).then(r => r.json());
+        const boldNames = t => esc(t).replace(/(^|\. )([^.:;]+?):/g, "$1<b>$2:</b>");
+        MODELS = bp.models.map(m => ({ ...m, label: m.name, colClass: `col-${m.id}` }));
+        FRAMES = [...new Set(MODELS.flatMap(m => Object.keys(m.rows).map(Number)))].sort((a, b) => b - a);
+        HERO_GROUPS = bp.groups;
+        EXCEPTIONS = [
+          ...bp.exceptions.map(boldNames),
+          ...[bp.groupNote, bp.tableNote].filter(Boolean).map(esc),
+          ...(bp.credit ? [`<i>${esc(bp.credit)}${bp.version ? ` · bản ${esc(bp.version)}` : ""}</i>`] : [])
+        ];
+        const verEl = document.getElementById("bpVersion");
+        if (verEl && bp.version) verEl.textContent = ` bản ${bp.version}`;
+        if (!HERO_GROUPS.some(g => g.heroes.includes(activeHeroName))) activeHeroName = HERO_GROUPS[0]?.heroes[0] || "";
+        activeModelId = HERO_GROUPS.find(g => g.heroes.includes(activeHeroName))?.id || MODELS[0]?.id || "C";
+      } catch (e) {
+        document.getElementById("excList").innerHTML = `<div class="exc-item">Không tải được dữ liệu breakpoint (data/breakpoints.json).</div>`;
+      }
 
       const sel = document.getElementById("calcHeroSelect");
       for (const g of HERO_GROUPS) {
