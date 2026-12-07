@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wiki Liên Quân · ATG Tools</title>
+  <meta name="description" content="Tra cứu Tướng, Trang bị, Phù hiệu, Ngọc và Phụ trợ Liên Quân Mobile – AoV Tactics & Guides.">
+  <meta property="og:title" content="Wiki Liên Quân · ATG Tools">
+  <meta property="og:description" content="Tra cứu nhanh Tướng, Trang bị, Phù hiệu, Ngọc và Phụ trợ Liên Quân Mobile.">
+  <meta property="og:image" content="img/brand/atg-cover.webp">
+  <link rel="icon" href="img/brand/favicon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./nav.css">
+  <script src="./nav.js" defer></script>
+  <link rel="stylesheet" href="./motion.css">
+  <style>
+    .wk-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .wk-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid #353535;
+      background: #1a1a1a;
+      color: #c7c0b3;
+      font-family: BVP, system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .wk-tab:hover {
+      border-color: #FFE15A;
+      color: #f4f0e6;
+    }
+    .wk-tab.active {
+      background: #FFE15A;
+      border-color: #FFE15A;
+      color: #111;
+    }
+    .wk-tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.25);
+      color: inherit;
+    }
+    .wk-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #171717;
+      border: 1px solid #2b2b2b;
+    }
+    .wk-filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .wk-filter-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #8a857a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-right: 4px;
+    }
+    .wk-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #343434;
+      background: #202020;
+      color: #c7c0b3;
+      font-family: BVP, system-ui, sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .wk-pill:hover {
+      border-color: #D8C7A0;
+      color: #f4f0e6;
+    }
+    .wk-pill.active {
+      background: rgba(255, 225, 90, 0.14);
+      border-color: #FFE15A;
+      color: #FFE15A;
+    }
+    .wk-search {
+      margin-left: auto;
+      min-width: 210px;
+      max-width: 280px;
+      flex: 1 1 200px;
+    }
+    .wk-empty {
+      padding: 36px 16px;
+      text-align: center;
+      color: #8a857a;
+      font-size: 14px;
+      font-weight: 700;
+      background: #161616;
+      border: 1px solid #262626;
+      border-radius: 12px;
+    }
+
+    /* Heroes Grid */
+    .wk-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+      gap: 10px;
+    }
+    .wk-hero-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 6px 8px;
+      border-radius: 12px;
+      background: #171717;
+      border: 1px solid #292929;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .wk-hero-card:hover {
+      transform: translateY(-2px);
+      border-color: #FFE15A;
+    }
+    .wk-hero-card img {
+      width: 66px;
+      height: 66px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #101010;
+      border: 1px solid #333;
+    }
+    .wk-hero-card span {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f4f0e6;
+      text-align: center;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    /* Equipments Grid */
+    .wk-equip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .wk-equip-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #171717;
+      border: 1px solid #2b2b2b;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .wk-equip-card:hover {
+      border-color: #FFE15A;
+      transform: translateY(-2px);
+    }
+    .wk-equip-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .wk-equip-head img {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #3a3a3a;
+      background: #111;
+      flex-shrink: 0;
+    }
+    .wk-equip-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f4f0e6;
+    }
+    .wk-equip-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: #a39d90;
+      font-weight: 700;
+    }
+    .wk-equip-price {
+      color: #FFE15A;
+    }
+    .wk-equip-effects {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: #c7c0b3;
+      line-height: 1.45;
+    }
+    .wk-equip-effects li + li {
+      margin-top: 2px;
+    }
+
+    /* Enchantments Section */
+    .wk-faction-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .wk-faction-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: #171717;
+      border: 1px solid #2c2c2c;
+      border-left: 4px solid var(--faction-col, #FFE15A);
+    }
+    .wk-faction-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--faction-col, #FFE15A);
+    }
+    .wk-tier-group + .wk-tier-group {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #2e2e2e;
+    }
+    .wk-tier-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #a39d90;
+      margin-bottom: 8px;
+    }
+    .wk-ench-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 10px;
+    }
+    .wk-ench-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #1f1f1f;
+      border: 1px solid #2e2e2e;
+    }
+    .wk-ench-card img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #111;
+      flex-shrink: 0;
+    }
+    .wk-ench-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #f4f0e6;
+      margin-bottom: 3px;
+    }
+    .wk-ench-desc {
+      font-size: 12px;
+      color: #b7b0a2;
+      line-height: 1.45;
+    }
+
+    /* Arcanas Grid + Hover Tooltip */
+    .wk-arcana-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 10px;
+    }
+    .wk-arcana-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 8px 10px;
+      border-radius: 12px;
+      background: #171717;
+      border: 1px solid #2c2c2c;
+      cursor: default;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .wk-arcana-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--arc-col, #FFE15A);
+    }
+    .wk-arcana-card img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+    }
+    .wk-arcana-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f4f0e6;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .wk-arcana-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--arc-col, #c7c0b3);
+    }
+    .wk-tooltip {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      max-width: 280px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(18, 18, 18, 0.97);
+      border: 1px solid #FFE15A;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      color: #f4f0e6;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .wk-tooltip__title {
+      font-weight: 900;
+      color: #FFE15A;
+      margin-bottom: 4px;
+    }
+    .wk-tooltip__sub {
+      font-size: 11px;
+      color: #a39d90;
+      margin-bottom: 6px;
+    }
+    .wk-tooltip__list {
+      margin: 0;
+      padding-left: 16px;
+      color: #e6dfd3;
+    }
+
+    /* Talents Grid */
+    .wk-talent-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .wk-talent-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #171717;
+      border: 1px solid #2b2b2b;
+    }
+    .wk-talent-card img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #D8C7A0;
+      background: #111;
+      flex-shrink: 0;
+    }
+    .wk-talent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .wk-talent-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: #FFE15A;
+    }
+    .wk-talent-cd {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 225, 90, 0.12);
+      color: #FFE15A;
+      white-space: nowrap;
+    }
+    .wk-talent-desc {
+      font-size: 12.5px;
+      color: #d4cdc0;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 640px) {
+      .wk-hero-grid {
+        grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+        gap: 8px;
+      }
+      .wk-hero-card img {
+        width: 54px;
+        height: 54px;
+      }
+      .wk-search {
+        max-width: none;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified ATG Tools Top Navigation Bar -->
+  <nav class="atg-nav" aria-label="ATG Tools">
+    <div class="atg-nav__inner">
+      <a class="atg-nav__brand" href="./index.html">
+        <img src="img/brand/atg-logo.webp" alt="ATG">
+        <span>ATG <b>TOOLS</b></span>
+      </a>
+      <div class="atg-nav__links">
+        <a class="atg-nav__link" href="./index.html">⚔️ Build Maker</a>
+        <a class="atg-nav__link" href="./tierlist.html">🏆 Tier List Maker</a>
+        <div class="atg-nav__dropdown">
+          <a class="atg-nav__link" href="./mechanic.html">⚙️ Game Mechanic ▾</a>
+          <div class="atg-nav__menu">
+            <a href="./mechanic.html"><span>⚡ Breakpoint Tốc Đánh</span></a>
+            <a href="./gold-efficiency.html"><span>💰 Hiệu Quả Vàng</span></a>
+            <a href="./magic-lifesteal.html"><span>🩸 Hút Máu Phép</span></a>
+            <a href="./interactive-map.html"><span>🗺️ Interactive Map</span></a>
+          </div>
+        </div>
+        <a class="atg-nav__link" href="./banpick.html">🎯 Ban/Pick</a>
+        <a class="atg-nav__link" href="./esports.html">🏟️ Esports</a>
+        <a class="atg-nav__link" href="./patch-note.html">📜 Patch Note</a>
+        <button type="button" class="atg-nav__link atg-nav__link--soon" data-soon="Tính năng So Sánh Tướng đang phát triển — sắp ra mắt!">📊 So sánh <span class="soon-tag">Soon</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="top">
+      <img src="img/brand/atg-logo.webp" alt="ATG – AoV Tactics & Guides">
+      <div class="brand">
+        <h1>WIKI LIÊN QUÂN</h1>
+        <p>AoV Tactics &amp; Guides · Tra cứu Tướng, Trang bị, Phù hiệu, Ngọc &amp; Phụ trợ</p>
+      </div>
+    </header>
+
+    <div class="wk-tabs" id="wkTabs" role="tablist">
+      <button type="button" class="wk-tab" data-tab="heroes">Tướng <span class="wk-tab-count" id="cntHeroes">0</span></button>
+      <button type="button" class="wk-tab" data-tab="equipments">Trang bị <span class="wk-tab-count" id="cntEquipments">0</span></button>
+      <button type="button" class="wk-tab" data-tab="enchantments">Phù hiệu <span class="wk-tab-count" id="cntEnchantments">0</span></button>
+      <button type="button" class="wk-tab" data-tab="arcanas">Ngọc <span class="wk-tab-count" id="cntArcanas">0</span></button>
+      <button type="button" class="wk-tab" data-tab="talents">Phụ trợ <span class="wk-tab-count" id="cntTalents">0</span></button>
+    </div>
+
+    <div id="wkToolbar" class="wk-toolbar"></div>
+    <main id="wkContent"></main>
+
+    <footer class="foot"></footer>
+  </div>
+
+  <div id="wkTooltip" class="wk-tooltip hidden" role="tooltip"></div>
+
+  <script>
+    (() => {
+      const VALID_TABS = ["heroes", "equipments", "enchantments", "arcanas", "talents"];
+      const params = new URLSearchParams(location.search);
+      const initialTab = VALID_TABS.includes(params.get("tab")) ? params.get("tab") : "heroes";
+
+      const EQUIP_CATS = ["Tất cả", "Công", "Phép", "Thủ", "Tốc độ", "Đi rừng", "Trợ thủ"];
+      const EQUIP_LEVELS = ["Tất cả", "Cấp 1", "Cấp 2", "Cấp 3"];
+      const ARCANA_COLORS = ["Tất cả", "Ngọc Đỏ", "Ngọc Tím", "Ngọc Xanh"];
+      const FACTION_META = {
+        "Vực hỗn mang": { color: "#f87171", order: 1 },
+        "Tháp quang minh": { color: "#fbbf24", order: 2 },
+        "Rừng nguyên sinh": { color: "#4ade80", order: 3 },
+        "Thành khởi nguyên": { color: "#60a5fa", order: 4 },
+      };
+      const ARCANA_COLOR_MAP = {
+        "Ngọc Đỏ": "#f87171",
+        "Ngọc Tím": "#c084fc",
+        "Ngọc Xanh": "#4ade80",
+      };
+
+      const st = {
+        tab: initialTab,
+        query: "",
+        equipCat: "Tất cả",
+        equipLevel: "Tất cả",
+        arcanaColor: "Tất cả",
+        heroes: [],
+        equipments: [],
+        enchantments: [],
+        arcanas: [],
+        talents: [],
+      };
+
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      const norm = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+      const tipEl = document.getElementById("wkTooltip");
+      function showTip(e, title, sub, lines) {
+        tipEl.innerHTML = `
+          <div class="wk-tooltip__title">${esc(title)}</div>
+          ${sub ? `<div class="wk-tooltip__sub">${esc(sub)}</div>` : ""}
+          ${lines?.length ? `<ul class="wk-tooltip__list">${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
+        `;
+        tipEl.classList.remove("hidden");
+        moveTip(e);
+      }
+      function moveTip(e) {
+        if (tipEl.classList.contains("hidden")) return;
+        const pad = 14;
+        const rect = tipEl.getBoundingClientRect();
+        let x = e.clientX + pad;
+        let y = e.clientY + pad;
+        if (x + rect.width > window.innerWidth - 8) x = Math.max(8, e.clientX - rect.width - pad);
+        if (y + rect.height > window.innerHeight - 8) y = Math.max(8, e.clientY - rect.height - pad);
+        tipEl.style.left = `${x}px`;
+        tipEl.style.top = `${y}px`;
+      }
+      function hideTip() {
+        tipEl.classList.add("hidden");
+      }
+
+      function syncUrlAndNav() {
+        const url = new URL(location.href);
+        url.searchParams.set("tab", st.tab);
+        history.replaceState(null, "", url);
+        document.querySelectorAll("#wkTabs .wk-tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === st.tab);
+        });
+        document.querySelectorAll(".atg-nav__dropdown--wiki .atg-nav__menu a").forEach((a) => {
+          a.classList.toggle("active", (a.getAttribute("href") || "").includes(`tab=${st.tab}`));
+        });
+        const activeLabel = document.querySelector(".atg-nav__dropdown--wiki .atg-nav__menu a.active .atg-nav__mi-t");
+        const curEl = document.querySelector(".atg-nav__current");
+        if (activeLabel && curEl) curEl.textContent = activeLabel.textContent;
+      }
+
+      function renderToolbar() {
+        const bar = document.getElementById("wkToolbar");
+        if (st.tab === "heroes") {
+          bar.innerHTML = `
+            <span class="wk-filter-label">Danh sách tướng</span>
+            <input id="wkSearch" type="search" class="search wk-search" value="${esc(st.query)}" placeholder="Tìm tên tướng...">
+          `;
+        } else if (st.tab === "equipments") {
+          bar.innerHTML = `
+            <div class="wk-filter-group">
+              <span class="wk-filter-label">Loại:</span>
+              ${EQUIP_CATS.map((c) => `<button type="button" class="wk-pill${st.equipCat === c ? " active" : ""}" data-ecat="${esc(c)}">${esc(c)}</button>`).join("")}
+            </div>
+            <div class="wk-filter-group">
+              <span class="wk-filter-label">Cấp:</span>
+              ${EQUIP_LEVELS.map((lv) => `<button type="button" class="wk-pill${st.equipLevel === lv ? " active" : ""}" data-elvl="${esc(lv)}">${esc(lv)}</button>`).join("")}
+            </div>
+            <input id="wkSearch" type="search" class="search wk-search" value="${esc(st.query)}" placeholder="Tìm trang bị...">
+          `;
+          bar.querySelectorAll("[data-ecat]").forEach((b) => b.addEventListener("click", () => {
+            st.equipCat = b.dataset.ecat;
+            renderToolbar();
+            renderContent();
+          }));
+          bar.querySelectorAll("[data-elvl]").forEach((b) => b.addEventListener("click", () => {
+            st.equipLevel = b.dataset.elvl;
+            renderToolbar();
+            renderContent();
+          }));
+        } else if (st.tab === "enchantments") {
+          bar.innerHTML = `
+            <span class="wk-filter-label">Phù hiệu chia theo 4 phe &amp; bậc</span>
+            <input id="wkSearch" type="search" class="search wk-search" value="${esc(st.query)}" placeholder="Tìm phù hiệu...">
+          `;
+        } else if (st.tab === "arcanas") {
+          bar.innerHTML = `
+            <div class="wk-filter-group">
+              <span class="wk-filter-label">Màu ngọc:</span>
+              ${ARCANA_COLORS.map((c) => `<button type="button" class="wk-pill${st.arcanaColor === c ? " active" : ""}" data-acol="${esc(c)}">${esc(c)}</button>`).join("")}
+            </div>
+            <span style="font-size:12px;color:#8a857a">Rê chuột vào ngọc để xem thuộc tính</span>
+            <input id="wkSearch" type="search" class="search wk-search" value="${esc(st.query)}" placeholder="Tìm ngọc...">
+          `;
+          bar.querySelectorAll("[data-acol]").forEach((b) => b.addEventListener("click", () => {
+            st.arcanaColor = b.dataset.acol;
+            renderToolbar();
+            renderContent();
+          }));
+        } else {
+          bar.innerHTML = `
+            <span class="wk-filter-label">Phép bổ trợ (${st.talents.length})</span>
+            <input id="wkSearch" type="search" class="search wk-search" value="${esc(st.query)}" placeholder="Tìm phụ trợ...">
+          `;
+        }
+
+        const searchEl = document.getElementById("wkSearch");
+        if (searchEl) {
+          searchEl.addEventListener("input", (e) => {
+            st.query = e.target.value;
+            renderContent();
+          });
+        }
+      }
+
+      function renderContent() {
+        hideTip();
+        const root = document.getElementById("wkContent");
+        const q = norm(st.query.trim());
+
+        if (st.tab === "heroes") {
+          const list = st.heroes.filter((h) => !q || norm(h.name_vi || h.name).includes(q));
+          if (!list.length) {
+            root.innerHTML = `<div class="wk-empty">Không tìm thấy tướng nào phù hợp.</div>`;
+            return;
+          }
+          root.innerHTML = `
+            <div class="wk-hero-grid">
+              ${list.map((h) => {
+                const name = h.name_vi || h.name;
+                return `
+                  <div class="wk-hero-card">
+                    <img src="./${esc(h.avatar)}" alt="${esc(name)}" loading="lazy">
+                    <span>${esc(name)}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          return;
+        }
+
+        if (st.tab === "equipments") {
+          const list = st.equipments.filter((it) => {
+            if (st.equipCat !== "Tất cả" && it.category !== st.equipCat) return false;
+            if (st.equipLevel !== "Tất cả" && it.level !== st.equipLevel) return false;
+            if (q && !norm(it.name_vi || it.name).includes(q)) return false;
+            return true;
+          });
+          if (!list.length) {
+            root.innerHTML = `<div class="wk-empty">Không có trang bị nào khớp bộ lọc.</div>`;
+            return;
+          }
+          root.innerHTML = `
+            <div class="wk-equip-grid">
+              ${list.map((it) => {
+                const name = it.name_vi || it.name;
+                const effects = Array.isArray(it.effects) ? it.effects : [];
+                return `
+                  <article class="wk-equip-card">
+                    <div class="wk-equip-head">
+                      <img src="./${esc(it.icon)}" alt="${esc(name)}" loading="lazy">
+                      <div>
+                        <div class="wk-equip-name">${esc(name)}</div>
+                        <div class="wk-equip-meta">
+                          <span>${esc(it.category)}</span>
+                          <span>·</span>
+                          <span>${esc(it.level)}</span>
+                          <span>·</span>
+                          <span class="wk-equip-price">${it.price || 0} vàng</span>
+                        </div>
+                      </div>
+                    </div>
+                    ${effects.length ? `<ul class="wk-equip-effects">${effects.map((ef) => `<li>${esc(ef)}</li>`).join("")}</ul>` : ""}
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `;
+          return;
+        }
+
+        if (st.tab === "enchantments") {
+          const list = st.enchantments.filter((en) => !q || norm(en.name_vi || en.name).includes(q) || norm(en.description).includes(q));
+          if (!list.length) {
+            root.innerHTML = `<div class="wk-empty">Không tìm thấy phù hiệu nào phù hợp.</div>`;
+            return;
+          }
+          const factions = [...new Set(list.map((x) => x.faction))].sort(
+            (a, b) => (FACTION_META[a]?.order ?? 99) - (FACTION_META[b]?.order ?? 99)
+          );
+          root.innerHTML = `
+            <div class="wk-faction-list">
+              ${factions.map((fac) => {
+                const col = FACTION_META[fac]?.color || "#FFE15A";
+                const items = list.filter((x) => x.faction === fac);
+                const tiers = [1, 2, 3].filter((t) => items.some((x) => x.tier === t));
+                return `
+                  <section class="wk-faction-box" style="--faction-col:${col}">
+                    <h2 class="wk-faction-title">
+                      <span>${esc(fac)}</span>
+                      <span style="font-size:12px;color:#a39d90;font-weight:700">${items.length} phù hiệu</span>
+                    </h2>
+                    ${tiers.map((tier) => {
+                      const tItems = items.filter((x) => x.tier === tier);
+                      const tierTitle = tier === 3 ? "Cấp 3 · Phù hiệu chính" : `Cấp ${tier}`;
+                      return `
+                        <div class="wk-tier-group">
+                          <div class="wk-tier-label">${tierTitle}</div>
+                          <div class="wk-ench-grid">
+                            ${tItems.map((en) => {
+                              const name = en.name_vi || en.name;
+                              return `
+                                <div class="wk-ench-card">
+                                  <img src="./${esc(en.icon)}" alt="${esc(name)}" loading="lazy">
+                                  <div>
+                                    <div class="wk-ench-name">${esc(name)}</div>
+                                    <div class="wk-ench-desc">${esc(en.description)}</div>
+                                  </div>
+                                </div>
+                              `;
+                            }).join("")}
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </section>
+                `;
+              }).join("")}
+            </div>
+          `;
+          return;
+        }
+
+        if (st.tab === "arcanas") {
+          const list = st.arcanas.filter((a) => {
+            if (st.arcanaColor !== "Tất cả" && a.color !== st.arcanaColor) return false;
+            if (q && !norm(a.name_vi || a.name).includes(q)) return false;
+            return true;
+          });
+          if (!list.length) {
+            root.innerHTML = `<div class="wk-empty">Không tìm thấy viên ngọc nào phù hợp.</div>`;
+            return;
+          }
+          root.innerHTML = `
+            <div class="wk-arcana-grid">
+              ${list.map((a, idx) => {
+                const name = a.name_vi || a.name;
+                const col = ARCANA_COLOR_MAP[a.color] || "#FFE15A";
+                return `
+                  <div class="wk-arcana-card" data-aidx="${idx}" style="--arc-col:${col}" tabindex="0">
+                    <img src="./${esc(a.icon)}" alt="${esc(name)}" loading="lazy">
+                    <div class="wk-arcana-name">${esc(name)}</div>
+                    <span class="wk-arcana-tag">${esc(a.color)} · Cấp ${a.level || 3}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          root.querySelectorAll(".wk-arcana-card").forEach((card) => {
+            const a = list[Number(card.dataset.aidx)];
+            const name = a.name_vi || a.name;
+            const sub = `${a.color} · Cấp ${a.level || 3}`;
+            const stats = Array.isArray(a.stats) ? a.stats : [];
+            card.addEventListener("mouseenter", (e) => showTip(e, name, sub, stats));
+            card.addEventListener("mousemove", moveTip);
+            card.addEventListener("mouseleave", hideTip);
+            card.addEventListener("focus", (e) => {
+              const r = card.getBoundingClientRect();
+              showTip({ clientX: r.left + r.width / 2, clientY: r.top }, name, sub, stats);
+            });
+            card.addEventListener("blur", hideTip);
+          });
+          return;
+        }
+
+        // Talents
+        const list = st.talents.filter((t) => !q || norm(t.name_vi || t.name).includes(q) || norm(t.description).includes(q));
+        if (!list.length) {
+          root.innerHTML = `<div class="wk-empty">Không tìm thấy phụ trợ nào phù hợp.</div>`;
+          return;
+        }
+        root.innerHTML = `
+          <div class="wk-talent-grid">
+            ${list.map((t) => {
+              const name = t.name_vi || t.name;
+              return `
+                <article class="wk-talent-card">
+                  <img src="./${esc(t.icon)}" alt="${esc(name)}" loading="lazy">
+                  <div style="flex:1;min-width:0">
+                    <div class="wk-talent-head">
+                      <div class="wk-talent-name">${esc(name)}</div>
+                      ${t.cooldown ? `<span class="wk-talent-cd">Hồi chiêu: ${t.cooldown}s</span>` : ""}
+                    </div>
+                    <div class="wk-talent-desc">${esc(t.description)}</div>
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      function switchTab(tab) {
+        if (!VALID_TABS.includes(tab)) return;
+        st.tab = tab;
+        st.query = "";
+        syncUrlAndNav();
+        renderToolbar();
+        renderContent();
+      }
+
+      document.querySelectorAll("#wkTabs .wk-tab").forEach((b) => {
+        b.addEventListener("click", () => switchTab(b.dataset.tab));
+      });
+      document.querySelectorAll("[data-soon]").forEach((b) => b.addEventListener("click", () => {
+        alert(b.dataset.soon);
+      }));
+
+      async function init() {
+        const v = "20261207";
+        const [heroes, equipments, enchantments, arcanas, talents] = await Promise.all([
+          fetch(`./data/heroes.json?v=${v}`).then((r) => r.json()),
+          fetch(`./data/equipments.json?v=${v}`).then((r) => r.json()),
+          fetch(`./data/enchantments.json?v=${v}`).then((r) => r.json()),
+          fetch(`./data/arcanas.json?v=${v}`).then((r) => r.json()),
+          fetch(`./data/talents.json?v=${v}`).then((r) => r.json()),
+        ]);
+        st.heroes = heroes;
+        st.equipments = equipments;
+        st.enchantments = enchantments;
+        st.arcanas = arcanas;
+        st.talents = talents;
+
+        document.getElementById("cntHeroes").textContent = heroes.length;
+        document.getElementById("cntEquipments").textContent = equipments.length;
+        document.getElementById("cntEnchantments").textContent = enchantments.length;
+        document.getElementById("cntArcanas").textContent = arcanas.length;
+        document.getElementById("cntTalents").textContent = talents.length;
+
+        syncUrlAndNav();
+        renderToolbar();
+        renderContent();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

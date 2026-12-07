@@ -56,6 +56,42 @@
     a.classList.add("atg-mech-btn");
     a.insertAdjacentHTML("afterbegin", `<img class="atg-mech-ico" src="${MECH_ICONS[page]}" alt="">`);
   });
+  const WIKI_ITEMS = [
+    { tab: "heroes", title: "Tướng", desc: "Danh sách toàn bộ tướng", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' },
+    { tab: "equipments", title: "Trang bị", desc: "Phân loại theo nhóm & cấp", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>' },
+    { tab: "enchantments", title: "Phù hiệu", desc: "Phân chia theo 4 phe & bậc", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' },
+    { tab: "arcanas", title: "Ngọc", desc: "Đỏ, Tím, Xanh & thuộc tính", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20"/><path d="M12 22L8 9l4-6 4 6-4 13"/></svg>' },
+    { tab: "talents", title: "Phụ trợ", desc: "Toàn bộ phép bổ trợ", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' },
+  ];
+
+  function injectWikiDropdown() {
+    const linksWrap = document.querySelector(".atg-nav__links");
+    if (!linksWrap || linksWrap.querySelector(".atg-nav__dropdown--wiki")) return;
+    const isWiki = /(?:^|\/)wiki\.html$/i.test(location.pathname);
+    const activeTab = isWiki ? (new URLSearchParams(location.search).get("tab") || "heroes") : "";
+    const dd = document.createElement("div");
+    dd.className = "atg-nav__dropdown atg-nav__dropdown--wiki";
+    dd.innerHTML = `
+      <a class="atg-nav__link${isWiki ? " active" : ""}" href="./wiki.html">Wiki</a>
+      <div class="atg-nav__menu">
+        ${WIKI_ITEMS.map((it) => `
+          <a href="./wiki.html?tab=${it.tab}"${isWiki && activeTab === it.tab ? ' class="active"' : ""}>
+            <span class="atg-nav__mi-ico">${it.svg}</span>
+            <span class="atg-nav__mi-txt">
+              <span class="atg-nav__mi-t">${it.title}</span>
+              <small class="atg-nav__mi-d">${it.desc}</small>
+            </span>
+          </a>
+        `).join("")}
+      </div>
+    `;
+    const soonBtn = linksWrap.querySelector(".atg-nav__link--soon");
+    if (soonBtn) soonBtn.after(dd);
+    else linksWrap.appendChild(dd);
+  }
+
+  injectWikiDropdown();
+
   document.querySelectorAll(".atg-nav__links > .atg-nav__link, .atg-nav__dropdown > .atg-nav__link").forEach((el) => {
     const t = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
     if (t) t.textContent = t.textContent.replace(LEAD_EMOJI, "").replace(/\s*▾\s*$/, "");
