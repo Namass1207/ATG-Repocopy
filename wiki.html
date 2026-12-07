@@ -252,7 +252,7 @@
     }
     .wk-ench-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
       gap: 10px;
     }
     .wk-ench-card {
@@ -263,6 +263,10 @@
       border-radius: 10px;
       background: #1f1f1f;
       border: 1px solid #2e2e2e;
+    }
+    .wk-ench-card > div {
+      flex: 1;
+      min-width: 0;
     }
     .wk-ench-card img {
       width: 44px;
