@@ -191,13 +191,19 @@
     .es-match-list{display:flex;flex-direction:column;gap:10px}
     .es-match{background:#161616;border:1px solid var(--line);border-radius:12px;overflow:hidden}
     .es-match__head{
-      display:grid;grid-template-columns:150px 1fr auto;gap:12px;align-items:center;
+      display:grid;grid-template-columns:170px minmax(0,1fr) 92px;gap:12px;align-items:center;
       padding:12px 14px;cursor:pointer;transition:background .14s;
     }
+    .es-match__head .es-act-btn{justify-self:end}
     .es-match__head:hover{background:#1e1d18}
     .es-match__meta{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.35}
     .es-match__meta b{color:var(--gold);display:block}
-    .es-match__score{display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:900}
+    .es-match__score{display:grid;grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr) minmax(0,130px);align-items:center;gap:12px;font-size:15px;font-weight:900}
+    .es-match__team{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+    .es-match__team--l{justify-self:end}
+    .es-match__team--r{justify-self:start}
+    .es-match__score .es-score-box{text-align:center}
+    .es-match__elo{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .es-score-box{
       padding:3px 11px;border-radius:8px;background:#242117;border:1px solid var(--gold);color:var(--yellow);
     }
@@ -375,7 +381,10 @@
     }
     @media (max-width:640px){
       .es-match__head{grid-template-columns:1fr;gap:6px}
-      .es-match__score{justify-content:flex-start}
+      .es-match__score{grid-template-columns:auto 64px auto;justify-content:start}
+      .es-match__team--l{justify-self:start}
+      .es-match__elo{grid-column:1/-1}
+      .es-match__head .es-act-btn{justify-self:start}
     }
   </style>
   <link rel="stylesheet" href="./motion.css">
@@ -674,9 +683,11 @@
       return (h.name_vi || h.name);
     };
     const hImg = (slug) => state.heroes[slug]?.avatar ? `./${state.heroes[slug].avatar}` : "";
+    // Doi so nay moi khi thay file logo doi/giai de trinh duyet tai lai (anh duoc cache 7 ngay)
+    const LOGO_V = "20261206";
     const teamLogoHtml = (tm, size = "md") => {
       if (tm?.logo) {
-        return `<span class="es-team-logo es-team-logo--${size}" title="${esc(tm.name || tm.code)}"><img src="./${esc(tm.logo)}" alt="${esc(tm.code)}" loading="lazy"></span>`;
+        return `<span class="es-team-logo es-team-logo--${size}" title="${esc(tm.name || tm.code)}"><img src="./${esc(tm.logo)}?v=${LOGO_V}" alt="${esc(tm.code)}" loading="lazy"></span>`;
       }
       const cls = size === "sm"
         ? `style="min-width:30px;height:24px;font-size:10px;padding:0 5px"`
@@ -1281,10 +1292,14 @@
         gamesByMatch.get(g.mid).push(g);
       }
 
+      // Tran khong co ngay (VD: AIC Swiss) dien ra sau cac tran co ngay cung giai: xep ngay sau ngay muon nhat cua giai do
+      const lastDateByT = {};
+      for (const m of state.esports.matches) if (m.date && (!lastDateByT[m.tid] || m.date > lastDateByT[m.tid])) lastDateByT[m.tid] = m.date;
+      const sortDate = (m) => m.date ? m.date + " " + (m.time || "") : ((lastDateByT[m.tid] || "") + "~");
       const q = state.matchQuery.toLowerCase();
       const list = fMatches
         .filter((m) => !q || `${m.t1} ${m.t2} ${m.stage} ${tMap[m.tid]?.name || ""}`.toLowerCase().includes(q))
-        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.id - a.id)
+        .sort((a, b) => sortDate(b).localeCompare(sortDate(a)) || b.id - a.id)
         .slice(0, 60);
 
       const main = document.getElementById("esMain");
@@ -1304,19 +1319,19 @@
         card.className = "es-match";
         const em = state.eloResult?.matchEloMeta?.[m.id];
         const eloTagHtml = em
-          ? `<span style="font-size:11px;color:var(--muted);margin-left:6px">(${em.d1 >= 0 ? "+" : ""}${em.d1.toFixed(1)} / ${em.d2 >= 0 ? "+" : ""}${em.d2.toFixed(1)}${em.tags.length ? " · " + em.tags.join(" ") : ""})</span>`
+          ? `<span class="es-match__elo">(${em.d1 >= 0 ? "+" : ""}${em.d1.toFixed(1)} / ${em.d2 >= 0 ? "+" : ""}${em.d2.toFixed(1)})</span>`
           : "";
         card.innerHTML = `
           <div class="es-match__head">
             <div class="es-match__meta">
               <b style="display:flex;align-items:center;gap:5px">${leagueLogoHtml(tMap[m.tid])}${esc(tMap[m.tid]?.name || "")}</b>
-              <span>${esc(m.date)} · ${esc(m.stage)}</span>
+              <span>${m.date ? esc(m.date) + " · " : ""}${esc(m.stage)}</span>
             </div>
             <div class="es-match__score">
-              <span style="display:inline-flex;align-items:center;gap:6px;color:${m.s1 > m.s2 ? "#4ade80" : "var(--ink)"}">${teamLogoHtml(teamByCode[m.t1], "sm")}${esc(m.t1)}</span>
+              <span class="es-match__team es-match__team--l" style="color:${m.s1 > m.s2 ? "#4ade80" : "var(--ink)"}">${teamLogoHtml(teamByCode[m.t1], "sm")}${esc(m.t1)}</span>
               <span class="es-score-box">${m.s1} - ${m.s2}</span>
-              <span style="display:inline-flex;align-items:center;gap:6px;color:${m.s2 > m.s1 ? "#4ade80" : "var(--ink)"}">${esc(m.t2)}${teamLogoHtml(teamByCode[m.t2], "sm")}</span>
-              ${eloTagHtml}
+              <span class="es-match__team es-match__team--r" style="color:${m.s2 > m.s1 ? "#4ade80" : "var(--ink)"}">${esc(m.t2)}${teamLogoHtml(teamByCode[m.t2], "sm")}</span>
+              ${eloTagHtml || "<span></span>"}
             </div>
             <span class="es-act-btn">${mGames.length} ${"ván"} ${isOpen ? "▴" : "▾"}</span>
           </div>
