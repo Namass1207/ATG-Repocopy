@@ -81,11 +81,11 @@ button{font:inherit;cursor:pointer}
 .view-screen{transition:opacity .22s ease,transform .22s ease}
 .view-screen--dimmed{opacity:0;transform:scale(.98);pointer-events:none}
 
-header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px 0 20px;border-bottom:2px solid var(--line)}
-header.top img{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 2px var(--gold)}
-.brand h1{margin:0;font-weight:900;font-size:clamp(26px,4.4vw,44px);line-height:1;letter-spacing:.5px;color:var(--yellow);
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0 12px;border-bottom:2px solid var(--line)}
+header.top img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px var(--gold)}
+.brand h1{margin:0;font-weight:900;font-size:clamp(21px,3.4vw,34px);line-height:1;letter-spacing:.5px;color:var(--yellow);
   text-shadow:3px 3px 0 var(--ink-dark),4px 4px 0 var(--yellow)}
-.brand p{margin:8px 0 0;color:var(--gold);font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase}
+.brand p{margin:7px 0 0;color:var(--gold);font-weight:700;font-size:clamp(11px,1.1vw,12px);letter-spacing:1.2px;text-transform:uppercase}
 .social{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .social a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;background:var(--panel)}
 .social a:hover{border-color:var(--yellow);color:var(--yellow)}
@@ -115,7 +115,7 @@ header.top img{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 2px var
 #board{background:#181818;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
 .board-head{display:flex;align-items:flex-end;gap:16px;padding:18px 20px 14px;background:linear-gradient(180deg,#232323,#1b1b1b);border-bottom:3px solid var(--yellow)}
 .board-head .titles{flex:1;min-width:0}
-.bt{font-weight:900;font-size:clamp(22px,3.2vw,34px);color:var(--yellow);line-height:1.1;outline:none;text-shadow:2px 2px 0 var(--ink-dark),3px 3px 0 rgba(255,225,90,.45);word-break:break-word}
+.bt{font-weight:900;font-size:clamp(18px,2.5vw,28px);color:var(--yellow);line-height:1.1;outline:none;text-shadow:2px 2px 0 var(--ink-dark),3px 3px 0 rgba(255,225,90,.45);word-break:break-word}
 .bs{margin-top:6px;color:var(--gold);font-weight:700;font-size:14px;outline:none}
 .bt:empty:before,.bs:empty:before{content:attr(data-ph);opacity:.4}
 .board-head .stamp{display:flex;align-items:center;gap:10px;flex-shrink:0}
@@ -565,10 +565,10 @@ footer.foot{margin-top:28px;color:var(--muted);font-size:12px;line-height:1.6;bo
   html,body{overflow-x:clip;max-width:100%}
   .wrap{padding:12px 10px 32px;max-width:100%;overflow-x:clip}
   header.top{gap:10px;padding-bottom:12px;flex-wrap:wrap}
-  header.top img{width:46px;height:46px}
+  header.top img{width:42px;height:42px}
   .brand{min-width:0;flex:1}
-  .brand h1{font-size:22px}
-  .brand p{font-size:9.5px;letter-spacing:.6px;margin-top:5px}
+  .brand h1{font-size:clamp(16px,4.5vw,19px)}
+  .brand p{font-size:clamp(8.5px,2.1vw,9px);letter-spacing:.5px;margin-top:4px}
   .social{margin-left:0;gap:6px;width:100%}
   .social a{padding:5px 10px;font-size:11.5px}
   .bar{margin:12px 0 10px;gap:8px}
